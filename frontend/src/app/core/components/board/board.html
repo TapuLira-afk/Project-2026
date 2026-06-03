@@ -1,0 +1,17 @@
+<div class="container">
+    <div class="row">
+
+        <div class="col-12 d-flex flex-row justify-content-around">
+
+            @for (col of columns; track $index) {
+            <div class="card col-3">
+                <div class="card-header bg-secondary text-white">{{ col }}</div>
+                <div class="card-body">
+                    <p>Ejemplo</p>
+                </div>
+            </div>
+            }
+
+        </div>
+    </div>
+</div>

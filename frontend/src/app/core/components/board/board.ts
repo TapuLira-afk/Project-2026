@@ -6,4 +6,6 @@ import { Component } from '@angular/core';
   templateUrl: './board.html',
   styleUrl: './board.scss',
 })
-export class Board {}
+export class Board {
+  columns = ['To Do', 'In Progress', 'Done'];
+}
