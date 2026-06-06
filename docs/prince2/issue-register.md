@@ -14,7 +14,7 @@
 
 ## Problemas resueltos
 
-| ID | Fecha resolución | Descripción | Tipo | Prioridad | Impacto | Solución aplicada | Responsable | Estado |
+| ID | Fecha resolución | Descripc ión | Tipo | Prioridad | Impacto | Solución aplicada | Responsable | Estado |
 |----|-----------------|-------------|------|-----------|---------|-------------------|-------------|--------|
 | I01 | 2026-06-05 | Error al arrancar Spring Boot por método `findByIdTasks` no válido en TaskRepository | Off-spec | Alta | Bloquea backend | Eliminar método incorrecto y limpiar compilación | PM | Resuelto |
 | I02 | 2026-06-05 | `Cannot read properties of undefined (reading 'forEach')` en Board component | Off-spec | Alta | Frontend no renderiza | Inicializar arrays vacíos, mover lógica dentro del `next` del subscribe, usar `find` | PM | Resuelto |

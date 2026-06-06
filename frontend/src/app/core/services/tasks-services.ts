@@ -15,5 +15,19 @@ export class TasksServices {
   getTasks(): Observable<Task[]>{
     return this.http.get<Task[]>(this.backendUrl);
   }
+  
+  createTask(task:Task): Observable<Task>{
+    return this.http.post<Task>(this.backendUrl, task);
+  }
+
+  updateTask(task:Task): Observable<Task>{
+    const id = task.id;
+
+    return this.http.put<Task>(`${this.backendUrl}/${id}`, task)
+  }
+
+  deleteTask(id:number): Observable<Task>{
+    return this.http.delete<Task>(`${this.backendUrl}/${id}`);
+  }
 
 }

@@ -5,16 +5,17 @@
 
             @for (col of columns; track $index) {
             <div class="card col-4">
-                <div class="card-header bg-secondary text-white">{{ col.name }}</div>
+                <div class="card-header bg-secondary text-white fs-2">{{ col.name }}</div>
                 <div class="card-body">
-                    <ul class="list-group list-group-flush">
                         @for (task of col.tasks; track $index) {
-                        <li class="list-group-item">
-                            <h3 class="h3 text-body-emphasis">{{ task.title}}</h3>
-                            <p class="text-secondary">{{task.description}}</p>
-                        </li>
+                        <div class="shadow-sm p-3 mb-5 bg-body rounded-3">
+                            <h3 class="fs-3 fw-bold">{{ task.title}}</h3>
+                            <p class="fw-light">{{task.description}}</p>
+                        </div>
                         }
-                    </ul>
+                    <button type="button" class="btn btn-primary" (click)="openCreateTaskModal(col.name)">
+                        + Nueva Tarea
+                    </button>
                 </div>
             </div>
             }

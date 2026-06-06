@@ -1,0 +1,1 @@
+export const TASK_STATUSES = ['To Do', 'In Progress', 'Done'] as const;
