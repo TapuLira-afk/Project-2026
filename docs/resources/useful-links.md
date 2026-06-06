@@ -6,18 +6,21 @@ Recopilación de recursos consultados durante el aprendizaje y desarrollo del pr
 
 ## 📘 Angular y Bootstrap
 
-| Recurso                                                                                      | Descripción                 | Utilizado en |
-| -------------------------------------------------------------------------------------------- | --------------------------- | ------------ |
-| [Documentación Bootstrap 5](https://getbootstrap.com/docs/5.3/getting-started/introduction/) | Guía oficial de Bootstrap   | Semana 1     |
-| [Curso de Bootstrap 5](https://www.youtube.com/watch?v=kLBlM3yF2-A&t=1409s)                  | Curso completo de Bootstrap | Semana 1     |
+| Recurso                                                                                      | Descripción                              | Utilizado en |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------- | ------------ |
+| [Documentación Bootstrap 5](https://getbootstrap.com/docs/5.3/getting-started/introduction/) | Guía oficial de Bootstrap                | General      |
+| [Curso de Bootstrap 5](https://www.youtube.com/watch?v=kLBlM3yF2-A&t=1409s)                  | Curso completo de Bootstrap              | Semana 1     |
+| [Cómo crear Modales en Bootstrap 5](https://www.youtube.com/watch?v=QtNoV92uvis)             | Tutorial para crear modales el Bootstrap | Semana 2     |
 
 ---
 
 ## ☕ Spring Boot y Java
 
-| Recurso                                                                                  | Descripción                        | Utilizado en |
-| ---------------------------------------------------------------------------------------- | ---------------------------------- | ------------ |
-| [Spring Initializr](https://start.spring.io/)                                            | Generador de proyectos Spring Boot | Semana 1     |
+| Recurso                                                                                                      | Descripción                                            | Utilizado en |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------ |
+| [Spring Initializr](https://start.spring.io/)                                                                | Generador de proyectos Spring Boot                     | Semana 1     |
+| [Spring REST CORS y su configuración](https://www.arquitecturajava.com/spring-rest-cors-y-su-configuracion/) | Pagina que explica Spring REST CORS y su configuración | Semana 2     |
+| [CÓMO CONFIGURAR CORS EN MI API REST CON SPRING BOOT](https://www.youtube.com/watch?v=9lDsY1dcceQ)           | Video donde explica como configurar CORS               | Semana 2     |
 
 ---
 
@@ -68,8 +71,9 @@ Recopilación de recursos consultados durante el aprendizaje y desarrollo del pr
 
 ## 📚 Otros (SOLID, Arquitectura Hexagonal)
 
-| Recurso                                                        | Descripción       | Utilizado en |
-| -------------------------------------------------------------- | ----------------- | ------------ |
+| Recurso                                      | Descripción | Utilizado en |
+| -------------------------------------------- | ----------- | ------------ |
+| [Deepl](https://www.deepl.com/es/translator) | Traductor   | General      |
 
 ---
 
@@ -77,4 +81,4 @@ Recopilación de recursos consultados durante el aprendizaje y desarrollo del pr
 
 - Los enlaces se irán añadiendo a medida que avance el proyecto.
 - Los recursos marcados como "General" se consultan de forma continua.
-- Última actualización: 05/06/2026
+- Última actualización: 06/06/2026
