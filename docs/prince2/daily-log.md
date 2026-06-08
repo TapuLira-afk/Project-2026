@@ -35,6 +35,9 @@
   - **Documentación PRINCE2:**
     - Actualizados `Issue Register` y `Lessons Log` con los nuevos problemas (I08–I13) y lecciones (L07–L08).
     - Registrada la petición de cambio I06 (validaciones) y I07 (respuestas HTTP en backend).
+  - **Aprendizaje**: implementación de modales para crear tareas".
+- **Dia 7**: Resolución e implementacion de las peticiones de cambios I05 y I06 detalladas en Issue Register.
+- **Dia 8**: Resolución e implementacion de la peticiones de cambio I07 detallada en Issue Register.
 
 ### Lecciones aprendidas (preliminar)
 

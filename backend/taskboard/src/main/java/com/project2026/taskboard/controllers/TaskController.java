@@ -1,7 +1,9 @@
 package com.project2026.taskboard.controllers;
 
+import java.net.URI;
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,7 +15,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.project2026.taskboard.model.Task;
+import com.project2026.taskboard.model.dto.request.TaskRequestDTO;
+import com.project2026.taskboard.model.dto.response.TaskResponseDTO;
 import com.project2026.taskboard.repositories.TaskRepository;
+
+import jakarta.validation.Valid;
 
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
@@ -27,36 +33,56 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<Task> getAllTasks() {
-        return taskRepository.findAll();
+    public ResponseEntity<List<TaskResponseDTO>> getAllTasks() {
+        List<TaskResponseDTO> result = taskRepository.findAll()
+        .stream()
+        .map(this::toTaskResponseDTO)
+        .toList();
+
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping
-    public Task createTask(@RequestBody Task created) {
+    public ResponseEntity<Task> createTask(@Valid @RequestBody TaskRequestDTO createdDto) {
+        Task task = new Task(createdDto.title(), createdDto.description(), createdDto.status());
+        Task saved = taskRepository.save(task);
+        URI location = URI.create("/api/books/" + saved.getId());
 
-        return taskRepository.save(created);
+        return ResponseEntity.created(location).body(saved);
     }
 
     @PutMapping("/{id}")
-    public Task updateTask(@PathVariable Long id, @RequestBody Task updated) {
+    public ResponseEntity<Task> updateTask(@PathVariable Long id, @Valid @RequestBody TaskRequestDTO updatedDto) {
 
-        Task existing = taskRepository.findById(updated.getId()).orElse(null);
+        Task existing = taskRepository.findById(id).orElse(null);
 
         if (existing == null) {
             return null;
         }
 
-        existing.setDescription(updated.getDescription());
-        existing.setTitle(updated.getTitle());
-        existing.setStatus(updated.getStatus());
+        existing.setDescription(updatedDto.description());
+        existing.setTitle(updatedDto.title());
+        existing.setStatus(updatedDto.status());
 
-        return taskRepository.save(existing);
+        Task saved = taskRepository.save(existing);
+
+        return ResponseEntity.ok(saved);
 
     }
 
     @DeleteMapping("/{id}")
-    public void deleteTask(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
         taskRepository.deleteById(id);
+
+        return ResponseEntity.noContent().build(); 
+    }
+    
+    private TaskResponseDTO toTaskResponseDTO(Task dto) {
+        return new TaskResponseDTO(
+                dto.getId(),
+                dto.getTitle(),
+                dto.getDescription(),
+                dto.getStatus());
     }
 
 }

@@ -16,8 +16,8 @@ public class DataLoader implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        repo.save(new Task(null, "Aprender Angular", "Estudiar componentes", "To Do"));
-        repo.save(new Task(null, "Configurar Docker", "Crear Dockerfile", "In Progress"));
-        repo.save(new Task(null, "Instalar Bootstrap", "Ya hecho", "Done"));
+        repo.save(new Task("Aprender Angular", "Estudiar componentes", "To Do"));
+        repo.save(new Task("Configurar Docker", "Crear Dockerfile", "In Progress"));
+        repo.save(new Task("Instalar Bootstrap", "Ya hecho", "Done"));
     }
 }

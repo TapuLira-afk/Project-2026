@@ -3,7 +3,7 @@
 
         <div class="col-12 d-flex flex-row justify-content-around">
 
-            @for (col of columns; track $index) {
+            @for (col of columns(); track $index) {
             <div class="card col-4">
                 <div class="card-header bg-secondary text-white fs-2">{{ col.name }}</div>
                 <div class="card-body">

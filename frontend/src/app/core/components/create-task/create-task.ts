@@ -27,7 +27,7 @@ export class CreateTask implements OnInit {
   ngOnInit(): void {
     this.formCreateTask = this.fb.group(
       {
-        title: ['', Validators.required],
+        title: ['', [Validators.required, Validators.min(1), Validators.max(20)]],
         description: [''],
         status: [{ value: this.statTask, disabled: true }],
       },
@@ -40,9 +40,10 @@ export class CreateTask implements OnInit {
     const taskData = this.formCreateTask.getRawValue();
     console.log(taskData)
 
-    const result = this.taskService.createTask(taskData);
-    console.log(result);
+    this.activeModal.close(taskData);
+  }
 
-    this.activeModal.close(taskData); // cierra y envía los datos
+  onDismiss(){
+    this.activeModal.dismiss()
   }
 }
