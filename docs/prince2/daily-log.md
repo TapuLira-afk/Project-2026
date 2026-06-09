@@ -10,34 +10,40 @@
 - **Día 4:** Estudio de PRINCE2. También se creo plantillas para los documentos a realizar dentro de la metodología PRINCE2.
 - **Dia 5**: Creación de la documentación necesaria del proyecto:
   - Project-brief.md: documento de arranque de PRINCE2.
-  - Readme.md: Explicación e indices del proyecto.
-  - Useful-links.md: Documento donde se detalla los enlaces de los recursos utilizados durante el proyecto.
-  - Conexión del frontend Angular con el backend Spring Boot.
-    - Creación del servicio `TaskService` en Angular con `HttpClient`.
-    - Creación de las interfaces Task y Column.
-    - Configuración de CORS en el backend para permitir peticiones desde `localhost:4200`.
-    - Visualización de las tareas en el taskboard.
-    - Resolución de errores durante el proceso de visualización de las tares I01, I02, I03 y I04.
-      - Errores detallados en Issue Register.
+- Readme.md: Explicación e indices del proyecto.
+- Useful-links.md: Documento donde se detalla los enlaces de los recursos utilizados durante el proyecto.
+- Conexión del frontend Angular con el backend Spring Boot.
+  - Creación del servicio `TaskService` en Angular con `HttpClient`.
+  - Creación de las interfaces Task y Column.
+  - Configuración de CORS en el backend para permitir peticiones desde `localhost:4200`.
+  - Visualización de las tareas en el taskboard.
+  - Resolución de errores durante el proceso de visualización de las tares I01, I02, I03 y I04.
+  - Errores detallados en Issue Register.
 - **Dia 6**: Resumen de actividades:
-  - **Backend (Spring Boot):**
-    - Añadidos endpoints `POST /api/tasks`, `PUT /api/tasks/{id}` y `DELETE /api/tasks/{id}` en `TaskController`.
-    - Implementada la lógica CRUD básica: creación, actualización por ID y eliminación.
-    - Se mantuvo la anotación `@CrossOrigin(origins = "http://localhost:4200")` a nivel de clase.
-  - **Frontend (Angular):**
-    - Creado el componente standalone `CreateTask` con formulario reactivo (`FormBuilder`), campo `title`, `description` y `status` (deshabilitado con valor recibido por `@Input`).
-    - Integrado el modal de ng-bootstrap para abrir `CreateTask` desde `BoardComponent` al pulsar "+ Nueva Tarea" en cada columna.
-    - Configurado el servicio `TasksServices` con métodos `createTask`, `updateTask`, `deleteTask`.
-    - Ajustada la interfaz `Task` (`id` opcional con `?`) y añadida la constante `TASK_STATUSES` en `shared/constants.ts`.
-    - Mejorada la maquetación del tablero con clases de Bootstrap (sombras, títulos más destacados, botón por columna).
-    - Implementada la distribución de tareas en columnas usando `find`; corrección del error de doble bucle y de `tittle` → `title`.
-    - Forzada la detección de cambios con `ChangeDetectorRef.detectChanges()` para evitar el error `ExpressionChangedAfterItHasBeenCheckedError`.
-  - **Documentación PRINCE2:**
-    - Actualizados `Issue Register` y `Lessons Log` con los nuevos problemas (I08–I13) y lecciones (L07–L08).
-    - Registrada la petición de cambio I06 (validaciones) y I07 (respuestas HTTP en backend).
-  - **Aprendizaje**: implementación de modales para crear tareas".
+- **Backend (Spring Boot):**
+  - Añadidos endpoints `POST /api/tasks`, `PUT /api/tasks/{id}` y `DELETE /api/tasks/{id}` en `TaskController`.
+  - Implementada la lógica CRUD básica: creación, actualización por ID y eliminación.
+  - Se mantuvo la anotación `@CrossOrigin(origins = "http://localhost:4200")` a nivel de clase.
+- **Frontend (Angular):**
+  - Creado el componente standalone `CreateTask` con formulario reactivo (`FormBuilder`), campo `title`, `description` y `status` (deshabilitado con valor recibido por `@Input`).
+  - Integrado el modal de ng-bootstrap para abrir `CreateTask` desde `BoardComponent` al pulsar "+ Nueva Tarea" en cada columna.
+  - Configurado el servicio `TasksServices` con métodos `createTask`, `updateTask`, `deleteTask`.
+  - Ajustada la interfaz `Task` (`id` opcional con `?`) y añadida la constante `TASK_STATUSES` en `shared/constants.ts`.
+  - Mejorada la maquetación del tablero con clases de Bootstrap (sombras, títulos más destacados, botón por columna).
+  - Implementada la distribución de tareas en columnas usando `find`; corrección del error de doble bucle y de `tittle` → `title`.
+  - Forzada la detección de cambios con `ChangeDetectorRef.detectChanges()` para evitar el error `ExpressionChangedAfterItHasBeenCheckedError`.
+- **Documentación PRINCE2:**
+  - Actualizados `Issue Register` y `Lessons Log` con los nuevos problemas (I08–I13) y lecciones (L07–L08).
+  - Registrada la petición de cambio I06 (validaciones) y I07 (respuestas HTTP en backend).
+- **Aprendizaje**: implementación de modales para crear tareas".
 - **Dia 7**: Resolución e implementacion de las peticiones de cambios I05 y I06 detalladas en Issue Register.
 - **Dia 8**: Resolución e implementacion de la peticiones de cambio I07 detallada en Issue Register.
+- **Dia 9**: Integración de principios SOLID (SRP y DIP) en el proyecto.
+- En la parte del fronted se han creado los siguientes servicios para separar la lógica de negocio del componente board:
+  - `TaskManagementService`
+  - `RequestTaskDataModalService`
+- En la parte de backend se ha creado el servicio `TaskService` para separar la lógica HTTP del controlador `TaskController` .
+- Se ha creado la documentación Product Breakdown Structure y Business Case para el proyecto.
 
 ### Lecciones aprendidas (preliminar)
 
@@ -51,3 +57,4 @@
 - Verificar siempre que los nombres de los controles del formulario coincidan exactamente con los `formControlName` de la plantilla.
 - El modal debe limitarse a recoger datos y cerrarse; la lógica de negocio y las peticiones HTTP deben residir en el componente que lo invoca.
 - Cuando se actualizan datos fuera del ciclo normal de detección de cambios de Angular (p. ej., tras un `closed` de modal), es necesario forzar una nueva comprobación con `ChangeDetectorRef.detectChanges()` o actualizar la vista con señales reactivas.
+- Integración de los principios SOLID en un proyecto real.
