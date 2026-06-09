@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.project2026.taskboard.model.Task;
 import com.project2026.taskboard.model.dto.request.TaskRequestDTO;
 import com.project2026.taskboard.model.dto.response.TaskResponseDTO;
-import com.project2026.taskboard.repositories.TaskRepository;
+import com.project2026.taskboard.service.TaskService;
 
 import jakarta.validation.Valid;
 
@@ -26,26 +26,21 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/tasks")
 public class TaskController {
 
-    private final TaskRepository taskRepository;
+    private final TaskService taskService;
 
-    public TaskController(TaskRepository taskRepository) {
-        this.taskRepository = taskRepository;
+    public TaskController( TaskService taskService) {
+        this.taskService = taskService;
     }
 
     @GetMapping
     public ResponseEntity<List<TaskResponseDTO>> getAllTasks() {
-        List<TaskResponseDTO> result = taskRepository.findAll()
-        .stream()
-        .map(this::toTaskResponseDTO)
-        .toList();
 
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(taskService.getAllTasks());
     }
 
     @PostMapping
     public ResponseEntity<Task> createTask(@Valid @RequestBody TaskRequestDTO createdDto) {
-        Task task = new Task(createdDto.title(), createdDto.description(), createdDto.status());
-        Task saved = taskRepository.save(task);
+        Task saved = taskService.createTask(createdDto);
         URI location = URI.create("/api/books/" + saved.getId());
 
         return ResponseEntity.created(location).body(saved);
@@ -54,35 +49,19 @@ public class TaskController {
     @PutMapping("/{id}")
     public ResponseEntity<Task> updateTask(@PathVariable Long id, @Valid @RequestBody TaskRequestDTO updatedDto) {
 
-        Task existing = taskRepository.findById(id).orElse(null);
-
-        if (existing == null) {
-            return null;
-        }
-
-        existing.setDescription(updatedDto.description());
-        existing.setTitle(updatedDto.title());
-        existing.setStatus(updatedDto.status());
-
-        Task saved = taskRepository.save(existing);
-
-        return ResponseEntity.ok(saved);
+        return ResponseEntity.ok(taskService.updateTask(id, updatedDto));
 
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
-        taskRepository.deleteById(id);
 
-        return ResponseEntity.noContent().build(); 
-    }
-    
-    private TaskResponseDTO toTaskResponseDTO(Task dto) {
-        return new TaskResponseDTO(
-                dto.getId(),
-                dto.getTitle(),
-                dto.getDescription(),
-                dto.getStatus());
+        if (taskService.deleteTask(id)) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.notFound().build();
+
     }
 
 }

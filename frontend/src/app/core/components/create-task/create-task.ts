@@ -36,9 +36,7 @@ export class CreateTask implements OnInit {
   }
 
   onSubmit() {
-    console.log(this.formCreateTask.value)
     const taskData = this.formCreateTask.getRawValue();
-    console.log(taskData)
 
     this.activeModal.close(taskData);
   }

@@ -1,9 +1,9 @@
 import { ChangeDetectorRef, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { TasksServices } from '../../services/tasks-services';
 import { TASK_STATUSES } from '../../../shared/constants';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { CreateTask } from '../create-task/create-task';
 import { Task } from '../../models/task';
+import { RequestTaskDataModalService } from '../../services/request-task-data-modal-service';
+import { TaskManagementService } from '../../services/task-management-service';
 @Component({
   selector: 'app-board',
   imports: [],
@@ -12,13 +12,11 @@ import { Task } from '../../models/task';
 })
 export class Board implements OnInit {
   private readonly taskService = inject(TasksServices);
-  private readonly modalServicce = inject(NgbModal);
-  private readonly cdr = inject(ChangeDetectorRef);
-
-  tasks = signal<Task[]>([]);
+  private readonly requestTask = inject(RequestTaskDataModalService);
+  private readonly taskMs = inject(TaskManagementService);
 
   columns = computed(() => {
-    const tasks = this.tasks();
+    const tasks = this.taskMs.istasks();
     return [
       { name: TASK_STATUSES[0], tasks: tasks.filter((t) => t.status === TASK_STATUSES[0]) },
       { name: TASK_STATUSES[1], tasks: tasks.filter((t) => t.status === TASK_STATUSES[1]) },
@@ -27,35 +25,20 @@ export class Board implements OnInit {
   });
 
   ngOnInit() {
+    // Recogemos las notas
     this.taskService.getTasks().subscribe({
       next: (data) => {
-        this.tasks.set(data);
+        this.taskMs.istasks.set(data);
       },
     });
   }
 
   openCreateTaskModal(status: string) {
-    const modalCreateTask = this.modalServicce.open(CreateTask);
-
-    modalCreateTask.componentInstance.statTask = status;
-
-    modalCreateTask.closed.subscribe((newTask: Task) => {
-      this.createTask(newTask);
-    });
-
-    modalCreateTask.dismissed.subscribe(() => {
-      console.log('Modal cerrado');
+    this.requestTask.requestData(status).subscribe((task) => {
+      if (task !== null) {
+        this.taskMs.createTask(task);
+      }
     });
   }
 
-  private createTask(task: Task) {
-    this.taskService.createTask(task).subscribe({
-      next: (response) => {
-        console.log(response);
-        this.tasks.update(tu => [...tu, response])
-        this.cdr.detectChanges();
-      },
-      error: (err) => console.error(err),
-    });
-  }
 }
