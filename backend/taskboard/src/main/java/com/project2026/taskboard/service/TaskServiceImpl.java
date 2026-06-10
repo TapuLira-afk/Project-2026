@@ -10,7 +10,7 @@ import com.project2026.taskboard.model.dto.request.TaskRequestDTO;
 import com.project2026.taskboard.model.dto.response.TaskResponseDTO;
 import com.project2026.taskboard.repositories.TaskRepository;
 
-@Service("httpRepo")
+@Service
 public class TaskServiceImpl implements TaskService{
 
     private final TaskRepository taskRepository;
