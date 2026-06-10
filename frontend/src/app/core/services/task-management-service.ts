@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Task } from '../models/task';
 import { TasksServices } from './tasks-services';
 
@@ -7,7 +7,6 @@ import { TasksServices } from './tasks-services';
 })
 export class TaskManagementService {
   private readonly taskService = inject(TasksServices);
-  private readonly cdr = inject(ChangeDetectorRef);  
 
   istasks = signal<Task[]>([]);
 
@@ -16,7 +15,6 @@ export class TaskManagementService {
       next: (response) => {
         console.log(response);
         this.istasks.update((tu) => [...tu, response]);
-        this.cdr.detectChanges();
       },
       error: (err) => console.error(err),
     });

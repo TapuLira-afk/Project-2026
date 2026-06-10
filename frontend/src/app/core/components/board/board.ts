@@ -1,18 +1,23 @@
-import { ChangeDetectorRef, Component, computed, inject, OnInit, signal } from '@angular/core';
-import { TasksServices } from '../../services/tasks-services';
-import { TASK_STATUSES } from '../../../shared/constants';
-import { Task } from '../../models/task';
-import { RequestTaskDataModalService } from '../../services/request-task-data-modal-service';
+import { Component, computed, inject, OnInit} from '@angular/core';
+import { TASK_STATUSES } from '../../../shared/constants/constants';
 import { TaskManagementService } from '../../services/task-management-service';
+import { REQUEST_TASK_DATA, TASK_API } from '../../../shared/tokens/tokens';
+import { RequestTaskDataModalService } from '../../services/request-task-data-modal-service';
+
 @Component({
   selector: 'app-board',
   imports: [],
   templateUrl: './board.html',
   styleUrl: './board.scss',
+  providers: [
+  { provide: REQUEST_TASK_DATA, useClass: RequestTaskDataModalService },
+  { provide: TASK_API, useClass: TaskManagementService },
+]
 })
+
 export class Board implements OnInit {
-  private readonly taskService = inject(TasksServices);
-  private readonly requestTask = inject(RequestTaskDataModalService);
+  private readonly taskService = inject(TASK_API);
+  private readonly requestTask = inject(REQUEST_TASK_DATA);
   private readonly taskMs = inject(TaskManagementService);
 
   columns = computed(() => {

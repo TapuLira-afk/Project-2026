@@ -2,11 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Task } from '../models/task';
+import { TasksApi } from '../models/tasks-api';
 
 @Injectable({
   providedIn: 'root',
 })
-export class TasksServices {
+export class TasksServices implements TasksApi{
 
   private readonly backendUrl = 'http://localhost:8080/api/tasks';
 
