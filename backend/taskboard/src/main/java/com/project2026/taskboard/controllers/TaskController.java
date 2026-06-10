@@ -3,6 +3,7 @@ package com.project2026.taskboard.controllers;
 import java.net.URI;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,9 +16,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.project2026.taskboard.model.Task;
+import com.project2026.taskboard.model.TaskService;
 import com.project2026.taskboard.model.dto.request.TaskRequestDTO;
 import com.project2026.taskboard.model.dto.response.TaskResponseDTO;
-import com.project2026.taskboard.service.TaskService;
 
 import jakarta.validation.Valid;
 
@@ -28,7 +29,7 @@ public class TaskController {
 
     private final TaskService taskService;
 
-    public TaskController( TaskService taskService) {
+    public TaskController(@Qualifier("httpRepo") TaskService taskService) {
         this.taskService = taskService;
     }
 
