@@ -44,6 +44,16 @@
   - `RequestTaskDataModalService`
 - En la parte de backend se ha creado el servicio `TaskService` para separar la lógica HTTP del controlador `TaskController` .
 - Se ha creado la documentación Product Breakdown Structure y Business Case para el proyecto.
+- **Dia 10**: Resumen de actividades:
+  - **Diseño funcional**: Redactadas las historias de usuario y los casos de uso principales. Definido el flujo de pantallas (Board → Modal).
+  - **Diseño técnico**: Creado el diagrama de contexto de Angular, Spring Boot, PostgreSQL y CI/CD. También se ha Justificado las decisiones del stack tecnológico.
+  - **Diseño de clases**:
+    - Backend: Añadidos los DTOs `TaskRequestDTO` y `TaskResponseDTO` al diagrama de clases, y las validaciones.
+    - Frontend: Actualizado el diagrama con los servicios reales (`TasksApi`, `TasksServices`, `RequestTaskData`, `RequestTaskDataModalService`, `TaskManagementService`) y la inyección de tokens.
+  - **Documentación PRINCE2**:
+    - Actualizada la PBS con los nuevos componentes (DTOs, interfaces de servicio).
+    - Creado el Quality Register y registradas las comprobaciones ya realizadas.
+    - Incorporada la lección L10 al Lessons Log sobre la importancia del diseño documentado.
 
 ### Lecciones aprendidas (preliminar)
 
@@ -58,3 +68,5 @@
 - El modal debe limitarse a recoger datos y cerrarse; la lógica de negocio y las peticiones HTTP deben residir en el componente que lo invoca.
 - Cuando se actualizan datos fuera del ciclo normal de detección de cambios de Angular (p. ej., tras un `closed` de modal), es necesario forzar una nueva comprobación con `ChangeDetectorRef.detectChanges()` o actualizar la vista con señales reactivas.
 - Integración de los principios SOLID en un proyecto real.
+- Dedicar una sesión a documentar el diseño para asentar conceptos, para que sirva de guía para el resto del proyecto.
+  
