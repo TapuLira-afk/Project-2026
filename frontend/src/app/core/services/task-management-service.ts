@@ -1,12 +1,12 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Task } from '../models/task';
-import { TasksServices } from './tasks-services';
+import { TASK_API } from '../../shared/tokens/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TaskManagementService {
-  private readonly taskService = inject(TasksServices);
+  private readonly taskService = inject(TASK_API);
 
   istasks = signal<Task[]>([]);
 

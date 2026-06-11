@@ -82,6 +82,9 @@ classDiagram
     class TaskRepository {
         <<interface>>
         +findByStatus(String status) List~Task~
+        +findByStatus(String status) List~Task~;
+        +findByDescription(String description) List~Task~;
+        +findByTitle(String title) List~Task~;
     }
 
     class TaskService {
@@ -160,7 +163,7 @@ classDiagram
         +requestData(string initialStatus) Observable~Task | null~
     }
     class TaskManagementService {
-        -TasksServices taskService
+        -TasksApi taskService
         +istasks: Signal~Task[]~
         +createTask(Task task) void
     }
@@ -181,13 +184,11 @@ classDiagram
     }
     TasksServices ..|> TasksApi : implements
     RequestTaskDataModalService ..|> RequestTaskData : implements
-    TaskManagementService --> TasksServices : uses
+    TaskManagementService --> TasksApi : uses
     BoardComponent --> TasksApi : uses (through TASK_API token)
     BoardComponent --> TaskManagementService : uses
     BoardComponent --> RequestTaskData : uses (through REQUEST_TASK_DATA token)
     RequestTaskDataModalService --> CreateTaskComponent : opens via NgbModal
-    BoardComponent --> CreateTaskComponent : opens via RequestTaskData
-    CreateTaskComponent --> NgbActiveModal : uses
 ```
 
 - **`Task`** (interface TypeScript): `id?: number`, `title: string`, `description: string`, `status: string`.
