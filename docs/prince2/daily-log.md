@@ -54,6 +54,30 @@
     - Actualizada la PBS con los nuevos componentes (DTOs, interfaces de servicio).
     - Creado el Quality Register y registradas las comprobaciones ya realizadas.
     - Incorporada la lección L10 al Lessons Log sobre la importancia del diseño documentado.
+- **Dia 11**: Resumen de actividades:
+  - **Corrección de errores en la documentación existente**:
+    - Revisión y ajustes menores en `design.md`.
+    - Actualización del diagrama de clases de Angular para reflejar los servicios reales (`TasksApi`, `RequestTaskData`, `TaskManagementService`, etc.).
+  - **Creación de guía de implementación de principios SOLID**:
+    - Documento de referencia interna que explica cómo se aplican SRP y DIP en Angular (servicios, tokens) y en Spring Boot (interfaces de servicio, inyección de dependencias).
+    - Incluye ejemplos basados en el propio proyecto TaskBoard.
+  - **Consolidación del Quality Register**:
+    - Se dieron por aprobadas las comprobaciones Q06 (Documentación PRINCE2 básica) y Q07 (Documento de diseño).
+- **Dia 12**: Resumen de actividades:
+  - **Migración completa a PostgreSQL**:
+    - Levantado contenedor Docker con PostgreSQL usando `docker run` con usuario, contraseña y base de datos `taskboard`.
+    - Configurado `application.properties` con la URL JDBC, driver y credenciales.
+    - Solucionado error de autenticación por un espacio en blanco en `spring.datasource.username`.
+    - Creado tipo ENUM `status_task` con los valores 'To Do', 'In Progress', 'Done'.
+    - Creada tabla `task` usando el tipo ENUM; la entidad JPA sigue con `String status` y Hibernate mapea automáticamente.
+    - Verificada la persistencia con inserción y consulta SQL manual.
+  - **Ajustes en Angular relacionados con DIP**:
+    - Detectado y solucionado error `NG0201` (I11): el token `TASK_API` no estaba proveído globalmente. Se movió el provider a `app.config.ts`, permitiendo que `TaskManagementService` lo inyecte correctamente.
+    - Discusión sobre múltiples implementaciones de una misma interfaz: se concluyó que la forma escalable es usar tokens diferentes para cada rol, manteniendo ambos la misma interfaz.
+  - **Documentación actualizada**:
+    - PBS: añadidos el contenedor Docker, la base de datos, el tipo ENUM y la configuración de conexión.
+    - Issue Register: registrados y resueltos I11 e I12 .
+    - Lessons Log: añadidas lecciones L12 a L15.
 
 ### Lecciones aprendidas (preliminar)
 

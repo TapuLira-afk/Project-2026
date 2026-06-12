@@ -16,11 +16,12 @@ Recopilación de recursos consultados durante el aprendizaje y desarrollo del pr
 
 ## ☕ Spring Boot y Java
 
-| Recurso                                                                                                      | Descripción                                            | Utilizado en |
-| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------ |
-| [Spring Initializr](https://start.spring.io/)                                                                | Generador de proyectos Spring Boot                     | Semana 1     |
-| [Spring REST CORS y su configuración](https://www.arquitecturajava.com/spring-rest-cors-y-su-configuracion/) | Pagina que explica Spring REST CORS y su configuración | Semana 2     |
-| [CÓMO CONFIGURAR CORS EN MI API REST CON SPRING BOOT](https://www.youtube.com/watch?v=9lDsY1dcceQ)           | Video donde explica como configurar CORS               | Semana 2     |
+| Recurso                                                                                                                    | Descripción                                                                                                                                                                              | Utilizado en |
+| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| [Spring Initializr](https://start.spring.io/)                                                                              | Generador de proyectos Spring Boot                                                                                                                                                       | Semana 1     |
+| [Spring REST CORS y su configuración](https://www.arquitecturajava.com/spring-rest-cors-y-su-configuracion/)               | Pagina que explica Spring REST CORS y su configuración                                                                                                                                   | Semana 2     |
+| [CÓMO CONFIGURAR CORS EN MI API REST CON SPRING BOOT](https://www.youtube.com/watch?v=9lDsY1dcceQ)                         | Video donde explica como configurar CORS                                                                                                                                                 | Semana 2     |
+| [Dockerizar API REST Java + Spring Boot con PostgreSQL y Docker Compose 2023](https://www.youtube.com/watch?v=uqBZEL9m2V4) | Video donde explica cómo Dockerizar una API REST desarrollada con Java + Spring Boot con PostgreSQL y Docker Compose para facilitar el despliegue de tus apps en entornos de producción. | Semana 3     |
 
 ---
 
@@ -28,15 +29,16 @@ Recopilación de recursos consultados durante el aprendizaje y desarrollo del pr
 
 | Recurso | Descripción | Utilizado en |
 | ------- | ----------- | ------------ |
-|         |             |              |
 
 ---
 
 ## 🐳 Docker y Kubernetes
 
-| Recurso | Descripción | Utilizado en |
-| ------- | ----------- | ------------ |
-|         |             |              |
+| Recurso                                                                                                                  | Descripción                                             | Utilizado en |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ------------ |
+| [Inicia sesión en Docker Desktop](https://docs.docker.com/desktop/setup/sign-in/#credentials-management-for-linux-users) | Guía para iniciar sesión en Docker Desktop              | Semana 3     |
+| [Cómo instalar una base de datos PostgreSQL con Docker](https://www.youtube.com/watch?v=re-LnLz-9Ug&t=33s)               | Video donde explica como instalar PostgreSQL con Docker | Semana 3     |
+|                                                                                                                          |                                                         |              |
 
 ---
 
@@ -71,9 +73,11 @@ Recopilación de recursos consultados durante el aprendizaje y desarrollo del pr
 
 ## 📚 Otros (SOLID, Arquitectura Hexagonal)
 
-| Recurso                                      | Descripción | Utilizado en |
-| -------------------------------------------- | ----------- | ------------ |
-| [Deepl](https://www.deepl.com/es/translator) | Traductor   | General      |
+| Recurso                                                                                           | Descripción                           | Utilizado en |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------ |
+| [Deepl](https://www.deepl.com/es/translator)                                                      | Traductor                             | General      |
+| [SOLID: Principio de Responsabilidad Única (SRP)](https://www.youtube.com/watch?v=73IBjmyjDX0)    | Principio de Responsabilidad Única    | Semana 2     |
+| [SOLID: Principio de Inversión de Dependencia (DIP)](https://www.youtube.com/watch?v=OqxpDAjBr8o) | Principio de Inversión de Dependencia | Semana 2     |
 
 ---
 
@@ -81,4 +85,4 @@ Recopilación de recursos consultados durante el aprendizaje y desarrollo del pr
 
 - Los enlaces se irán añadiendo a medida que avance el proyecto.
 - Los recursos marcados como "General" se consultan de forma continua.
-- Última actualización: 06/06/2026
+- Última actualización: 12/06/2026

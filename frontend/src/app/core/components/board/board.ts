@@ -2,18 +2,13 @@ import { Component, computed, inject, OnInit} from '@angular/core';
 import { TASK_STATUSES } from '../../../shared/constants/constants';
 import { TaskManagementService } from '../../services/task-management-service';
 import { REQUEST_TASK_DATA, TASK_API } from '../../../shared/tokens/tokens';
-import { RequestTaskDataModalService } from '../../services/request-task-data-modal-service';
-import { TasksServices } from '../../services/tasks-services';
 
 @Component({
   selector: 'app-board',
   imports: [],
   templateUrl: './board.html',
   styleUrl: './board.scss',
-  providers: [
-  { provide: REQUEST_TASK_DATA, useClass: RequestTaskDataModalService },
-  { provide: TASK_API, useClass: TasksServices },
-]
+
 })
 
 export class Board implements OnInit {

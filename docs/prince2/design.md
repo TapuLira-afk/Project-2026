@@ -53,17 +53,17 @@ graph TD
 
 ### 3.2 Stack tecnológico y justificación
 
-| Tecnología | Justificación |
-|------------|---------------|
-| **Angular 17+** | Framework robusto para SPAs, con soporte de TypeScript, modularidad y señales reactivas. Amplia demanda laboral. |
-| **Bootstrap 5** | Sistema de diseño responsive con componentes predefinidos; ng-bootstrap proporciona integración nativa con Angular sin jQuery. |
-| **Spring Boot 3.4** | Simplifica la creación de servicios REST en Java. Gran ecosistema (JPA, Web, Actuator). Estándar en entornos empresariales. |
-| **PostgreSQL** | Base de datos relacional open source, potente y ampliamente usada en producción. Reemplaza a H2 para asegurar compatibilidad con entornos reales. |
-| **Testcontainers** | Permite pruebas de integración con bases de datos reales (PostgreSQL) en contenedores efímeros, garantizando fidelidad con el entorno de producción. |
-| **Docker + Kubernetes** | Contenerización y orquestación estándar de la industria. Facilitan el despliegue, escalado y portabilidad. |
-| **GitHub Actions** | CI/CD integrado en GitHub, gratuito para repositorios públicos, con gran comunidad y facilidad de configuración. |
-| **GitLab** | Explorado como herramienta complementaria para aprender otra plataforma de DevOps, con CI/CD propio y registro de contenedores. |
-| **PRINCE2** | Metodología de gestión de proyectos que aporta estructura documental y control de fases, enriqueciendo el perfil profesional. |
+| Tecnología              | Justificación                                                                                                                                        |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Angular 21.2.13**     | Framework robusto para SPAs, con soporte de TypeScript, modularidad y señales reactivas. Amplia demanda laboral.                                     |
+| **Bootstrap 5**         | Sistema de diseño responsive con componentes predefinidos; ng-bootstrap proporciona integración nativa con Angular sin jQuery.                       |
+| **Spring Boot 4.0.6**   | Simplifica la creación de servicios REST en Java. Gran ecosistema (JPA, Web, Actuator). Estándar en entornos empresariales.                          |
+| **PostgreSQL**          | Base de datos relacional open source, potente y ampliamente usada en producción. Reemplaza a H2 para asegurar compatibilidad con entornos reales.    |
+| **Testcontainers**      | Permite pruebas de integración con bases de datos reales (PostgreSQL) en contenedores efímeros, garantizando fidelidad con el entorno de producción. |
+| **Docker + Kubernetes** | Contenerización y orquestación estándar de la industria. Facilitan el despliegue, escalado y portabilidad.                                           |
+| **GitHub Actions**      | CI/CD integrado en GitHub, gratuito para repositorios públicos, con gran comunidad y facilidad de configuración.                                     |
+| **GitLab**              | Explorado como herramienta complementaria para aprender otra plataforma de DevOps, con CI/CD propio y registro de contenedores.                      |
+| **PRINCE2**             | Metodología de gestión de proyectos que aporta estructura documental y control de fases, enriqueciendo el perfil profesional.                        |
 
 ## 4. Diseño de clases y componentes
 
@@ -83,8 +83,8 @@ classDiagram
         <<interface>>
         +findByStatus(String status) List~Task~
         +findByStatus(String status) List~Task~;
-        +findByDescription(String description) List~Task~;
-        +findByTitle(String title) List~Task~;
+  +findByDescription(String description) List~Task~;
+  +findByTitle(String title) List~Task~;
     }
 
     class TaskService {
@@ -197,7 +197,7 @@ classDiagram
 - **`TasksServices`**: Implementación de `TasksApi` que usa `HttpClient` para comunicarse con el backend. Provee los detalles de conexión (URL base).
 - **`RequestTaskData`**: Interfaz que abstrae la obtención de datos de una tarea mediante un modal. Expone `requestData(initialStatus)`, que devuelve un `Observable<Task | null>`.
 - **`RequestTaskDataModalService`**: Implementación de `RequestTaskData` que utiliza `NgbModal` para abrir el componente `CreateTaskComponent`. Devuelve los datos de la tarea (o `null` si se descarta) encapsulados en un Observable.
-- **`TaskManagementService`**: Servicio de estado reactivo. Mantiene la señal `istasks` con la lista de tareas. Internamente usa `TasksServices` para guardar las tareas en el backend y actualiza la señal.
+- **`TaskManagementService`**: Servicio de estado reactivo. Mantiene la señal `istasks` con la lista de tareas. Internamente usa `TasksApi` para guardar las tareas en el backend y actualiza la señal.
 - **`BoardComponent`**: Componente standalone que muestra el tablero. Inyecta `TasksApi` (vía token `TASK_API`), `TaskManagementService` y `RequestTaskData` (vía token `REQUEST_TASK_DATA`). En el `ngOnInit` carga las tareas usando `TasksApi` y las almacena en `TaskManagementService`. Expone un `computed` (`columns`) que deriva las columnas a partir de la señal `istasks`. El método `openCreateTaskModal` delega en `RequestTaskData` y luego llama a `taskMs.createTask()` con el resultado.
 - **`CreateTaskComponent`**: Componente standalone (modal) que contiene el formulario reactivo. Recibe el estado inicial (`statTask`) como `@Input`. Al enviar, cierra el modal con `activeModal.close(datos)`; al cancelar, usa `activeModal.dismiss()`.
 
@@ -242,14 +242,35 @@ classDiagram
 
 ## 6. Modelo de datos (base de datos)
 
-La tabla `task` se crea automáticamente a partir de la entidad JPA:
+La base de datos `taskboard` en PostgreSQL se ha configurado de la siguiente manera:
 
-|Columna|Tipo|Restricciones|
-|---|---|---|
-|`id`|BIGINT|PRIMARY KEY, AUTO_INCREMENT|
-|`title`|VARCHAR|NOT NULL|
-|`description`|TEXT|NULLABLE|
-|`status`|VARCHAR|NOT NULL (valores típicos: 'To Do', 'In Progress', 'Done')|
+1. Se crea el tipo ENUM para los estados:
+
+```sql
+   CREATE TYPE status_task AS ENUM ('To Do', 'In Progress', 'Done');
+```
+
+1. Se crea la tabla `task` de forma manual:
+
+```sql
+CREATE TABLE task (
+    id SERIAL PRIMARY KEY,
+    title TEXT NOT NULL,
+    description TEXT,
+    status status_task NOT NULL
+);
+```
+
+1. La entidad JPA `Task` se mapea a esta tabla. El campo `status` se define como `String` en Java, y Hibernate se encarga de la conversión automática con el tipo ENUM de PostgreSQL.
+
+| Columna       | Tipo        | Restricciones |
+| ------------- | ----------- | ------------- |
+| `id`          | SERIAL      | PRIMARY KEY   |
+| `title`       | TEXT        | NOT NULL      |
+| `description` | TEXT        | NULLABLE      |
+| `status`      | status_task | NOT NULL      |
+
+Con `spring.jpa.hibernate.ddl-auto=update`, Hibernate no modifica la estructura de la tabla porque coincide con la entidad. El tipo ENUM se ha creado previamente de manera independiente.
 
 ## 7. Consideraciones de seguridad
 
