@@ -7,7 +7,7 @@ END
 $$;
 
 CREATE TABLE IF NOT EXISTS task (
-    id SERIAL PRIMARY KEY,
+    id BIGSERIAL PRIMARY KEY,
     title TEXT NOT NULL,
     description TEXT,
     status status_task NOT NULL
