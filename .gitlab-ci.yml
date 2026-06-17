@@ -4,10 +4,27 @@ stages:
 
 build:
   stage: build
+  image: maven:3.9.9-eclipse-temurin-21
   script:
-    - echo "Construyendo proyecto..."
+    - echo "Construyendo backend..."
+    - cd backend/taskboard && mvn clean compile
 
 test:
   stage: test
+  image: maven:3.9.9-eclipse-temurin-21
+  services:
+    - postgres:latest
+  variables:
+    POSTGRES_DB: taskboard
+    POSTGRES_USER: tapulira
+    POSTGRES_PASSWORD: 12345
+  before_script:
+    - echo "Instalando dependecias necesarias..."
+    - apt-get update -q && apt-get install -qqy --no-install-recommends postgresql-client
+    - psql -h "postgres" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f backend/taskboard/src/main/resources/init.sql
   script:
-    - echo "Test..."
+    - echo "Ejecucion test..."
+    - cd backend/taskboard
+    - mvn spring-boot:run &
+    - sleep 30
+    - curl http://localhost:8080/api/tasks
