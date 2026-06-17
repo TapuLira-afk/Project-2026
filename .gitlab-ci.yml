@@ -21,7 +21,7 @@ test:
   before_script:
     - echo "Instalando dependecias necesarias..."
     - apt-get update -q && apt-get install -qqy --no-install-recommends postgresql-client
-    - PGPASSWORD="$POSTGRES_PASSWORD" psql -h "postgres" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f backend/taskboard/src/main/resources/init.sql
+    - - PGPASSWORD="$POSTGRES_PASSWORD" psql -h "postgres" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f backend/taskboard/src/main/resources/init.sql
 
   script:
     - echo "Ejecucion test..."
