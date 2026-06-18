@@ -68,8 +68,9 @@ jobs:
 
       - name: Arrancar aplicación y Smoke Test
         working-directory: backend/taskboard
+        env:
+          PGPASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: |
-          export POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
           mvn spring-boot:run -Dspring-boot.run.profiles=test-github &
           sleep 45
           curl -f http://localhost:8080/api/tasks
