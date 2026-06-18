@@ -2,9 +2,9 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   build-backend:
@@ -16,8 +16,8 @@ jobs:
       - name: Configurar JDK 21
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
-          distribution: 'temurin'
+          java-version: "21"
+          distribution: "temurin"
 
       - name: Compilar backend
         run: |
@@ -51,8 +51,8 @@ jobs:
       - name: Configurar JDK 21
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
-          distribution: 'temurin'
+          java-version: "21"
+          distribution: "temurin"
 
       - name: Instalar cliente PostgreSQL
         run: |
@@ -62,15 +62,14 @@ jobs:
       - name: Inicializar base de datos
         working-directory: backend/taskboard
         env:
-          PGPASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: |
           psql -h localhost -U tapulira -d taskboard -f src/main/resources/init.sql
 
       - name: Arrancar aplicación y Smoke Test
         working-directory: backend/taskboard
         env:
-          PGPASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: |
           mvn spring-boot:run -Dspring-boot.run.profiles=test-github &
-          sleep 45
-          curl -f http://localhost:8080/api/tasks
+          timeout 60 bash -c 'until curl -f http://localhost:8080/api/tasks; do sleep 5; done'
