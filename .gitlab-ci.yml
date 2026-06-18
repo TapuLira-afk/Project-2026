@@ -2,6 +2,9 @@ stages:
   - build
   - test
 
+variables:
+  POSTGRES_PASSWORD: $POSTGRES_PASSWORD
+
 build:
   stage: build
   image: maven:3.9.9-eclipse-temurin-21
@@ -17,7 +20,7 @@ test:
   variables:
     POSTGRES_DB: taskboard
     POSTGRES_USER: tapulira
-    POSTGRES_PASSWORD: 12345
+    POSTGRES_PASSWORD: $POSTGRES_PASSWORD
   before_script:
     - echo "Instalando dependecias necesarias..."
     - apt-get update -q && apt-get install -qqy --no-install-recommends postgresql-client
