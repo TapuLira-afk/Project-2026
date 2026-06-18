@@ -64,8 +64,8 @@ Ver [Risk Register](risk-register.md) para el detalle completo. Resumen de los r
 - [x] Aplicación funcional con frontend Angular + Bootstrap y backend Spring Boot
 - [x] API REST con endpoints CRUD operativos
 - [x] Documentación PRINCE2 iniciada (Project Brief, Business Case, registros)
-- [ ] Formulario de creación de tareas con validaciones (I06)
-- [ ] Respuestas HTTP adecuadas en el backend (I07)
+- [x] Formulario de creación de tareas con validaciones
+- [x] Respuestas HTTP adecuadas en el backend
 - [ ] Aplicación dockerizada y funcionando con docker‑compose
 - [ ] Tests con Testcontainers sobre PostgreSQL real
 - [ ] Arquitectura hexagonal aplicada en el backend
