@@ -62,7 +62,7 @@ jobs:
       - name: Inicializar base de datos
         working-directory: backend/taskboard
         env:
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          PGPASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: |
           psql -h localhost -U tapulira -d taskboard -f src/main/resources/init.sql
 
