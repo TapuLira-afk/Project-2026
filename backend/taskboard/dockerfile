@@ -27,7 +27,7 @@ USER spring
 
 # Copy the executable JAR file from the build stage to the working directory
 # COPY --from=build --chown=spring:spring /app/target/*.jar app.jar
-COPY --from=build --chown=spring:spring --chmod=755 /app/target/*.jar app.jar
+COPY --from=build --chown=spring:spring --chmod=555 /app/target/*.jar app.jar
 
 EXPOSE 8080
 
