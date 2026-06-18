@@ -30,7 +30,7 @@ jobs:
     # Servicio de base de datos (equivalente al services: de GitLab CI)
     services:
       postgres:
-        image: postgres:16
+        image: postgres:latest
         env:
           POSTGRES_DB: taskboard
           POSTGRES_USER: tapulira
@@ -69,9 +69,7 @@ jobs:
       - name: Arrancar aplicación y Smoke Test
         working-directory: backend/taskboard
         run: |
-          # Arrancar la app con el perfil de GitHub Actions
+          export POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
           mvn spring-boot:run -Dspring-boot.run.profiles=test-github &
-          # Esperar a que esté lista (ajusta el tiempo según necesites)
           sleep 45
-          # Probar el endpoint
           curl -f http://localhost:8080/api/tasks
