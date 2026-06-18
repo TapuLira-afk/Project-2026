@@ -16,6 +16,8 @@ COPY src ./src
 # Build the application using Maven
 RUN mvn package -DskipTests
 
+RUN mv target/*.jar target/app.jar
+
 # Use an official Eclipse Temurin runtime as a parent image
 FROM eclipse-temurin:21-jre
 
@@ -23,13 +25,12 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 RUN addgroup --system spring && adduser --system --ingroup spring spring
-USER spring
+
+COPY --from=build /app/target/app.jar /app/app.jar
 
 # Copy the executable JAR file from the build stage to the working directory
 # COPY --from=build --chown=spring:spring /app/target/*.jar app.jar
-COPY --from=build --chown=spring:spring /app/target/app.jar /tmp/
-
-RUN mv /tmp/app.jar /app/app.jar && chmod 444 /app/app.jar
+RUN chown spring:spring /app/app.jar && chmod 444 /app/app.jar
 
 USER spring
 
