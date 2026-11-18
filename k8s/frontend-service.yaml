@@ -1,0 +1,14 @@
+# service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+  namespace: default
+spec:
+  type: ClusterIP                  # Tipos: ClusterIP (interno), NodePort, LoadBalancer
+  selector:
+    app: frontend-service                    # Debe coincidir con las etiquetas de los Pods
+  ports:
+  - protocol: TCP
+    port: 80                       # Puerto del Service
+    targetPort: 80                # Puerto del contenedor en el Pod

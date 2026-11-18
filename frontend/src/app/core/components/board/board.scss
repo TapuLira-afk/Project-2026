@@ -1,0 +1,31 @@
+@import '../../../../styles/variables';
+
+.cdk-drag-preview {
+    border: none;
+    box-sizing: border-box;
+    border-radius: $border-radius;
+    box-shadow: $box-shadow-lg;
+    background-color: var(--bs-body-bg);
+    width: 100%;
+}
+
+.cdk-drag-placeholder {
+    opacity: 0;
+}
+
+.cdk-drag-animating {
+    transition: transform 250ms ease;
+}
+
+.task-card:last-child {
+    border-bottom: none;
+}
+
+.card-body.cdk-drop-list-dragging .task-card:not(.cdk-drag-placeholder) {
+    transition: transform 250ms ease;
+}
+
+.badge {
+    font-size: 0.8rem;
+    cursor: pointer;
+}

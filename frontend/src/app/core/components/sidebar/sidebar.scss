@@ -1,0 +1,41 @@
+@import '../../../../styles/variables';
+
+.offcanvas {
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.15); // sombra fija
+}
+
+.nav-link {
+    transition: all 0.25s ease;
+    color: var(--bs-body-color); // se adapta
+
+    &:hover {
+        background-color: var(--bs-body-bg); // se adapta
+        transform: translateX(4px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    &.active {
+        background-color: var(--bs-body-bg);
+        border-left: 4px solid var(--bs-primary);
+        box-shadow: 0 4px 12px rgba(var(--bs-primary-rgb), 0.2);
+    }
+}
+
+.hover-shadow {
+    transition: all 0.25s ease;
+
+    &:hover {
+        background-color: var(--bs-body-bg);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        transform: translateX(4px);
+    }
+}
+
+.offcanvas-header {
+    background: linear-gradient(135deg, var(--bs-primary) 0%, rgba(0, 0, 0, 0.2) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.offcanvas-body {
+    background-color: rgba(var(--bs-secondary-rgb), 0.1);
+}

@@ -1,0 +1,11 @@
+:host {
+    display: inline-block;
+}
+
+button {
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}

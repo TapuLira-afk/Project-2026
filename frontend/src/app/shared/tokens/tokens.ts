@@ -1,7 +1,28 @@
 import { InjectionToken } from "@angular/core";
 import { RequestTaskData } from "../../core/models/request-task-data";
 import { TasksApi } from "../../core/models/tasks-api";
+import { TaskMovement } from "../../core/models/task-movement";
+import { SidebarApi } from "../../core/models/sidebar-api";
+import { ThemeApi } from "../../core/models/theme-api";
+import { MessageModalApi } from "../../core/models/message-modal-api";
+import { ToastApi } from "../../core/models/toast-api";
+import { TagApi } from "../../core/models/tag-api";
+import { TagManagementApi } from "../../core/models/tag-management-api";
+import { CssVariableApi } from "../../core/models/css-variable-api";
+import { ChartConfigApi } from "../../core/models/chart-config-api";
+import { HistoryApi } from "../../core/models/history-api";
+import { TaskExportApi } from "../../core/models/task-export-api";
 
 export const REQUEST_TASK_DATA = new InjectionToken<RequestTaskData>('RequestTaskData');
 export const TASK_API = new InjectionToken<TasksApi>('TasksApi');
-
+export const TASK_MOVEMENT = new InjectionToken<TaskMovement>('TaskMovement');
+export const SIDEBAR_API = new InjectionToken<SidebarApi>('SidebarApi');
+export const THEME_API = new InjectionToken<ThemeApi>('ThemeApi');
+export const MESSAGE_MODAL_API = new InjectionToken<MessageModalApi>('MessageModalApi');
+export const TOAST_API = new InjectionToken<ToastApi>('ToastApi');
+export const TAG_API = new InjectionToken<TagApi>('TagApi');
+export const TAG_MANAGEMENT = new InjectionToken<TagManagementApi>('TagManagementApi');
+export const CSS_VARIABLE_API = new InjectionToken<CssVariableApi>('CssVariableApi');
+export const CHART_CONFIG_API = new InjectionToken<ChartConfigApi>('ChartConfigApi');
+export const HISTORY_API = new InjectionToken<HistoryApi>('HistoryApi');
+export const EXPORT_API = new InjectionToken<TaskExportApi>('TaskExportApi');

@@ -1,0 +1,53 @@
+import { HttpClient } from "@angular/common/http";
+import { inject, Injectable } from "@angular/core";
+import { Observable } from "rxjs";
+import { HISTORY_URL } from "../../shared/constants/constants";
+import { HistoryApi } from "../models/history-api";
+import { TaskHistory } from '../models/task-history';
+
+@Injectable({
+    providedIn: 'root'
+})
+export class HistoryService implements HistoryApi {
+
+    private readonly http = inject(HttpClient);
+
+    /**
+     * Obtener todo el historial
+     */
+    getAllHistory(): Observable<TaskHistory[]> {
+        return this.http.get<TaskHistory[]>(HISTORY_URL[0]);
+    }
+
+    /**
+     * Crear historial sin tag
+     * @param taskId ID de la tarea
+     * @param action Tipo de acción (HistoryActionType)
+     */
+    createHistory(history: TaskHistory): Observable<TaskHistory> {
+        return this.http.post<TaskHistory>(HISTORY_URL[0], history);
+    }
+
+    /**
+     * Eliminar todo el historial
+     */
+    deleteAllHistory(): Observable<void> {
+        return this.http.delete<void>(HISTORY_URL[0]);
+    }
+
+    /**
+     * Eliminar historial de una tarea específica
+     * @param taskId ID de la tarea
+     */
+    deleteHistoryForTask(taskId: number): Observable<void> {
+        return this.http.delete<void>(`${HISTORY_URL[2]}/${taskId}`);
+    }
+
+    /**
+     * Eliminar un registro de historial por ID
+     * @param id ID del historial
+     */
+    deleteHistory(id: number): Observable<void> {
+        return this.http.delete<void>(`${HISTORY_URL[0]}/${id}`);
+    }
+}

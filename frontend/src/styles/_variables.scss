@@ -1,0 +1,1056 @@
+// =====================================================
+// 0. PALETA PERSONALIZADA (TUS COLORES BASE)
+// =====================================================
+@use 'sass:color';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:string';
+
+$color1: #F6E2B3; // Amarillo claro
+$color2: #E7A84E; // Naranja dorado
+$color3: #D96C2C; // Naranja terracota
+$color4: #3E8E7E; // Teal / verde azulado
+$color5: #274C56; // Azul oscuro
+$color6: #a93027;
+
+// =====================================================
+// 0.1 GENERACIÓN DE ESCALAS (CON FUNCIONES MODERNAS)
+// =====================================================
+
+@function generate-scale($base, $steps: 9) {
+    $scale: (
+    );
+
+@for $i from 1 through $steps {
+    $ratio: math.div($i - 1, $steps - 1);
+    $color: $base;
+
+    @if $ratio <=0.5 {
+        // Aclarar: escalamos la luminosidad hasta un 80% más brillante
+        $amount: $ratio * 2 * 80%; // 0% -> 80%
+        $color: color.scale($base, $lightness: $amount);
+    }
+
+    @else {
+        // Oscurecer: escalamos la luminosidad hasta un 60% más oscuro
+        $amount: (
+            $ratio - 0.5) * 2 * 60%; // 0% -> 60%
+        $color: color.scale($base, $lightness: -$amount
+        );
+}
+
+$scale: map.set($scale, $i * 100, $color);
+}
+
+@return $scale;
+}
+
+// Generamos las escalas
+$color1-scale: generate-scale($color1);
+$color2-scale: generate-scale($color2);
+$color3-scale: generate-scale($color3);
+$color4-scale: generate-scale($color4);
+$color5-scale: generate-scale($color5);
+
+// Asignación de cada tono a variables (100 = más claro, 900 = más oscuro)
+$color1-100: map.get($color1-scale, 100);
+$color1-200: map.get($color1-scale, 200);
+$color1-300: map.get($color1-scale, 300);
+$color1-400: map.get($color1-scale, 400);
+$color1-500: map.get($color1-scale, 500);
+$color1-600: map.get($color1-scale, 600);
+$color1-700: map.get($color1-scale, 700);
+$color1-800: map.get($color1-scale, 800);
+$color1-900: map.get($color1-scale, 900);
+
+$color2-100: map.get($color2-scale, 100);
+$color2-200: map.get($color2-scale, 200);
+$color2-300: map.get($color2-scale, 300);
+$color2-400: map.get($color2-scale, 400);
+$color2-500: map.get($color2-scale, 500);
+$color2-600: map.get($color2-scale, 600);
+$color2-700: map.get($color2-scale, 700);
+$color2-800: map.get($color2-scale, 800);
+$color2-900: map.get($color2-scale, 900);
+
+$color3-100: map.get($color3-scale, 100);
+$color3-200: map.get($color3-scale, 200);
+$color3-300: map.get($color3-scale, 300);
+$color3-400: map.get($color3-scale, 400);
+$color3-500: map.get($color3-scale, 500);
+$color3-600: map.get($color3-scale, 600);
+$color3-700: map.get($color3-scale, 700);
+$color3-800: map.get($color3-scale, 800);
+$color3-900: map.get($color3-scale, 900);
+
+$color4-100: map.get($color4-scale, 100);
+$color4-200: map.get($color4-scale, 200);
+$color4-300: map.get($color4-scale, 300);
+$color4-400: map.get($color4-scale, 400);
+$color4-500: map.get($color4-scale, 500);
+$color4-600: map.get($color4-scale, 600);
+$color4-700: map.get($color4-scale, 700);
+$color4-800: map.get($color4-scale, 800);
+$color4-900: map.get($color4-scale, 900);
+
+$color5-100: map.get($color5-scale, 100);
+$color5-200: map.get($color5-scale, 200);
+$color5-300: map.get($color5-scale, 300);
+$color5-400: map.get($color5-scale, 400);
+$color5-500: map.get($color5-scale, 500);
+$color5-600: map.get($color5-scale, 600);
+$color5-700: map.get($color5-scale, 700);
+$color5-800: map.get($color5-scale, 800);
+$color5-900: map.get($color5-scale, 900);
+
+// =====================================================
+// 1. COLORES BASE (BLANCO, NEGRO, GRISES)
+// =====================================================
+$white: #ffffff;
+$gray-100: #f8f9fa;
+$gray-200: #e9ecef;
+$gray-300: #dee2e6;
+$gray-400: #ced4da;
+$gray-500: #adb5bd;
+$gray-600: #6c757d;
+$gray-700: #495057;
+$gray-800: #343a40;
+$gray-900: #212529;
+$black: #000000;
+
+$grays: (
+    "100": $gray-100,
+    "200": $gray-200,
+    "300": $gray-300,
+    "400": $gray-400,
+    "500": $gray-500,
+    "600": $gray-600,
+    "700": $gray-700,
+    "800": $gray-800,
+    "900": $gray-900,
+);
+
+// =====================================================
+// 2. COLORES DE TEXTO Y FONDO (AJUSTADOS PARA VITALIDAD)
+// =====================================================
+$body-bg: $color1-600; // Un amarillo cálido suave 
+$body-color: $color5-800; // Azul oscuro para buen contraste
+$text-muted: $color5-500; // Azul medio, más vivo que gris
+$col-to-do: $color5-500; // Azul intenso 
+$col-in-progress: $color2-600; // Naranja más vibrante 
+$col-done: $color4-700; // Teal oscuro pero vivo 
+$wg-to-do: $color5-400; // Azul intenso 
+$wg-in-progress: $color2-700; // Naranja más vibrante 
+$wg-done: $color4-600; // Teal oscuro pero vivo 
+
+// =====================================================
+// 3. COLORES DE ROLES PRINCIPALES (CON TONOS VIVOS)
+// =====================================================
+$primary: $color5-600; // Azul oscuro (casi el original)
+$secondary: $color3-600; // Terracota intenso
+$success: $color4-600; // Teal medio
+$info: $color1-500; // Amarillo claro pero visible
+$warning: $color2-500; // Naranja dorado
+$danger: $color6;
+$light: $color1-100; // Fondo claro (para contrastar)
+$dark: $color5-800; // Azul muy oscuro
+
+$theme-colors: (
+    "primary": $primary,
+    "secondary": $secondary,
+    "success": $success,
+    "info": $info,
+    "warning": $warning,
+    "danger": $danger,
+    "light": $light,
+    "dark": $dark,
+);
+
+$colors: (
+    "color1": $color1-500,
+    "color2": $color2-500,
+    "color3": $color3-500,
+    "color4": $color4-500,
+    "color5": $color5-500,
+    "blue": $color5-500,
+    "indigo": $color4-500,
+    "purple": $color3-500,
+    "pink": $color2-500,
+    "red": $color3-500,
+    "orange": $color2-500,
+    "yellow": $color1-500,
+    "green": $color4-500,
+    "teal": $color4-500,
+    "cyan": $color1-500,
+    "white": $white,
+    "gray": $gray-600,
+    "gray-dark": $gray-800,
+);
+
+// =====================================================
+// 4. CONTRASTE (DEPENDE DE $black Y $white)
+// =====================================================
+$min-contrast-ratio: 4.5;
+$color-contrast-dark: $black;
+$color-contrast-light: $white;
+
+// =====================================================
+// 5. OPCIONES GLOBALES ($enable-*)
+// =====================================================
+$enable-caret: true;
+$enable-rounded: true;
+$enable-shadows: true;
+$enable-gradients: false;
+$enable-transitions: true;
+$enable-reduced-motion: true;
+$enable-smooth-scroll: true;
+$enable-grid-classes: true;
+$enable-container-classes: true;
+$enable-cssgrid: false;
+$enable-button-pointers: true;
+$enable-rfs: true;
+$enable-validation-icons: true;
+$enable-negative-margins: true;
+$enable-deprecation-messages: true;
+$enable-important-utilities: true;
+$enable-dark-mode: true !default;
+$enable-color-mode: true;
+
+// =====================================================
+// 6. BORDES (CON COLORES MÁS VIVOS)
+// =====================================================
+$border-width: 1px;
+$border-color: $color2-400; // Naranja más intenso (antes 300)
+
+$border-radius: 0.375rem;
+$border-radius-sm: 0.25rem;
+$border-radius-lg: 0.5rem;
+$border-radius-xl: 0.75rem;
+$border-radius-xxl: 1rem;
+$border-radius-pill: 50rem;
+
+// =====================================================
+// 7. ESPACIADOS
+// =====================================================
+$spacer: 1rem;
+$spacers: (
+    0: 0,
+    1: $spacer * 0.25,
+    2: $spacer * 0.5,
+    3: $spacer * 0.75,
+    4: $spacer * 1,
+    5: $spacer * 1.5,
+    6: $spacer * 2,
+    7: $spacer * 2.5,
+);
+
+$grid-breakpoints: (
+    xs: 0,
+    sm: 576px,
+    md: 768px,
+    lg: 992px,
+    xl: 1200px,
+    xxl: 1400px
+);
+
+$container-max-widths: (
+    sm: 540px,
+    md: 720px,
+    lg: 960px,
+    xl: 1140px,
+    xxl: 1320px
+);
+
+$grid-columns: 12;
+$grid-gutter-width: 1.5rem;
+$container-padding-x: $grid-gutter-width * 0.5;
+$grid-row-columns: 6;
+
+// =====================================================
+// 8. SOMBRAS (USANDO EL COLOR BASE CON OPACIDAD)
+// =====================================================
+$box-shadow: 0 0.5rem 1rem rgba($color5, 0.15); // Usamos el color base, no primary
+$box-shadow-sm: 0 0.125rem 0.25rem rgba($color5, 0.1);
+$box-shadow-lg: 0 1rem 3rem rgba($color5, 0.2);
+$box-shadow-inset: inset 0 1px 2px rgba($color5, 0.1);
+
+$focus-ring-width: .25rem;
+$focus-ring-opacity: .25;
+$focus-ring-color: rgba($primary, $focus-ring-opacity);
+$focus-ring-blur: 0;
+$focus-ring-box-shadow: 0 0 0 $focus-ring-width $focus-ring-color;
+
+// =====================================================
+// 9. TIPOGRAFÍA (SIN CAMBIOS)
+// =====================================================
+$font-family-sans-serif: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+$font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+$font-family-base: $font-family-sans-serif;
+
+$font-size-root: null;
+$font-size-base: 1rem;
+$font-size-sm: $font-size-base * 0.875;
+$font-size-lg: $font-size-base * 1.25;
+
+$font-weight-lighter: lighter;
+$font-weight-light: 300;
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+$font-weight-bolder: bolder;
+$font-weight-base: $font-weight-normal;
+
+$line-height-base: 1.6;
+$line-height-sm: 1.25;
+$line-height-lg: 2;
+
+$h1-font-size: $font-size-base * 2.5;
+$h2-font-size: $font-size-base * 2;
+$h3-font-size: $font-size-base * 1.75;
+$h4-font-size: $font-size-base * 1.5;
+$h5-font-size: $font-size-base * 1.25;
+$h6-font-size: $font-size-base;
+
+$headings-font-family: null;
+$headings-font-style: null;
+$headings-font-weight: 600;
+$headings-line-height: 1.2;
+$headings-color: null;
+
+$display-font-sizes: (
+    1: 5rem,
+    2: 4.5rem,
+    3: 4rem,
+    4: 3.5rem,
+    5: 3rem,
+    6: 2.5rem
+);
+$display-font-family: null;
+$display-font-style: null;
+$display-font-weight: 300;
+$display-line-height: $headings-line-height;
+
+$lead-font-size: $font-size-base * 1.25;
+$lead-font-weight: 300;
+
+$small-font-size: $font-size-base * 0.875;
+$sub-sup-font-size: $font-size-base * 0.75;
+
+$initialism-font-size: $small-font-size;
+
+$blockquote-margin-y: $spacer;
+$blockquote-font-size: $font-size-base * 1.25;
+$blockquote-footer-color: $gray-600;
+$blockquote-footer-font-size: $small-font-size;
+
+$hr-margin-y: $spacer;
+$hr-color: inherit;
+$hr-height: $border-width;
+$hr-opacity: 0.25;
+
+$legend-margin-bottom: .5rem;
+$legend-font-size: 1.5rem;
+$legend-font-weight: null;
+
+$mark-padding: .1875em;
+$mark-bg: #fcf8e3;
+
+$dt-font-weight: $font-weight-bold;
+$list-inline-padding: .5rem;
+
+// =====================================================
+// 10. ENLACES (CON COLORES DE LA PALETA)
+// =====================================================
+$link-color: $color5-600; // Azul vivo
+$link-decoration: underline;
+$link-shade-percentage: 20;
+$link-hover-color: $color5-800;
+$link-hover-decoration: null;
+
+$stretched-link-pseudo-element: after;
+$stretched-link-z-index: 1;
+
+// =====================================================
+// 11. TABLAS (CON COLORES MÁS VIVOS)
+// =====================================================
+$table-cell-padding-y: .5rem;
+$table-cell-padding-x: .5rem;
+$table-cell-padding-y-sm: .25rem;
+$table-cell-padding-x-sm: .25rem;
+$table-cell-vertical-align: top;
+
+$table-color: $body-color;
+$table-bg: transparent;
+$table-accent-bg: transparent;
+$table-th-font-weight: null;
+
+$table-striped-color: $table-color;
+$table-striped-bg-factor: .05;
+$table-striped-bg: rgba($color1-300, $table-striped-bg-factor);
+
+$table-active-color: $table-color;
+$table-active-bg-factor: .1;
+$table-active-bg: rgba($color1-400, $table-active-bg-factor);
+
+$table-hover-color: $table-color;
+$table-hover-bg-factor: .075;
+$table-hover-bg: rgba($color1-300, $table-hover-bg-factor);
+
+$table-border-factor: .1;
+$table-border-width: $border-width;
+$table-border-color: $color2-400;
+$table-striped-order: odd;
+$table-group-separator-color: $color2-400;
+$table-caption-color: $text-muted;
+$table-bg-scale: -80%;
+
+// =====================================================
+// 12. BOTONES (CON SOMBRAS Y COLORES MEJORADOS)
+// =====================================================
+$btn-padding-y: .375rem;
+$btn-padding-x: .75rem;
+$btn-font-family: $font-family-base;
+$btn-font-size: $font-size-base;
+$btn-line-height: $line-height-base;
+$btn-white-space: null;
+
+$btn-padding-y-sm: .25rem;
+$btn-padding-x-sm: .5rem;
+$btn-font-size-sm: $font-size-sm;
+
+$btn-padding-y-lg: .5rem;
+$btn-padding-x-lg: 1rem;
+$btn-font-size-lg: $font-size-lg;
+
+$btn-border-width: $border-width;
+$btn-font-weight: $font-weight-normal;
+$btn-box-shadow: inset 0 1px 0 rgba($white, .15), 0 1px 1px rgba($color5-900, .075);
+$btn-focus-width: $focus-ring-width;
+$btn-focus-box-shadow: $focus-ring-box-shadow;
+$btn-disabled-opacity: 1;
+$btn-active-box-shadow: inset 0 3px 5px rgba($color5-900, .125);
+
+$btn-link-color: $link-color;
+$btn-link-hover-color: $link-hover-color;
+$btn-link-disabled-color: $gray-600;
+
+$btn-block-spacing-y: .5rem;
+
+$btn-border-radius: $border-radius;
+$btn-border-radius-sm: $border-radius-sm;
+$btn-border-radius-lg: $border-radius-lg;
+
+$btn-transition: color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+$btn-trash-bg-color: #a82f3b;
+
+// Variables adicionales para hover/active
+$btn-primary-hover-bg: $color5-600;
+$btn-primary-active-bg: $color5-800;
+$btn-primary-focus-box-shadow: 0 0 0 0.25rem rgba($primary, 0.5);
+$btn-primary-active-border-color: $color5-800;
+$btn-focus-width: 0.25rem;
+$btn-focus-box-shadow: 0 0 0 $btn-focus-width rgba($primary, 0.5);
+
+// Añadir colores para botón primario deshabilitado
+$btn-primary-disabled-bg: $gray-500; // Gris medio
+$btn-primary-disabled-color: $white;
+$btn-primary-disabled-border-color: $gray-500;
+
+// También para el botón secundario
+$btn-secondary-disabled-bg: $gray-400;
+$btn-secondary-disabled-color: $white;
+$btn-secondary-disabled-border-color: $gray-400;
+
+// =====================================================
+// 13. FORMULARIOS (CON COLORES MÁS VIVOS)
+// =====================================================
+
+// --- Inputs ---
+$input-padding-y: .375rem;
+$input-padding-x: .75rem;
+$input-font-family: $font-family-base;
+$input-font-size: $font-size-base;
+$input-font-weight: $font-weight-base;
+$input-line-height: $line-height-base;
+
+$input-padding-y-sm: .25rem;
+$input-padding-x-sm: .5rem;
+$input-font-size-sm: $font-size-sm;
+
+$input-padding-y-lg: .5rem;
+$input-padding-x-lg: 1rem;
+$input-font-size-lg: $font-size-lg;
+
+$input-bg: $white;
+$input-disabled-bg: $color1-200;
+$input-disabled-color: $gray-600;
+$input-disabled-border-color: $color2-400;
+
+$input-color: $gray-900;
+$input-border-color: $color3-400;
+$input-border-width: 2px;
+$input-border-radius: 8px;
+
+$input-border-radius-sm: $border-radius-sm;
+$input-border-radius-lg: $border-radius-lg;
+
+$input-box-shadow: $box-shadow-inset;
+$input-focus-bg: $input-bg;
+$input-focus-border-color: $primary;
+$input-focus-color: $input-color;
+$input-focus-width: $focus-ring-width;
+$input-focus-box-shadow: 0 0 0 $input-focus-width rgba($primary, 0.25);
+
+$input-placeholder-color: $gray-600 !default;
+$input-plaintext-color: $body-color;
+
+$input-height-border: $input-border-width * 2;
+
+$input-height-inner: add($input-line-height * 1em, $input-padding-y * 2);
+$input-height-inner-half: add($input-line-height * .5em, $input-padding-y);
+$input-height-inner-quarter: add($input-line-height * .25em, math.div($input-padding-y, 2));
+
+$input-height: add($input-line-height * 1em, add($input-padding-y * 2, $input-height-border, false));
+$input-height-sm: add($input-line-height * 1em, add($input-padding-y-sm * 2, $input-height-border, false));
+$input-height-lg: add($input-line-height * 1em, add($input-padding-y-lg * 2, $input-height-border, false));
+
+$input-transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+
+// --- Selects ---
+$form-select-padding-y: $input-padding-y;
+$form-select-padding-x: $input-padding-x;
+$form-select-font-family: $input-font-family;
+$form-select-font-size: $input-font-size;
+$form-select-indicator-padding: $form-select-padding-x * 3;
+$form-select-font-weight: $input-font-weight;
+$form-select-line-height: $input-line-height;
+$form-select-color: $input-color;
+$form-select-bg: $input-bg;
+$form-select-disabled-color: $gray-600;
+$form-select-disabled-bg: $input-disabled-bg;
+$form-select-disabled-border-color: $input-disabled-border-color;
+$form-select-bg-position: right $form-select-padding-x center;
+$form-select-bg-size: 16px 12px;
+$form-select-indicator-color: $primary;
+$form-select-indicator: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='#{$form-select-indicator-color}' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/></svg>");
+$form-select-border-width: $input-border-width;
+$form-select-border-color: $color3-400;
+$form-select-border-radius: $input-border-radius;
+$form-select-box-shadow: $box-shadow-inset;
+$form-select-focus-border-color: $input-focus-border-color;
+$form-select-focus-width: $input-focus-width;
+$form-select-focus-box-shadow: 0 0 0 $form-select-focus-width rgba($primary, .25);
+$form-select-padding-y-sm: $input-padding-y-sm;
+$form-select-padding-x-sm: $input-padding-x-sm;
+$form-select-font-size-sm: $input-font-size-sm;
+$form-select-border-radius-sm: $input-border-radius-sm;
+$form-select-padding-y-lg: $input-padding-y-lg;
+$form-select-padding-x-lg: $input-padding-x-lg;
+$form-select-font-size-lg: $input-font-size-lg;
+$form-select-border-radius-lg: $input-border-radius-lg;
+$form-select-transition: $input-transition;
+
+// --- Resto de formularios ---
+$form-check-input-width: 1em;
+$form-check-min-height: $font-size-base * $line-height-base;
+$form-check-padding-start: $form-check-input-width + .5em;
+$form-check-margin-bottom: .125rem;
+$form-check-label-color: $body-color;
+$form-check-label-cursor: null;
+$form-check-transition: null;
+
+$form-check-input-active-filter: brightness(90%);
+
+$form-check-input-bg: $white;
+$form-check-input-border: 1px solid $color3-400;
+$form-check-input-border-radius: .25em;
+$form-check-radio-border-radius: 50%;
+$form-check-input-focus-border: $primary;
+$form-check-input-focus-box-shadow: 0 0 0 $input-focus-width rgba($primary, .25);
+
+$form-check-input-checked-color: $color-contrast-light;
+$form-check-input-checked-bg-color: $primary;
+$form-check-input-checked-border-color: $primary;
+$form-check-input-checked-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='none' stroke='#{$form-check-input-checked-color}' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/></svg>");
+$form-check-radio-checked-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='2' fill='#{$form-check-input-checked-color}'/></svg>");
+
+$form-check-input-indeterminate-color: $primary;
+$form-check-input-indeterminate-bg-color: $primary;
+$form-check-input-indeterminate-border-color: $primary;
+$form-check-input-indeterminate-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='none' stroke='#{$form-check-input-checked-color}' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10h8'/></svg>");
+
+$form-check-input-disabled-opacity: .5;
+$form-check-label-disabled-opacity: $form-check-input-disabled-opacity;
+$form-check-btn-check-disabled-opacity: $btn-disabled-opacity;
+
+// --- Switches ---
+$form-switch-color: rgba($color5-900, .25);
+$form-switch-width: 2em;
+$form-switch-padding-start: $form-switch-width + .5em;
+$form-switch-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$form-switch-color}'/></svg>");
+$form-switch-border-radius: $form-switch-width;
+$form-switch-transition: background-position .15s ease-in-out;
+
+$form-switch-focus-color: $input-focus-border-color;
+$form-switch-focus-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$form-switch-focus-color}'/></svg>");
+
+$form-switch-checked-color: $color-contrast-light;
+$form-switch-checked-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$form-switch-checked-color}'/></svg>");
+$form-switch-checked-bg-position: right center;
+
+// --- Input Groups ---
+$input-group-addon-padding-y: $input-padding-y;
+$input-group-addon-padding-x: $input-padding-x;
+$input-group-addon-font-weight: $input-font-weight;
+$input-group-addon-color: $input-color;
+$input-group-addon-bg: $color1-200;
+$input-group-addon-border-color: $input-border-color;
+
+// --- Floating Labels ---
+$form-floating-height: add(3.5rem, $input-height-border);
+$form-floating-line-height: 1.25;
+$form-floating-padding-x: $input-padding-x;
+$form-floating-padding-y: 1rem;
+$form-floating-input-padding-t: 1.625rem;
+$form-floating-input-padding-b: .625rem;
+$form-floating-label-opacity: .65;
+$form-floating-label-transform: scale(.85) translateY(-.5rem) translateX(.15rem);
+$form-floating-transition: opacity .1s ease-in-out, transform .1s ease-in-out;
+
+// --- Form Text ---
+$form-text-margin-top: .25rem;
+$form-text-font-size: $small-font-size;
+$form-text-font-style: null;
+$form-text-font-weight: null;
+$form-text-color: $text-muted;
+
+// --- Form Validation ---
+$form-feedback-margin-top: $form-text-margin-top;
+$form-feedback-font-size: $small-font-size;
+$form-feedback-valid-color: $success;
+$form-feedback-invalid-color: $danger;
+
+$form-feedback-icon-valid-color: $form-feedback-valid-color;
+$form-feedback-icon-valid: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='#{$form-feedback-icon-valid-color}' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/></svg>");
+$form-feedback-icon-invalid-color: $form-feedback-invalid-color;
+$form-feedback-icon-invalid: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='#{$form-feedback-icon-invalid-color}'><circle cx='6' cy='6' r='4.5'/><path stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/><circle cx='6' cy='8.2' r='.6' fill='#{$form-feedback-icon-invalid-color}' stroke='none'/></svg>");
+
+// --- Form Label ---
+$form-label-margin-bottom: .5rem;
+$form-label-font-size: null;
+$form-label-font-style: null;
+$form-label-font-weight: null;
+$form-label-color: null;
+
+// =====================================================
+// 14. COMPONENTES UI (CON COLORES MÁS VIVOS)
+// =====================================================
+
+// --- Accordion ---
+$accordion-padding-y: 1rem;
+$accordion-padding-x: 1.25rem;
+$accordion-font-family: null;
+$accordion-font-size: null;
+$accordion-color: $body-color;
+$accordion-bg: $white;
+$accordion-border-width: $border-width;
+$accordion-border-color: $color2-400;
+$accordion-border-radius: $border-radius;
+$accordion-inner-border-radius: subtract($accordion-border-radius, $accordion-border-width);
+
+$accordion-body-padding-y: $accordion-padding-y;
+$accordion-body-padding-x: $accordion-padding-x;
+
+$accordion-button-padding-y: $accordion-padding-y;
+$accordion-button-padding-x: $accordion-padding-x;
+$accordion-button-color: $accordion-color;
+$accordion-button-bg: $color1-200;
+$accordion-transition: $btn-transition, border-radius .15s ease;
+$accordion-button-active-bg: $primary;
+$accordion-button-active-color: $white;
+
+$accordion-button-focus-border-color: $input-focus-border-color;
+$accordion-button-focus-box-shadow: $input-focus-box-shadow;
+
+$accordion-icon-width: 1.25rem;
+$accordion-icon-color: $accordion-button-color;
+$accordion-icon-active-color: $accordion-button-active-color;
+$accordion-icon-transition: transform .2s ease-in-out;
+$accordion-icon-transform: rotate(-180deg);
+
+$accordion-button-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='#{$accordion-icon-color}'><path fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/></svg>");
+$accordion-button-active-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='#{$accordion-icon-active-color}'><path fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/></svg>");
+
+// --- Alertas ---
+$alert-padding-y: $spacer;
+$alert-padding-x: $spacer;
+$alert-margin-bottom: 1rem;
+$alert-border-radius: $border-radius;
+$alert-link-font-weight: $font-weight-bold;
+$alert-border-width: $border-width;
+$alert-bg-scale: -80%;
+$alert-border-scale: -70%;
+$alert-color-scale: 40%;
+$alert-dismissible-padding-r: $alert-padding-x * 3;
+
+// --- Badges ---
+$badge-padding-y: .35em;
+$badge-padding-x: .65em;
+$badge-font-size: .75em;
+$badge-font-weight: $font-weight-bold;
+$badge-color: $white;
+$badge-border-radius: $border-radius;
+
+// --- Breadcrumbs ---
+$breadcrumb-padding-y: .5rem;
+$breadcrumb-padding-x: 1rem;
+$breadcrumb-item-padding-x: .5rem;
+$breadcrumb-margin-bottom: 1rem;
+$breadcrumb-bg: null;
+$breadcrumb-divider-color: $gray-600;
+$breadcrumb-active-color: $gray-600;
+$breadcrumb-divider: string.quote("/");
+$breadcrumb-divider-flipped: $breadcrumb-divider;
+$breadcrumb-border-radius: null;
+
+// --- Cards ---
+$card-spacer-y: $spacer;
+$card-spacer-x: $spacer;
+$card-title-spacer-y: $spacer * .5;
+$card-border-width: $border-width;
+$card-border-color: $color2-400;
+$card-border-radius: $border-radius;
+$card-box-shadow: null;
+$card-inner-border-radius: subtract($card-border-radius, $card-border-width);
+$card-cap-bg: $color1-200;
+$card-cap-color: null;
+$card-color: null;
+$card-bg: $white;
+$card-img-overlay-padding: $spacer;
+$card-group-margin: math.div($grid-gutter-width, 2);
+
+// --- Carousel ---
+$carousel-control-color: $white;
+$carousel-control-width: 15%;
+$carousel-control-opacity: .5;
+$carousel-control-hover-opacity: .9;
+$carousel-control-transition: opacity .15s ease;
+
+$carousel-indicator-width: 30px;
+$carousel-indicator-height: 3px;
+$carousel-indicator-hit-area-height: 10px;
+$carousel-indicator-spacer: 3px;
+$carousel-indicator-opacity: .5;
+$carousel-indicator-active-bg: $white;
+$carousel-indicator-active-opacity: 1;
+$carousel-indicator-transition: opacity .6s ease;
+
+$carousel-caption-width: 70%;
+$carousel-caption-color: $white;
+$carousel-caption-padding-y: 1.25rem;
+$carousel-caption-spacer: 1.25rem;
+
+$carousel-control-icon-width: 2rem;
+
+$carousel-control-prev-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='#{$carousel-control-color}'><path d='M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z'/></svg>");
+$carousel-control-next-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='#{$carousel-control-color}'><path d='M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z'/></svg>");
+
+$carousel-transition-duration: .6s;
+$carousel-transition: transform $carousel-transition-duration ease-in-out;
+
+// --- Close Button ---
+$btn-close-width: 1em;
+$btn-close-height: $btn-close-width;
+$btn-close-padding-x: .25em;
+$btn-close-padding-y: $btn-close-padding-x;
+$btn-close-color: $black;
+$btn-close-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='#{$btn-close-color}'><path d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/></svg>");
+$btn-close-focus-shadow: $focus-ring-box-shadow;
+$btn-close-opacity: .5;
+$btn-close-hover-opacity: .75;
+$btn-close-focus-opacity: 1;
+$btn-close-disabled-opacity: .25;
+$btn-close-white-filter: invert(1) grayscale(100%) brightness(200%);
+
+// --- Dropdowns ---
+$dropdown-min-width: 10rem;
+$dropdown-padding-x: 0;
+$dropdown-padding-y: .5rem;
+$dropdown-spacer: .125rem;
+$dropdown-font-size: $font-size-base;
+$dropdown-color: $body-color;
+$dropdown-bg: $white;
+$dropdown-border-color: $color2-400;
+$dropdown-border-radius: $border-radius;
+$dropdown-border-width: $border-width;
+$dropdown-inner-border-radius: subtract($dropdown-border-radius, $dropdown-border-width);
+$dropdown-divider-bg: $color1-200;
+$dropdown-divider-margin-y: $spacer * .5;
+$dropdown-box-shadow: $box-shadow;
+
+$dropdown-link-color: $gray-900;
+$dropdown-link-hover-color: shade-color($dropdown-link-color, 10%);
+$dropdown-link-hover-bg: $color1-200;
+$dropdown-link-active-color: $white;
+$dropdown-link-active-bg: $primary;
+$dropdown-link-disabled-color: $gray-600;
+
+$dropdown-item-padding-y: $spacer * .25;
+$dropdown-item-padding-x: $spacer;
+
+$dropdown-header-color: $gray-600;
+$dropdown-header-padding: $dropdown-padding-y $dropdown-item-padding-x;
+
+// --- List Group ---
+$list-group-color: $body-color;
+$list-group-bg: $white;
+$list-group-border-color: $color2-400;
+$list-group-border-width: $border-width;
+$list-group-border-radius: $border-radius;
+
+$list-group-item-padding-y: $spacer * .5;
+$list-group-item-padding-x: $spacer;
+$list-group-item-bg-scale: -80%;
+$list-group-item-color-scale: 40%;
+
+$list-group-hover-bg: $color1-200;
+$list-group-active-color: $white;
+$list-group-active-bg: $primary;
+$list-group-active-border-color: $primary;
+
+$list-group-disabled-color: $gray-600;
+$list-group-disabled-bg: $list-group-bg;
+
+$list-group-action-color: $gray-700;
+$list-group-action-hover-color: $list-group-action-color;
+
+$list-group-action-active-color: $body-color;
+$list-group-action-active-bg: $color1-200;
+
+// --- Modals ---
+$modal-inner-padding: $spacer;
+$modal-footer-margin-between: .5rem;
+$modal-dialog-margin: .5rem;
+$modal-dialog-margin-y-sm-up: 1.75rem;
+$modal-title-line-height: $line-height-base;
+
+$modal-content-color: null;
+$modal-content-bg: $white;
+$modal-content-border-color: $color3-400;
+$modal-content-border-width: $border-width;
+$modal-content-border-radius: $border-radius-lg;
+$modal-content-inner-border-radius: subtract($modal-content-border-radius, $modal-content-border-width);
+$modal-content-box-shadow-xs: $box-shadow-sm;
+$modal-content-box-shadow-sm-up: $box-shadow;
+
+$modal-backdrop-bg: $black;
+$modal-backdrop-opacity: .5;
+
+$modal-header-border-color: $color3-300;
+$modal-header-border-width: $modal-content-border-width;
+$modal-header-padding-y: $modal-inner-padding;
+$modal-header-padding-x: $modal-inner-padding;
+$modal-header-padding: $modal-header-padding-y $modal-header-padding-x;
+
+$modal-footer-bg: null;
+$modal-footer-border-color: $modal-header-border-color;
+$modal-footer-border-width: $modal-header-border-width;
+
+$modal-sm: 300px;
+$modal-md: 500px;
+$modal-lg: 800px;
+$modal-xl: 1140px;
+
+$modal-fade-transform: translate(0, -50px);
+$modal-show-transform: none;
+$modal-transition: transform .3s ease-out;
+$modal-scale-transform: scale(1.02);
+
+// --- Navs & Tabs ---
+$nav-link-padding-y: .5rem;
+$nav-link-padding-x: 1rem;
+$nav-link-font-size: null;
+$nav-link-font-weight: null;
+$nav-link-color: $link-color;
+$nav-link-hover-color: $link-hover-color;
+$nav-link-transition: color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out;
+$nav-link-disabled-color: $gray-600;
+
+$nav-tabs-border-color: $color2-400;
+$nav-tabs-border-width: $border-width;
+$nav-tabs-border-radius: $border-radius;
+$nav-tabs-link-hover-border-color: $color1-200 $color1-200 $nav-tabs-border-color;
+$nav-tabs-link-active-color: $gray-700;
+$nav-tabs-link-active-bg: $white;
+$nav-tabs-link-active-border-color: $color2-400 $color2-400 $nav-tabs-link-active-bg;
+
+$nav-pills-border-radius: $border-radius;
+$nav-pills-link-active-color: $white;
+$nav-pills-link-active-bg: $primary;
+
+// --- Navbar ---
+$navbar-padding-y: $spacer * .5;
+$navbar-padding-x: null;
+$navbar-nav-link-padding-x: .5rem;
+$navbar-brand-font-size: $font-size-lg;
+$navbar-brand-padding-y: $nav-link-padding-y;
+$navbar-brand-margin-end: 1rem;
+
+$navbar-toggler-padding-y: .25rem;
+$navbar-toggler-padding-x: .75rem;
+$navbar-toggler-font-size: $font-size-lg;
+$navbar-toggler-border-radius: $btn-border-radius;
+$navbar-toggler-focus-width: $btn-focus-width;
+$navbar-toggler-transition: box-shadow .15s ease-in-out;
+
+$navbar-light-color: rgba($black, .55);
+$navbar-light-hover-color: rgba($black, .7);
+$navbar-light-active-color: rgba($black, .9);
+$navbar-light-disabled-color: rgba($black, .3);
+$navbar-light-toggler-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke='rgba(0,0,0,0.55)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg>");
+$navbar-light-toggler-border-color: rgba($black, .1);
+$navbar-light-brand-color: $navbar-light-active-color;
+$navbar-light-brand-hover-color: $navbar-light-active-color;
+
+$navbar-dark-color: rgba($white, .55);
+$navbar-dark-hover-color: rgba($white, .75);
+$navbar-dark-active-color: $white;
+$navbar-dark-disabled-color: rgba($white, .25);
+$navbar-dark-toggler-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke='rgba(255,255,255,0.55)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg>");
+$navbar-dark-toggler-border-color: rgba($white, .1);
+$navbar-dark-brand-color: $navbar-dark-active-color;
+$navbar-dark-brand-hover-color: $navbar-dark-active-color;
+
+// --- Offcanvas ---
+$offcanvas-padding-y: $modal-inner-padding;
+$offcanvas-padding-x: $modal-inner-padding;
+$offcanvas-horizontal-width: 400px;
+$offcanvas-vertical-height: 30vh;
+$offcanvas-transition-duration: .3s;
+$offcanvas-bg-color: $white;
+$offcanvas-border-color: $modal-content-border-color;
+$offcanvas-border-width: $modal-content-border-width;
+$offcanvas-box-shadow: $modal-content-box-shadow-xs;
+$offcanvas-backdrop-bg: $modal-backdrop-bg;
+$offcanvas-backdrop-opacity: $modal-backdrop-opacity;
+
+// --- Pagination ---
+$pagination-padding-y: .375rem;
+$pagination-padding-x: .75rem;
+$pagination-padding-y-sm: .25rem;
+$pagination-padding-x-sm: .5rem;
+$pagination-padding-y-lg: .75rem;
+$pagination-padding-x-lg: 1.5rem;
+
+$pagination-font-size: $font-size-base;
+$pagination-color: $link-color;
+$pagination-bg: $white;
+$pagination-border-radius: $border-radius;
+$pagination-border-width: $border-width;
+$pagination-border-color: $color2-400;
+
+$pagination-focus-color: $link-hover-color;
+$pagination-focus-bg: $color1-200;
+$pagination-focus-box-shadow: $input-focus-box-shadow;
+$pagination-focus-outline: 0;
+
+$pagination-hover-color: $link-hover-color;
+$pagination-hover-bg: $color1-200;
+$pagination-hover-border-color: $color2-400;
+
+$pagination-active-color: $white;
+$pagination-active-bg: $primary;
+$pagination-active-border-color: $primary;
+
+$pagination-disabled-color: $gray-600;
+$pagination-disabled-bg: $white;
+$pagination-disabled-border-color: $color2-400;
+
+// --- Placeholders ---
+$placeholder-opacity-max: .5;
+$placeholder-opacity-min: .2;
+
+// --- Popovers ---
+$popover-font-size: $font-size-sm;
+$popover-bg: $white;
+$popover-max-width: 276px;
+$popover-border-width: $border-width;
+$popover-border-color: $color2-400;
+$popover-border-radius: $border-radius-lg;
+$popover-inner-border-radius: subtract($popover-border-radius, $popover-border-width);
+$popover-box-shadow: $box-shadow;
+
+$popover-header-bg: $color1-200;
+$popover-header-color: $headings-color;
+$popover-header-padding-y: .5rem;
+$popover-header-padding-x: $spacer;
+
+$popover-body-color: $body-color;
+$popover-body-padding-y: $spacer;
+$popover-body-padding-x: $spacer;
+
+$popover-arrow-width: 1rem;
+$popover-arrow-height: .5rem;
+$popover-arrow-color: $popover-bg;
+$popover-arrow-outer-color: $popover-border-color;
+
+// --- Progress ---
+$progress-height: 1rem;
+$progress-font-size: $font-size-base * .75;
+$progress-bg: $color1-200;
+$progress-border-radius: $border-radius;
+$progress-box-shadow: $box-shadow-inset;
+$progress-bar-color: $white;
+$progress-bar-bg: $primary;
+$progress-bar-animation-timing: 1s linear infinite;
+$progress-bar-transition: width .6s ease;
+
+// --- Spinners ---
+$spinner-width: 2rem;
+$spinner-height: $spinner-width;
+$spinner-vertical-align: -.125em;
+$spinner-border-width: .25em;
+$spinner-animation-speed: .75s;
+
+$spinner-width-sm: 1rem;
+$spinner-height-sm: $spinner-width-sm;
+$spinner-border-width-sm: .2em;
+
+// --- Toasts ---
+$toast-max-width: 350px;
+$toast-padding-x: .75rem;
+$toast-padding-y: .5rem;
+$toast-font-size: .875rem;
+$toast-color: null;
+$toast-background-color: rgba($white, .85);
+$toast-border-width: $border-width;
+$toast-border-color: $color2-400;
+$toast-border-radius: $border-radius;
+$toast-box-shadow: $box-shadow;
+$toast-spacing: $container-padding-x;
+
+$toast-header-color: $gray-600;
+$toast-header-background-color: rgba($color1-200, .85);
+$toast-header-border-color: $color2-400;
+
+// --- Tooltips ---
+$tooltip-font-size: $font-size-sm;
+$tooltip-max-width: 200px;
+$tooltip-color: $white;
+$tooltip-bg: $color5-800;
+$tooltip-border-radius: $border-radius;
+$tooltip-opacity: .9;
+$tooltip-padding-y: $spacer * .25;
+$tooltip-padding-x: $spacer * .5;
+$tooltip-margin: null;
+
+$tooltip-arrow-width: .8rem;
+$tooltip-arrow-height: .4rem;
+$tooltip-arrow-color: $tooltip-bg;
+
+// =====================================================
+// 15. UTILITY API (vacío, Bootstrap lo llena)
+// =====================================================
+$utilities: (
+    ) !default;

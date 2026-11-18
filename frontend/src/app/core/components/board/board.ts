@@ -1,23 +1,62 @@
-import { Component, computed, inject, OnInit} from '@angular/core';
-import { TASK_STATUSES } from '../../../shared/constants/constants';
+import { Component, computed, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
+import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
+import { MESSAGE_WARNING, TASK_STATUSES, COLUMN_HEADER_COLOR } from '../../../shared/constants/constants';
 import { TaskManagementService } from '../../services/task-management-service';
-import { REQUEST_TASK_DATA, TASK_API } from '../../../shared/tokens/tokens';
+import { CSS_VARIABLE_API, MESSAGE_MODAL_API, REQUEST_TASK_DATA, TAG_MANAGEMENT, TASK_MOVEMENT } from '../../../shared/tokens/tokens';
+import { Task } from '../../models/task';
+import { EditableDirective } from '../../directives/editable-directive';
+import { NgbPopoverModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { TaskStatusBreakdown } from "../task-status-breakdown/task-status-breakdown";
+import { TaggedTaskCounter } from "../tagged-task-counter/tagged-task-counter";
+import { TaskPrintButton } from "../task-print-button/task-print-button";
+import { Tag } from '../../models/tag';
+import { DatePipe } from '@angular/common';
+import { DateUtilsService } from '../../services/date-utils-service';
 
 @Component({
   selector: 'app-board',
-  imports: [],
+  imports: [
+    CdkDropList,
+    CdkDrag,
+    CdkDropListGroup,
+    EditableDirective,
+    NgbTooltipModule,
+    NgbPopoverModule,
+    TaskStatusBreakdown,
+    TaggedTaskCounter,
+    TaskPrintButton,
+    DatePipe
+  ],
   templateUrl: './board.html',
   styleUrl: './board.scss',
-
+  standalone: true
 })
-
 export class Board implements OnInit {
-  private readonly taskService = inject(TASK_API);
   private readonly requestTask = inject(REQUEST_TASK_DATA);
-  private readonly taskMs = inject(TaskManagementService);
+  readonly taskMs = inject(TaskManagementService);
+  private readonly taskMove = inject(TASK_MOVEMENT);
+  private readonly messageModal = inject(MESSAGE_MODAL_API);
+  private readonly tagMs = inject(TAG_MANAGEMENT);
+  private readonly cssServices = inject(CSS_VARIABLE_API)
+  private readonly dateService = inject(DateUtilsService);
+
+  protected readonly TASK_STATUSES = TASK_STATUSES;
+  protected readonly COLUMN_HEADER_COLOR = COLUMN_HEADER_COLOR;
+  protected hasTasks = computed(() => this.taskMs.istasks().length > 0);
+  protected hasFilteredTasks = computed(() => this.taskMs.filteredTasks().length > 0);
+  protected searchTerm = computed(() => this.taskMs.searchTerm?.() ?? ''); // si existe
+  protected hasActiveFilters = computed(() =>
+    this.taskMs.selectedTags().length > 0 || this.searchTerm().length > 0
+  );
+
+  @ViewChild('cardTasks', { static: true }) cardTasks!: ElementRef<HTMLDivElement>;
+
+  bgColor!: string;
+
+  isAddingTag = computed(() => this.tagMs.isAddingTag());
 
   columns = computed(() => {
-    const tasks = this.taskMs.istasks();
+    const tasks = this.taskMs.filteredTasks() ?? [];
     return [
       { name: TASK_STATUSES[0], tasks: tasks.filter((t) => t.status === TASK_STATUSES[0]) },
       { name: TASK_STATUSES[1], tasks: tasks.filter((t) => t.status === TASK_STATUSES[1]) },
@@ -25,13 +64,12 @@ export class Board implements OnInit {
     ];
   });
 
+  ngAfterViewInit() {
+    this.bgColor = this.cssServices.getColorBackground(this.cardTasks);
+  }
+
   ngOnInit() {
-    // Recogemos las notas
-    this.taskService.getTasks().subscribe({
-      next: (data) => {
-        this.taskMs.istasks.set(data);
-      },
-    });
+    this.taskMs.loadTasks();
   }
 
   openCreateTaskModal(status: string) {
@@ -42,4 +80,90 @@ export class Board implements OnInit {
     });
   }
 
+  onTaskChange(newtext: string, task: Task, property: string) {
+    if (newtext === task.title || newtext === task.description) return;
+    if (property === 'title') {
+      task.title = newtext;
+    } else {
+      task.description = newtext;
+    }
+    this.taskMs.updateTask(task);
+  }
+
+  onDeleteTask(task: Task) {
+    this.messageModal.openMessageModal(
+      MESSAGE_WARNING[1],
+      MESSAGE_WARNING[0],
+      MESSAGE_WARNING[2]
+    ).subscribe((request: boolean) => {
+      if (request) {
+        console.log('Eliminando...');
+        this.taskMs.deleteTask(task);
+      } else {
+        console.log('Cancelado');
+      }
+    });
+  }
+
+  dropTasks(event: CdkDragDrop<Task[]>) {
+    if (!this.taskMove.moveTask(event)) {
+      return;
+    }
+    const movedTask = event.container.data[event.currentIndex];
+    const newStatus = this.taskMove.getNewStatusTask(movedTask, this.columns());
+    if (!newStatus) {
+      return;
+    }
+    movedTask.status = newStatus;
+    this.taskMs.updateTask(movedTask);
+  }
+
+  onTagPopoverShown(task: Task): void {
+    this.tagMs.TagPopoverShown(task);
+  }
+
+  addTagToTask(task: Task, input: HTMLInputElement): void {
+    this.tagMs.addTagToTask(task, input);
+  }
+
+  onKeydown(event: KeyboardEvent, task: Task, colIndex: number, taskIndex: number): void {
+    const columns = this.columns();
+    const currentTasks = this.taskMs.istasks();
+
+    const result = this.taskMove.handleKeydown(
+      event,
+      task,
+      colIndex,
+      taskIndex,
+      columns,
+      currentTasks
+    );
+
+    if (result.taskMoved && result.newTasks !== currentTasks) {
+      this.taskMs.istasks.set(result.newTasks);
+      if (result.movedTask) {
+        setTimeout(() => {
+          const el = document.getElementById(String(result.movedTask!.id));
+          if (el) el.focus();
+        });
+      }
+    }
+  }
+
+  clearSearch() {
+    this.taskMs.searchTasks('');
+  }
+
+  clearFilters() {
+    this.taskMs.selectedTags.set([]);
+  }
+
+  removeTagFromTask(task: Task, tag: Tag): void {
+    this.tagMs.removeTagFromTask(task, tag)
+  }
+
+  isOverdue(task: Task): boolean {
+    if (!task.dueDate) return false;
+    return this.dateService.isOverdue(task.dueDate);
+  }
 }

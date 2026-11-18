@@ -1,0 +1,6 @@
+# Mi App de Tareas
+
+Aplicación web para gestionar tareas con arrastrar y soltar.
+
+- [Inicio](https://tudominio.com)
+- [API de tareas](https://tudominio.com/api/tasks)

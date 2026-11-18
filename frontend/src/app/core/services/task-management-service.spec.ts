@@ -1,16 +1,390 @@
-import { TestBed } from '@angular/core/testing';
-
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { TaskManagementService } from './task-management-service';
+import { Task } from '../models/task';
+import { of, throwError } from 'rxjs';
+import { HISTORY_API, TASK_API, TOAST_API } from '../../shared/tokens/tokens';
+import { ToastInfo } from '../models/toast-info';
 
-describe('TaskManagementService', () => {
+describe('TaskManagementService (Integration)', () => {
   let service: TaskManagementService;
+  let mockTaskApi: {
+    createTask: ReturnType<typeof vi.fn>;
+    updateTask: ReturnType<typeof vi.fn>;
+    deleteTask: ReturnType<typeof vi.fn>;
+    getTasks: ReturnType<typeof vi.fn>;
+  };
+  let mockToastApi: {
+    show: ReturnType<typeof vi.fn>;
+  };
+
+  const task1: Task = { id: 1, title: 'Task 1', description: 'Desc 1', status: 'To Do' };
+  const task2: Task = { id: 2, title: 'Task 2', description: 'Desc 2', status: 'In Progress' };
+  const task3: Task = { id: 3, title: 'Another', description: 'Desc 3', status: 'Done' };
+  const initialTasks = [task1, task2, task3];
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    mockTaskApi = {
+      createTask: vi.fn(),
+      updateTask: vi.fn(),
+      deleteTask: vi.fn(),
+      getTasks: vi.fn(),
+    };
+
+    mockToastApi = {
+      show: vi.fn(),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        TaskManagementService,
+        { provide: TASK_API, useValue: mockTaskApi },
+        { provide: TOAST_API, useValue: mockToastApi },
+        {
+          provide: HISTORY_API, useValue: {
+            getAllHistory: vi.fn().mockReturnValue(of([])),
+            createHistory: vi.fn().mockReturnValue(of({})),
+            deleteHistory: vi.fn().mockReturnValue(of(null)),
+            deleteHistoryForTask: vi.fn().mockReturnValue(of(null)),
+            deleteAllHistory: vi.fn().mockReturnValue(of(null)),
+          }
+        }
+      ],
+    });
+
     service = TestBed.inject(TaskManagementService);
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  it('should have empty initial state', () => {
+    expect(service.istasks()).toEqual([]);
+    expect(service.searchTerm()).toBe('');
+    expect(service.searchTagTerm()).toBe('');
+    expect(service.selectedTags()).toEqual([]);
+    expect(service.filteredTasks()).toEqual([]);
+    expect(service.tasksToDoCount()).toBe(0);
+    expect(service.tasksInProgressCount()).toBe(0);
+    expect(service.tasksDoneCount()).toBe(0);
+  });
+
+  // ─────────────── createTask ───────────────
+  describe('createTask', () => {
+    it('should add the task to the signal and show toast on success', () => {
+      const newTask: Task = { ...task1, tag: [{ id: 1, name: 'frontend' }] };
+      const normalizedTask = service.normalizeTasks([newTask])[0];
+      mockTaskApi.createTask.mockReturnValue(of(newTask));
+
+      service.createTask(newTask);
+
+      expect(mockTaskApi.createTask).toHaveBeenCalledWith(newTask);
+      expect(service.istasks()).toContainEqual(normalizedTask);
+      expect(mockToastApi.show).toHaveBeenCalledTimes(1);
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+      expect(toastArg.header).toBeDefined();
+      expect(toastArg.body).toContain(newTask.title);
+    });
+
+    it('should normalize the task before adding (ensure tag is array)', () => {
+      const rawTask: any = { ...task1, tag: null };
+      mockTaskApi.createTask.mockReturnValue(of(rawTask));
+
+      service.createTask(rawTask);
+
+      const added = service.istasks()[0];
+      expect(added.tag).toEqual([]);
+    });
+
+    it('should not modify the signal or show toast if creation fails', () => {
+      const newTask = { ...task1 };
+      mockTaskApi.createTask.mockReturnValue(throwError(() => new Error('Fail')));
+
+      service.createTask(newTask);
+
+      expect(service.istasks()).toEqual([]);
+      expect(mockToastApi.show).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─────────────── updateTask ───────────────
+  describe('updateTask', () => {
+    beforeEach(() => {
+      service.istasks.set([...initialTasks]);
+    });
+
+    it('should update the task in the signal when ID exists', () => {
+      const updatedTask: Task = { ...task1, title: 'Updated Title' };
+      mockTaskApi.updateTask.mockReturnValue(of(updatedTask));
+
+      service.updateTask(updatedTask);
+
+      const tasks = service.istasks();
+      expect(tasks).toHaveLength(3);
+      const found = tasks.find(t => t.id === task1.id);
+      expect(found?.title).toBe('Updated Title');
+      expect(mockToastApi.show).not.toHaveBeenCalled();
+    });
+
+    it('should normalize the updated task before storing', () => {
+      const rawUpdated: any = { ...task1, tag: undefined };
+      mockTaskApi.updateTask.mockReturnValue(of(rawUpdated));
+
+      service.updateTask(rawUpdated);
+
+      const found = service.istasks().find(t => t.id === task1.id);
+      expect(found?.tag).toEqual([]);
+    });
+
+    it('should not modify the signal if the task ID is not found', () => {
+      const unknownTask: Task = { id: 999, title: 'Ghost', description: '', status: 'To Do' };
+      mockTaskApi.updateTask.mockReturnValue(of(unknownTask));
+
+      service.updateTask(unknownTask);
+
+      expect(service.istasks()).toEqual(initialTasks);
+    });
+
+    it('should not modify the signal if update fails', () => {
+      const updatedTask = { ...task1, title: 'Fail' };
+      mockTaskApi.updateTask.mockReturnValue(throwError(() => new Error('Error')));
+
+      service.updateTask(updatedTask);
+
+      expect(service.istasks()).toEqual(initialTasks);
+    });
+  });
+
+  // ─────────────── deleteTask ───────────────
+  describe('deleteTask', () => {
+    beforeEach(() => {
+      service.istasks.set([...initialTasks]);
+    });
+
+    it('should remove the task and show toast on successful deletion', () => {
+      mockTaskApi.deleteTask.mockReturnValue(of(task1));
+
+      service.deleteTask(task1);
+
+      expect(mockTaskApi.deleteTask).toHaveBeenCalledWith(task1);
+      expect(service.istasks()).not.toContainEqual(task1);
+      expect(service.istasks()).toHaveLength(2);
+      expect(mockToastApi.show).toHaveBeenCalledTimes(1);
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+      expect(toastArg.body).toContain(task1.title);
+    });
+
+    it('should not modify the signal or show toast if deletion fails', () => {
+      mockTaskApi.deleteTask.mockReturnValue(throwError(() => new Error('Error')));
+
+      service.deleteTask(task1);
+
+      expect(service.istasks()).toEqual(initialTasks);
+      expect(mockToastApi.show).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─────────────── cleanDoneTasks ───────────────
+  describe('cleanDoneTasks', () => {
+    it('should call deleteTask for every Done task and remove them', () => {
+      const tasks: Task[] = [
+        { id: 1, title: 'Done 1', description: '', status: 'Done' },
+        { id: 2, title: 'In Progress', description: '', status: 'In Progress' },
+        { id: 3, title: 'Done 2', description: '', status: 'Done' },
+      ];
+      service.istasks.set(tasks);
+      mockTaskApi.deleteTask.mockImplementation((task: Task) => of(task));
+
+      service.cleanDoneTasks();
+
+      expect(mockTaskApi.deleteTask).toHaveBeenCalledTimes(2);
+      expect(mockTaskApi.deleteTask).toHaveBeenCalledWith(tasks[0]);
+      expect(mockTaskApi.deleteTask).toHaveBeenCalledWith(tasks[2]);
+      expect(service.istasks()).toEqual([tasks[1]]);
+    });
+
+    it('should not call deleteTask if there are no Done tasks', () => {
+      const tasks: Task[] = [
+        { id: 1, title: 'To Do', description: '', status: 'To Do' },
+      ];
+      service.istasks.set(tasks);
+
+      service.cleanDoneTasks();
+
+      expect(mockTaskApi.deleteTask).not.toHaveBeenCalled();
+      expect(service.istasks()).toEqual(tasks);
+    });
+  });
+
+  // ─────────────── searchTasks and filteredTasks ───────────────
+  describe('searchTasks', () => {
+    beforeEach(() => {
+      service.istasks.set([...initialTasks]);
+    });
+
+    it('should update search term and filter tasks by title (case-insensitive)', () => {
+      service.searchTasks('task');
+      expect(service.searchTerm()).toBe('task');
+      const filtered = service.filteredTasks();
+      expect(filtered).toHaveLength(2);
+      expect(filtered.every(t => t.title.toLowerCase().includes('task'))).toBe(true);
+    });
+
+    it('should return all tasks when search term is empty or spaces', () => {
+      service.searchTasks('   ');
+      expect(service.filteredTasks()).toHaveLength(3);
+
+      service.searchTasks('');
+      expect(service.filteredTasks()).toHaveLength(3);
+    });
+
+    it('should return empty array if no task matches', () => {
+      service.searchTasks('xyznotfound');
+      expect(service.filteredTasks()).toEqual([]);
+    });
+  });
+
+  // ─────────────── selectedTags and tag filtering ───────────────
+  describe('selectedTags', () => {
+    const taskWithTags: Task = { ...task1, tag: [{ id: 1, name: 'frontend' }] };
+    const taskWithoutTags: Task = { ...task2, tag: [] };
+    const taskWithOtherTag: Task = { ...task3, tag: [{ id: 2, name: 'backend' }] };
+
+    beforeEach(() => {
+      service.istasks.set([taskWithTags, taskWithoutTags, taskWithOtherTag]);
+    });
+
+    it('should filter tasks by selected tag names', () => {
+      service.selectedTags.set(['frontend']);
+      expect(service.filteredTasks()).toEqual([taskWithTags]);
+    });
+
+    it('should combine search term and tag filter', () => {
+      service.searchTasks('task');
+      service.selectedTags.set(['frontend']);
+      const filtered = service.filteredTasks();
+      expect(filtered).toHaveLength(1);
+      expect(filtered[0].id).toBe(taskWithTags.id);
+    });
+
+    it('should return empty if no task has the selected tag', () => {
+      service.selectedTags.set(['nonexistent']);
+      expect(service.filteredTasks()).toEqual([]);
+    });
+
+    it('should ignore tag filter if no tags selected', () => {
+      service.selectedTags.set([]);
+      expect(service.filteredTasks()).toHaveLength(3);
+    });
+
+    it('should exclude tasks with undefined tag when filtering by tags', () => {
+      // Tarea con tag undefined
+      const taskWithUndefinedTag: Task = { ...task2, tag: undefined } as any;
+      service.istasks.set([taskWithTags, taskWithUndefinedTag]);
+
+      service.selectedTags.set(['frontend']);
+
+      expect(service.filteredTasks()).toEqual([taskWithTags]);
+      expect(service.filteredTasks()).not.toContainEqual(taskWithUndefinedTag);
+    });
+  });
+
+  // ─────────────── loadTasks ───────────────
+  describe('loadTasks', () => {
+    it('should load tasks and normalize them', () => {
+      const rawTasks: any[] = [
+        { id: 1, title: 'A', description: '', status: 'To Do', tag: null },
+        { id: 2, title: 'B', description: '', status: 'In Progress', tag: [{ id: 1, name: 'x' }] },
+      ];
+      mockTaskApi.getTasks.mockReturnValue(of(rawTasks));
+
+      service.loadTasks();
+
+      expect(mockTaskApi.getTasks).toHaveBeenCalled();
+      expect(service.istasks()).toHaveLength(2);
+      expect(service.istasks()[0].tag).toEqual([]);
+      expect(service.istasks()[1].tag).toEqual([{ id: 1, name: 'x' }]);
+    });
+
+    it('should not change signal if loading fails', () => {
+      mockTaskApi.getTasks.mockReturnValue(throwError(() => new Error('Error')));
+      const previousTasks = [...initialTasks];
+      service.istasks.set(previousTasks);
+
+      service.loadTasks();
+
+      expect(service.istasks()).toEqual(previousTasks);
+    });
+  });
+
+  // ─────────────── normalizeTasks (público) ───────────────
+  describe('normalizeTasks', () => {
+    it('should convert undefined/null tag to empty array and remove null/undefined items', () => {
+      const raw: any[] = [
+        { id: 1, title: 'A', description: '', status: 'To Do', tag: undefined },
+        { id: 2, title: 'B', description: '', status: 'To Do', tag: [null, { id: 1, name: 'x' }, undefined] },
+      ];
+      const normalized = service.normalizeTasks(raw);
+      expect(normalized[0].tag).toEqual([]);
+      expect(normalized[1].tag).toEqual([{ id: 1, name: 'x' }]);
+    });
+
+    it('should not mutate original objects', () => {
+      const original = { id: 1, title: 'A', description: '', status: 'To Do', tag: [{ id: 1, name: 'x' }] };
+      const result = service.normalizeTasks([original]);
+      expect(result[0]).not.toBe(original);
+      expect(original.tag).toEqual([{ id: 1, name: 'x' }]);
+    });
+  });
+
+  // ─────────────── counts (computed) ───────────────
+  describe('task counts', () => {
+    it('should compute counts correctly based on status', () => {
+      service.istasks.set([
+        { ...task1, status: 'To Do' },
+        { ...task2, status: 'To Do' },
+        { ...task3, status: 'In Progress' },
+        { id: 4, title: 'Done1', description: '', status: 'Done' },
+        { id: 5, title: 'Done2', description: '', status: 'Done' },
+      ]);
+
+      expect(service.tasksToDoCount()).toBe(2);
+      expect(service.tasksInProgressCount()).toBe(1);
+      expect(service.tasksDoneCount()).toBe(2);
+    });
+
+    it('should update counts when tasks change', () => {
+      service.istasks.set([task1, task2, task3]);
+      expect(service.tasksToDoCount()).toBe(1);
+      expect(service.tasksInProgressCount()).toBe(1);
+      expect(service.tasksDoneCount()).toBe(1);
+
+      service.istasks.update(tasks => tasks.map(t => t.id === task1.id ? { ...t, status: 'Done' } : t));
+      expect(service.tasksToDoCount()).toBe(0);
+      expect(service.tasksDoneCount()).toBe(2);
+    });
+  });
+
+  // ─────────────── getTagsOfTaskCount ───────────────
+  describe('getTagsOfTaskCount', () => {
+    it('should return the number of tags for a given task', () => {
+      const taskWithTags: Task = { ...task1, tag: [{ id: 1, name: 'a' }, { id: 2, name: 'b' }] };
+      service.istasks.set([taskWithTags]);
+
+      expect(service.getTagsOfTaskCount(taskWithTags)).toBe(2);
+    });
+
+    it('should return 0 if task has no tags or tag is empty', () => {
+      service.istasks.set([task1, { ...task2, tag: [] }]);
+      expect(service.getTagsOfTaskCount(task1)).toBe(0);
+      expect(service.getTagsOfTaskCount(task2)).toBe(0);
+    });
+
+    it('should return 0 if task not found', () => {
+      const unknown: Task = { id: 999, title: 'X', description: '', status: 'To Do' };
+      service.istasks.set([task1]);
+      expect(service.getTagsOfTaskCount(unknown)).toBe(0);
+    });
   });
 });

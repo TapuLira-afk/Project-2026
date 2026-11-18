@@ -1,0 +1,63 @@
+clean_all_database:
+  stage: cleanup
+  image: postgres:16-alpine
+  tags:
+    - k3s-runner
+  resource_group: $RESOURCE_GROUP
+  variables:
+    DB_USER: tapulira
+    DB_NAME: taskboard
+    DB_HOST: postgres-service.default.svc.cluster.local
+  script:
+    - |
+      echo "Limpiando tablas en orden dependiente..."
+      PGPASSWORD="$POSTGRES_PASSWORD" psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" <<'SQL'
+        TRUNCATE TABLE history, task_tag, tag, task RESTART IDENTITY CASCADE;
+        SELECT 'history' AS tabla, count(*) FROM history
+        UNION ALL
+        SELECT 'task_tag', count(*) FROM task_tag
+        UNION ALL
+        SELECT 'tag', count(*) FROM tag
+        UNION ALL
+        SELECT 'task', count(*) FROM task;
+      SQL
+      echo "✅ Base de datos limpiada correctamente."
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false
+
+clean_dead_pods:
+  stage: cleanup
+  image: bitnami/kubectl:latest
+  tags:
+    - k3s-runner
+  resource_group: $RESOURCE_GROUP
+  script:
+    - kubectl delete pods -n default --field-selector=status.phase=Failed --ignore-not-found
+    - kubectl delete pods -n default --field-selector=status.phase=Succeeded --ignore-not-found
+    - kubectl get pods -n default
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false
+
+clean_cache:
+  stage: cleanup
+  image: quay.io/minio/mc:latest
+  tags:
+    - k3s-runner
+  resource_group: $RESOURCE_GROUP
+  variables:
+    MINIO_ENDPOINT: $MINIO_URL
+    MINIO_BUCKET: "gitlab-cache"
+    MINIO_ACCESS_KEY: $USER_MINIO
+    MINIO_SECRET_KEY: $PASSWORD_MINIO
+  script:
+    - mc alias set local "$MINIO_ENDPOINT" "$MINIO_ACCESS_KEY" "$MINIO_SECRET_KEY" --insecure
+    - mc rm --recursive --force --insecure "local/$MINIO_BUCKET/" || true
+    - mc ls --insecure "local/$MINIO_BUCKET/" || echo "Bucket vacío"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false

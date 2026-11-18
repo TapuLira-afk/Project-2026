@@ -1,0 +1,27 @@
+performance:smoke:
+  stage: performance
+  image: grafana/k6:0.54.0
+  tags:
+    - k3s-runner
+  resource_group: $RESOURCE_GROUP
+  variables:
+    API_URL: "http://backend-service.default.svc.cluster.local:8080/api"
+    TEST_TYPE: smoke
+    VUS: "5"
+    DURATION_SEC: "30s"
+  before_script:
+    - cd k6-tests
+    - mkdir -p target || true
+    - chmod 777 target 2>/dev/null || true
+  script:
+    - k6 run -e TEST_TYPE=$TEST_TYPE -e VUS=$VUS -e DURATION_SEC=$DURATION_SEC -e API_URL=$API_URL tests/test.js
+  artifacts:
+    when: always
+    paths:
+      - k6-tests/target/
+      - k6-tests/results.json
+    expire_in: 1 week
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true

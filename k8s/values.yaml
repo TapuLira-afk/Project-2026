@@ -1,0 +1,59 @@
+gitlabUrl: https://gitlab.com/
+
+rbac:
+  create: false
+
+serviceAccount:
+  create: false
+  name: taskboard-sa
+
+runners:
+  secret: gitlab-runner-secret   # de aquí saca el token (key: runner-token)
+  executor: kubernetes
+
+  config: |
+    concurrent = 4
+    check_interval = 5
+    shutdown_timeout = 0
+
+    [[runners]]
+      name = "k3s-runner"
+      request_concurrency = 4
+      maximum_timeout = 3600
+      executor = "kubernetes"
+      tags = ["k3s-runner"]
+
+      [runners.kubernetes]
+        namespace = "default"
+        image = "alpine:latest"
+        service_account = "taskboard-sa"
+        #privileged = false
+        pull_policy = "if-not-present"
+
+        # Equivale a extra_hosts del docker executor
+        [[runners.kubernetes.host_aliases]]
+          ip = "192.168.1.14"
+          hostnames = ["taskboard.local"]
+
+        # Recursos que tendrá cada pod de job
+        cpu_request = "300m"
+        cpu_limit   = "2"
+        memory_request = "256Mi"
+        memory_limit   = "2Gi"
+        ephemeral_storage_request = "2Gi"
+        ephemeral_storage_limit   = "5Gi"
+
+      [runners.cache]
+        Type = "s3"
+        Path = "gitlab-runner"
+        Shared = true
+        MaxUploadedArchiveSize = 0
+
+        [runners.cache.s3]
+          ServerAddress = "192.168.1.14:30900"
+          BucketName = "gitlab-cache"
+          BucketLocation = "us-east-1"
+          Insecure = true
+          AuthenticationType = "access-key"
+          AccessKey = "admin"
+          SecretKey = "minio123456"

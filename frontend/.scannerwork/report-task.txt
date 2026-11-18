@@ -1,0 +1,7 @@
+organization=tapulira-afk-1
+projectKey=TapuLira-afk_Project-20262
+serverUrl=https://sonarcloud.io
+serverVersion=8.0.0.96287
+dashboardUrl=https://sonarcloud.io/dashboard?id=TapuLira-afk_Project-20262
+ceTaskId=AZ9c6E24cqiSZY02E4QM
+ceTaskUrl=https://sonarcloud.io/api/ce/task?id=AZ9c6E24cqiSZY02E4QM

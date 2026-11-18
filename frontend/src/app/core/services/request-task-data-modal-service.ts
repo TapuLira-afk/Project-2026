@@ -8,7 +8,7 @@ import { RequestTaskData } from '../models/request-task-data';
 @Injectable({
   providedIn: 'root',
 })
-export class RequestTaskDataModalService implements RequestTaskData{
+export class RequestTaskDataModalService implements RequestTaskData {
   private readonly modalServicce = inject(NgbModal);
 
   requestData(initialStatus: string): Observable<Task | null> {
@@ -29,4 +29,5 @@ export class RequestTaskDataModalService implements RequestTaskData{
       });
     });
   }
+
 }

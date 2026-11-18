@@ -1,4 +1,350 @@
-/* You can add global styles to this file, and also import other style files */
+// ============================================================
+// 1. FUENTE EXTERNA (CSS nativo)
+// ============================================================
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap');
 
-/* Importing Bootstrap SCSS file. */
-@use 'bootstrap/scss/bootstrap' as *;
+// ============================================================
+// 2. TUS VARIABLES (deben ir antes de Bootstrap)
+// ============================================================
+@import 'styles/variables';
+@import 'styles/variables-dark';
+
+// ============================================================
+// 3. BOOTSTRAP – SOLO COMPONENTES QUE USAS
+// ============================================================
+// 3.1 Base
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/root';
+
+// 3.2 Layout
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/images';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+
+// 3.3 Componentes
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/button-group';
+@import 'bootstrap/scss/card';
+@import 'bootstrap/scss/list-group';
+@import 'bootstrap/scss/badge';
+@import 'bootstrap/scss/nav';
+@import 'bootstrap/scss/navbar';
+@import 'bootstrap/scss/forms/form-control';
+@import 'bootstrap/scss/forms/input-group';
+@import 'bootstrap/scss/modal';
+@import 'bootstrap/scss/offcanvas';
+@import 'bootstrap/scss/toasts';
+@import 'bootstrap/scss/popover';
+@import 'bootstrap/scss/tooltip';
+@import 'bootstrap/scss/dropdown';
+@import 'bootstrap/scss/close';
+
+// 3.4 Utilidades
+@import 'bootstrap/scss/utilities';
+@import 'bootstrap/scss/utilities/api';
+
+// 3.5 Helpers
+@import 'bootstrap/scss/helpers/visually-hidden';
+@import 'bootstrap/scss/helpers/position';
+@import 'bootstrap/scss/helpers/stretched-link';
+
+// ============================================================
+// 4. TUS ESTILOS GLOBALES
+// ============================================================
+:root {
+    --color-to-do: #{$wg-to-do};
+    --color-in-progress: #{$wg-in-progress};
+    --color-done: #{$wg-done};
+    --charts-bg: #{$secondary};
+    --col-color-to-do: #{$col-to-do};
+    --col-color-in-progress: #{$col-in-progress};
+    --col-color-done: #{$col-done};
+    --color-primary: #{$primary};
+}
+
+.bg-wg-to-do {
+    background-color: $wg-to-do;
+}
+
+.bg-wg-in-progress {
+    background-color: $wg-in-progress;
+}
+
+.bg-wg-done {
+    background-color: $wg-done;
+}
+
+.btn-no-focus {
+
+    &:focus,
+    &:active,
+    &:focus-visible {
+        background-color: $primary;
+        border-color: $primary;
+        box-shadow: none;
+    }
+}
+
+.header-to-do {
+    background-color: $col-to-do;
+    color: color-contrast($col-to-do);
+}
+
+.header-in-progress {
+    background-color: $col-in-progress;
+    color: color-contrast($col-in-progress);
+}
+
+.header-done {
+    background-color: $col-done;
+    color: color-contrast($col-done);
+}
+
+.btn-trash {
+    &:hover {
+        background-color: $btn-trash-bg-color;
+        transform: scale(1.05);
+        transition: all 0.2s ease;
+    }
+}
+
+.zindex-toast {
+    z-index: 1200;
+}
+
+.header-color-toast-success {
+    background-color: $success;
+    color: white;
+}
+
+.header-color-toast-danger {
+    background-color: $danger;
+    color: white;
+}
+
+.header-color-toast-warning {
+    background-color: $warning;
+    color: white;
+}
+
+.width-toast {
+    min-width: 300px;
+    max-width: 450px;
+}
+
+.btn-primary:disabled {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    color: #fff;
+    opacity: 0.65;
+}
+
+.cdk-drag-preview {
+    box-sizing: border-box;
+    border-radius: 4px;
+    box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2),
+        0 8px 10px 1px rgba(0, 0, 0, 0.14),
+        0 3px 14px 2px rgba(0, 0, 0, 0.12);
+}
+
+.placeholder-primary::placeholder {
+    color: #0d6efd !important;
+    opacity: 1;
+}
+
+// ============================================================
+// 5. MODO OSCURO
+// ============================================================
+[data-bs-theme="dark"] {
+    --bs-border-color: #{$dark-color3};
+    --bs-card-border-color: #{$dark-color3};
+    --bs-list-group-border-color: #{$dark-color3};
+    --bs-body-bg: #{$dark-color5};
+    --bs-body-color: #{$dark-color1};
+    --task-bg-to-do: #{$dark-color4};
+    --task-bg-in-progress: #{$dark-color4};
+    --task-bg-done: #{$dark-color4};
+    --card-bg: #{$dark-color4};
+    --body-bg: #{$dark-color5};
+    --body-color: #{$dark-color1};
+    --border-color: #{$dark-color3};
+    --header-to-do-bg: #{$dark-color4}; // o colores que contrasten
+    --header-in-progress-bg: #{$dark-color4};
+    --header-done-bg: #{$dark-color4};
+    --task-card-bg: #{$dark-color4};
+    --task-card-border: #{$dark-color3};
+    --task-card-shadow: 0 .125rem .25rem rgba(0, 0, 0, .3);
+
+    .card,
+    .border,
+    .list-group-item,
+    .task-card.border {
+        border-color: #{$dark-color3} !important;
+    }
+
+    .card .card-body,
+    .card ul.cdk-drop-list {
+        background-color: #{$dark-drop-bg} !important;
+    }
+
+    .card {
+        background-color: #{$dark-color4} !important;
+        border-color: #{$dark-color3} !important;
+    }
+
+    .card-header.bg-secondary {
+        background-color: #{$secondary-dark} !important;
+        color: #{$dark-color1} !important;
+    }
+
+    .task-card {
+        background-color: #{$dark-color4} !important;
+        border-color: #{$dark-color3} !important;
+    }
+
+    .text-muted {
+        color: #{$dark-color2} !important;
+    }
+
+    .navbar.bg-primary {
+        background-color: #{$primary-dark} !important;
+    }
+
+    .navbar .btn-primary {
+        background-color: #{$primary-dark} !important;
+        border-color: #{$primary-dark} !important;
+    }
+
+    .offcanvas-header.bg-primary {
+        background-color: #{$primary-dark} !important;
+    }
+
+    .offcanvas-body.bg-secondary {
+        background-color: #{$secondary-dark} !important;
+    }
+
+    .card .btn-primary {
+        background-color: #{$primary-dark} !important;
+        border-color: #{$primary-dark} !important;
+    }
+
+    .btn-outline-light {
+        color: #{$dark-color1} !important;
+        border-color: #{$dark-color2} !important;
+
+        &:hover {
+            background-color: #{$dark-color2} !important;
+            color: #{$dark-color5} !important;
+        }
+    }
+
+    .popover {
+        --bs-popover-bg: #{$dark-color4} !important;
+        --bs-popover-border-color: #{$dark-color3} !important;
+        --bs-popover-header-bg: #{$dark-color4} !important;
+        --bs-popover-body-color: #{$dark-color1} !important;
+    }
+
+    .tooltip {
+        --bs-tooltip-bg: #{$dark-color3} !important;
+        --bs-tooltip-color: #{$dark-color1} !important;
+    }
+
+    .header-to-do {
+        background-color: $dark-color2 !important;
+        color: color-contrast($dark-color2) !important;
+    }
+
+    .header-in-progress {
+        background-color: $dark-color3 !important;
+        color: color-contrast($dark-color3) !important;
+    }
+
+    .header-done {
+        background-color: $dark-color4 !important;
+        color: color-contrast($dark-color4) !important;
+    }
+
+    .total-tasks-counter {
+        background-color: $element-dark !important;
+        color: color-contrast($element-dark) !important;
+    }
+
+    .btn-no-focus {
+
+        &:focus,
+        &:active,
+        &:focus-visible {
+            background-color: $dark-color1 !important;
+            border-color: $dark-color1 !important;
+            box-shadow: none !important;
+        }
+    }
+
+    .btn-outline-secondary {
+        color: $dark-color2 !important;
+        border-color: $dark-color2 !important;
+
+        &:hover {
+            background-color: $element-dark !important;
+            color: color-contrast($element-dark) !important;
+        }
+    }
+
+    .badge-black {
+        background-color: $element-dark !important;
+        color: color-contrast($element-dark) !important;
+    }
+
+    .text-secondary {
+        color: $dark-color1 !important;
+    }
+
+    .text-primary {
+        color: $dark-color1 !important;
+    }
+
+    .form-control {
+        border: none !important;
+    }
+
+    .form-control::placeholder {
+        color: $dark-color2 !important;
+    }
+
+    .form-select {
+        border: none !important;
+        background-color: #fff !important;
+        color: $dark-color2 !important;
+
+        &:hover {
+            color: $dark-color3 !important;
+        }
+    }
+
+    .modal-content {
+        border-color: $dark-color3 !important;
+        background-color: $dark-color3 !important;
+    }
+
+    .modal-header {
+        border: none !important;
+    }
+
+    .modal-footer {
+        border-color: $element-dark !important;
+    }
+
+    .btn-secondary {
+        background-color: $element-dark !important;
+        border-color: $element-dark !important;
+    }
+
+
+}

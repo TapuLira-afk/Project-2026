@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+images:
+  - name: registry.gitlab.com/tapulira-afk/project-2026/backend
+    newTag: latest
+  - name: registry.gitlab.com/tapulira-afk/project-2026/frontend
+    newTag: latest
+# Orden recomendado (basado en tu script)
+resources:
+  - sa.yaml
+  - role.yaml
+  - role-binding.yaml
+  - role-binding-agent.yaml
+  - gitlab-runner-role.yaml
+  - gitlab-runner-rolebinding.yaml
+  - sealed-postgres-secret.yaml
+  - minio-sealed-secret.yaml
+  - postgres-init-scripts.yaml
+  - frontend-configmap.yaml
+  - frontend-angular-config.yaml
+  - postgres-pvc.yaml
+  - minio-pvc.yaml
+  - postgres-service.yaml
+  - backend-service.yaml
+  - frontend-service.yaml
+  - minio-service.yaml
+  - minio-nodeport.yaml
+  - postgres-statefulset.yaml
+  - backend-deployment.yaml
+  - frontend-deployment.yaml
+  - minio-deployment.yaml
+  - taskboard-ingress.yaml
+  - traefik-middleware.yaml
+  - gitlab-helm-repository.yaml
+  - gitlab-agent-helm-release.yaml

@@ -1,0 +1,15 @@
+<!-- ✅ aria-live y aria-atomic -->
+<div class="toast-container position-fixed zindex-toast top-0 end-0 p-3" aria-live="polite" aria-atomic="true">
+    @for (toast of toastService.toasts(); track toast) {
+    <ngb-toast [class]="toast.classname + ' shadow-lg rounded-4 border-0 width-toast'" [autohide]="true"
+        [delay]="toast.delay || 5000" (hide)="toastService.remove(toast)"
+        [attr.role]="toast.classname?.includes('danger') ? 'alert' : 'status'">
+        <div class="d-flex align-items-center gap-2">
+            <i [class]="toast.icon + ' fs-6'" aria-hidden="true"></i>
+            <span class="fw-bold fs-6">{{ toast.header }}</span>
+        </div>
+        <hr class="my-2 opacity-50">
+        <div class="mb-1">{{ toast.body }}</div>
+    </ngb-toast>
+    }
+</div>

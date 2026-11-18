@@ -1,0 +1,203 @@
+<main class="container" aria-label="Historial de acciones sobre tareas">
+    <h1 class="visually-hidden">Historial de acciones</h1>
+
+    <!-- Encabezado principal -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <h2 class="fs-3 fw-bold mb-0">
+                <i class="bi bi-clock-history me-2" aria-hidden="true"></i>Historial de Acciones
+            </h2>
+            <span class="badge bg-primary rounded-pill fs-6">
+                {{ histories().length }} registros
+            </span>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm" (click)="clearFilters()">
+            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Limpiar
+        </button>
+    </div>
+
+    <div class="card shadow-sm w-100">
+        <div class="table-responsive w-100">
+            <table class="table table-bordered table-hover align-middle mb-0 w-100">
+                <thead class="bg-primary text-white">
+                    <tr>
+                        <!-- ID -->
+                        <th scope="col" class="px-3 py-2 text-center">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <span>ID</span>
+                                <button type="button" class="btn btn-sm btn-no-focus text-white ms-2"
+                                    [ngbPopover]="filterPopover"
+                                    [popoverContext]="{ type: 'id', placeholder: 'Filtrar ID', filterValue: filterId() }"
+                                    triggers="click" [autoClose]="'outside'">
+                                    <i class="bi bi-funnel"></i>
+                                </button>
+                            </div>
+                        </th>
+                        <!-- ID de Tarea -->
+                        <th scope="col" class="px-3 py-2 text-center">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <span>ID de Tarea</span>
+                                <button type="button" class="btn btn-sm btn-no-focus text-white ms-2"
+                                    [ngbPopover]="filterPopover"
+                                    [popoverContext]="{ type: 'taskId', placeholder: 'Filtrar ID tarea', filterValue: filterTaskId() }"
+                                    triggers="click" [autoClose]="'outside'">
+                                    <i class="bi bi-funnel"></i>
+                                </button>
+                            </div>
+                        </th>
+                        <!-- Acción -->
+                        <th scope="col" class="px-3 py-2 text-center">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <span>Acción</span>
+                                <button type="button" class="btn btn-sm btn-no-focus text-white ms-2"
+                                    [ngbPopover]="filterPopover"
+                                    [popoverContext]="{ type: 'action', placeholder: 'Filtrar acción', filterValue: filterAction() }"
+                                    triggers="click" [autoClose]="'outside'">
+                                    <i class="bi bi-funnel"></i>
+                                </button>
+                            </div>
+                        </th>
+                        <!-- Fecha de Acción -->
+                        <th scope="col" class="px-3 py-2 text-center">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <span>Fecha de Acción</span>
+                                <button type="button" class="btn btn-sm btn-no-focus text-white ms-2"
+                                    [ngbPopover]="filterPopover"
+                                    [popoverContext]="{ type: 'actionDate', placeholder: 'dd/MM/yyyy', filterValue: filterActionDate() }"
+                                    triggers="click" [autoClose]="'outside'">
+                                    <i class="bi bi-funnel"></i>
+                                </button>
+                            </div>
+                        </th>
+                        <!-- Título de Tarea -->
+                        <th scope="col" class="px-3 py-2 text-center">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <span>Título de Tarea</span>
+                                <button type="button" class="btn btn-sm btn-no-focus text-white ms-2"
+                                    [ngbPopover]="filterPopover"
+                                    [popoverContext]="{ type: 'title', placeholder: 'Filtrar título', filterValue: filterTitle() }"
+                                    triggers="click" [autoClose]="'outside'">
+                                    <i class="bi bi-funnel"></i>
+                                </button>
+                            </div>
+                        </th>
+                        <!-- Descripción -->
+                        <th scope="col" class="px-3 py-2 text-center">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <span>Descripción</span>
+                                <button type="button" class="btn btn-sm btn-no-focus text-white ms-2"
+                                    [ngbPopover]="filterPopover"
+                                    [popoverContext]="{ type: 'description', placeholder: 'Filtrar descripción', filterValue: filterDescription() }"
+                                    triggers="click" [autoClose]="'outside'">
+                                    <i class="bi bi-funnel"></i>
+                                </button>
+                            </div>
+                        </th>
+                        <!-- Fecha Límite -->
+                        <th scope="col" class="px-3 py-2 text-center">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <span>Fecha Límite</span>
+                                <button type="button" class="btn btn-sm btn-no-focus text-white ms-2"
+                                    [ngbPopover]="filterPopover"
+                                    [popoverContext]="{ type: 'dueDate', placeholder: 'dd/MM/yyyy', filterValue: filterDueDate() }"
+                                    triggers="click" [autoClose]="'outside'">
+                                    <i class="bi bi-funnel"></i>
+                                </button>
+                            </div>
+                        </th>
+                        <!-- Estado -->
+                        <th scope="col" class="px-3 py-2 text-center">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <span>Estado</span>
+                                <button type="button" class="btn btn-sm btn-no-focus text-white ms-2"
+                                    [ngbPopover]="filterPopover"
+                                    [popoverContext]="{ type: 'status', placeholder: 'Filtrar estado', filterValue: filterStatus() }"
+                                    triggers="click" [autoClose]="'outside'">
+                                    <i class="bi bi-funnel"></i>
+                                </button>
+                            </div>
+                        </th>
+                        <!-- Etiquetas -->
+                        <th scope="col" class="px-3 py-2 text-center">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <span>Etiquetas</span>
+                                <button type="button" class="btn btn-sm btn-no-focus text-white ms-2"
+                                    [ngbPopover]="filterPopover"
+                                    [popoverContext]="{ type: 'tags', placeholder: 'Filtrar etiqueta', filterValue: filterTags() }"
+                                    triggers="click" [autoClose]="'outside'">
+                                    <i class="bi bi-funnel"></i>
+                                </button>
+                            </div>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (history of filteredHistories(); track history.id) {
+                    @if (history) {}
+                    <tr>
+                        <th scope="row" class="px-4 py-3 text-center">{{ history.id }}</th>
+                        <td class="text-center text-primary">{{ history.taskId }}</td>
+                        <td class="p-3 text-center text-primary">{{ history.action }}</td>
+                        <td class="p-3 text-center text-primary">{{ history.actionDate | date: 'dd/MM/yyyy HH:mm' }}
+                        </td>
+                        <td class="p-3 text-center fw-semibold text-primary">{{ history.values.title }}</td>
+                        <td class="p-3 text-center text-primary">{{ history.values.description }}</td>
+                        <td class="p-3 text-center text-primary">{{ history.values.dueDate | date: 'dd/MM/yyyy' }}</td>
+                        <td class="p-3 text-center text-primary">{{ history.values.status }}</td>
+                        <td class="p-3 text-center text-primary">
+                            {{ history.values.tags?.join(', ') || '—' }}
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="9" class="text-center py-5 px-4">
+                            <i class="bi bi-search display-4 text-muted d-block mb-3" aria-hidden="true"></i>
+                            <p class="lead text-muted mb-0">No hay registros que coincidan con los filtros</p>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Popover de filtro (estilo añadir etiqueta) -->
+    <ng-template #filterPopover let-type="type" let-placeholder="placeholder" let-filterValue="filterValue">
+        <div style="min-width: 220px;">
+            <div class="input-group input-group-sm">
+                @if (type === 'action') {
+                <select class="form-select" [id]="'filter-' + type" [ngModel]="filterValue"
+                    (ngModelChange)="updateFilter(type, $event)">
+                    <option value="">Todas</option>
+                    <option value="Created Task">Created Task</option>
+                    <option value="Updated">Updated</option>
+                    <option value="Deleted">Deleted</option>
+                    <option value="Add Tag">Add Tag</option>
+                    <option value="Delete Tag">Delete Tag</option>
+                </select>
+                } @else if (type === 'status') {
+                <select class="form-select" [id]="'filter-' + type" [ngModel]="filterValue"
+                    (ngModelChange)="updateFilter(type, $event)">
+                    <option value="">Todos</option>
+                    @for (status of TASK_STATUSES; track status) {
+                    <option [value]="status">{{ status }}</option>
+                    }
+                </select>
+                } @else if (type === 'actionDate') {
+                <input type="datetime-local" class="form-control" [id]="'filter-' + type" [ngModel]="filterValue"
+                    (ngModelChange)="updateFilter(type, $event)">
+                } @else if (type === 'dueDate') {
+                <input type="date" class="form-control" [id]="'filter-' + type" [ngModel]="filterValue"
+                    (ngModelChange)="updateFilter(type, $event)">
+                }@else {
+                <input type="text" class="form-control" [id]="'filter-' + type" [ngModel]="filterValue"
+                    (ngModelChange)="updateFilter(type, $event)" [placeholder]="placeholder">
+                }
+                <button class="btn btn-outline-secondary" type="button" (click)="clearFilterField(type)"
+                    [attr.aria-label]="'Limpiar filtro ' + placeholder">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+    </ng-template>
+</main>

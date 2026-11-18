@@ -1,96 +1,1120 @@
 # Daily Log – TaskBoard
 
-## Fase 1 – 2 al 30 de Junio de 2026
-
 ### Resumen de actividades
-
 - **Día 2:** Creación del proyecto Angular con Bootstrap. Maquetación del tablero Kanban estático.
 - **Día 3:** Configuración del proyecto Spring Boot con Spring Web, JPA, H2.
   - Problema: @GetMapping("/search") no respondía en /api/tasks → Solución: quitar "/search"
 - **Día 4:** Estudio de PRINCE2. También se creo plantillas para los documentos a realizar dentro de la metodología PRINCE2.
 - **Dia 5**: Creación de la documentación necesaria del proyecto:
-  - Project-brief.md: documento de arranque de PRINCE2.
-- Readme.md: Explicación e indices del proyecto.
-- Useful-links.md: Documento donde se detalla los enlaces de los recursos utilizados durante el proyecto.
-- Conexión del frontend Angular con el backend Spring Boot.
-  - Creación del servicio `TaskService` en Angular con `HttpClient`.
-  - Creación de las interfaces Task y Column.
-  - Configuración de CORS en el backend para permitir peticiones desde `localhost:4200`.
-  - Visualización de las tareas en el taskboard.
-  - Resolución de errores durante el proceso de visualización de las tares I01, I02, I03 y I04.
-  - Errores detallados en Issue Register.
+	- Project-brief.md: documento de arranque de PRINCE2.
+	- Readme.md: Explicación e indices del proyecto.
+	- Useful-links.md: Documento donde se detalla los enlaces de los recursos utilizados durante el proyecto.
+	- Conexión del frontend Angular con el backend Spring Boot. 
+		- Creación del servicio `TaskService` en Angular con `HttpClient`.
+		- Creación de las interfaces Task y Column.
+		- Configuración de CORS en el backend para permitir peticiones desde `localhost:4200`. 
+		- Visualización de las tareas en el taskboard.
+		- Resolución de errores durante el proceso de visualización de las tares I01, I02, I03 y I04.
+			- Errores detallados en Issue Register.
 - **Dia 6**: Resumen de actividades:
-- **Backend (Spring Boot):**
-  - Añadidos endpoints `POST /api/tasks`, `PUT /api/tasks/{id}` y `DELETE /api/tasks/{id}` en `TaskController`.
-  - Implementada la lógica CRUD básica: creación, actualización por ID y eliminación.
-  - Se mantuvo la anotación `@CrossOrigin(origins = "http://localhost:4200")` a nivel de clase.
-- **Frontend (Angular):**
-  - Creado el componente standalone `CreateTask` con formulario reactivo (`FormBuilder`), campo `title`, `description` y `status` (deshabilitado con valor recibido por `@Input`).
-  - Integrado el modal de ng-bootstrap para abrir `CreateTask` desde `BoardComponent` al pulsar "+ Nueva Tarea" en cada columna.
-  - Configurado el servicio `TasksServices` con métodos `createTask`, `updateTask`, `deleteTask`.
-  - Ajustada la interfaz `Task` (`id` opcional con `?`) y añadida la constante `TASK_STATUSES` en `shared/constants.ts`.
-  - Mejorada la maquetación del tablero con clases de Bootstrap (sombras, títulos más destacados, botón por columna).
-  - Implementada la distribución de tareas en columnas usando `find`; corrección del error de doble bucle y de `tittle` → `title`.
-  - Forzada la detección de cambios con `ChangeDetectorRef.detectChanges()` para evitar el error `ExpressionChangedAfterItHasBeenCheckedError`.
-- **Documentación PRINCE2:**
-  - Actualizados `Issue Register` y `Lessons Log` con los nuevos problemas (I08–I13) y lecciones (L07–L08).
-  - Registrada la petición de cambio I06 (validaciones) y I07 (respuestas HTTP en backend).
-- **Aprendizaje**: implementación de modales para crear tareas".
+	- **Backend (Spring Boot):**
+		- Añadidos endpoints `POST /api/tasks`, `PUT /api/tasks/{id}` y `DELETE /api/tasks/{id}` en `TaskController`.
+		- Implementada la lógica CRUD básica: creación, actualización por ID y eliminación.
+		- Se mantuvo la anotación `@CrossOrigin(origins = "http://localhost:4200")` a nivel de clase.
+	- **Frontend (Angular):**
+	  - Creado el componente standalone `CreateTask` con formulario reactivo (`FormBuilder`), campo `title`, `description` y `status` (deshabilitado con valor recibido por `@Input`).
+	  - Integrado el modal de ng-bootstrap para abrir `CreateTask` desde `BoardComponent` al pulsar "+ Nueva Tarea" en cada columna.
+	  - Configurado el servicio `TasksServices` con métodos `createTask`, `updateTask`, `deleteTask`.
+	  - Ajustada la interfaz `Task` (`id` opcional con `?`) y añadida la constante `TASK_STATUSES` en `shared/constants.ts`.
+	  - Mejorada la maquetación del tablero con clases de Bootstrap (sombras, títulos más destacados, botón por columna).
+	  - Implementada la distribución de tareas en columnas usando `find`; corrección del error de doble bucle y de `tittle` → `title`.
+	  - Forzada la detección de cambios con `ChangeDetectorRef.detectChanges()` para evitar el error `ExpressionChangedAfterItHasBeenCheckedError`.
+	- **Documentación PRINCE2:**
+	  - Actualizados `Issue Register` y `Lessons Log` con los nuevos problemas (I08–I13) y lecciones (L07–L08).
+	  - Registrada la petición de cambio I06 (validaciones) y I07 (respuestas HTTP en backend).
+	- **Aprendizaje**: implementación de modales para crear tareas".
 - **Dia 7**: Resolución e implementacion de las peticiones de cambios I05 y I06 detalladas en Issue Register.
 - **Dia 8**: Resolución e implementacion de la peticiones de cambio I07 detallada en Issue Register.
 - **Dia 9**: Integración de principios SOLID (SRP y DIP) en el proyecto.
-- En la parte del fronted se han creado los siguientes servicios para separar la lógica de negocio del componente board:
-  - `TaskManagementService`
-  - `RequestTaskDataModalService`
-- En la parte de backend se ha creado el servicio `TaskService` para separar la lógica HTTP del controlador `TaskController` .
-- Se ha creado la documentación Product Breakdown Structure y Business Case para el proyecto.
+	- En la parte del fronted se han creado los siguientes servicios para separar la lógica de negocio del componente board:
+		- `TaskManagementService`
+		- `RequestTaskDataModalService`
+	- En la parte de backend se ha creado el servicio `TaskService` para separar la lógica HTTP del controlador `TaskController` .
+	- Creación de la documentación Product Breakdown Structure y Business Case para el proyecto.
 - **Dia 10**: Resumen de actividades:
-  - **Diseño funcional**: Redactadas las historias de usuario y los casos de uso principales. Definido el flujo de pantallas (Board → Modal).
-  - **Diseño técnico**: Creado el diagrama de contexto de Angular, Spring Boot, PostgreSQL y CI/CD. También se ha Justificado las decisiones del stack tecnológico.
-  - **Diseño de clases**:
-    - Backend: Añadidos los DTOs `TaskRequestDTO` y `TaskResponseDTO` al diagrama de clases, y las validaciones.
-    - Frontend: Actualizado el diagrama con los servicios reales (`TasksApi`, `TasksServices`, `RequestTaskData`, `RequestTaskDataModalService`, `TaskManagementService`) y la inyección de tokens.
-  - **Documentación PRINCE2**:
-    - Actualizada la PBS con los nuevos componentes (DTOs, interfaces de servicio).
-    - Creado el Quality Register y registradas las comprobaciones ya realizadas.
-    - Incorporada la lección L10 al Lessons Log sobre la importancia del diseño documentado.
+	- **Diseño funcional**: Redactadas las historias de usuario y los casos de uso principales. Definido el flujo de pantallas (Board → Modal).
+	- **Diseño técnico**: Creado el diagrama de contexto de Angular, Spring Boot, PostgreSQL y CI/CD. También se ha Justificado las decisiones del stack tecnológico.
+	- **Diseño de clases**:
+	  - Backend: Añadidos los DTOs `TaskRequestDTO` y `TaskResponseDTO` al diagrama de clases, y las validaciones.
+	  - Frontend: Actualizado el diagrama con los servicios reales (`TasksApi`, `TasksServices`, `RequestTaskData`, `RequestTaskDataModalService`, `TaskManagementService`) y la inyección de tokens.
+	- **Documentación PRINCE2**:
+	  - Actualizada la PBS con los nuevos componentes (DTOs, interfaces de servicio).
+	  - Creado el Quality Register y registradas las comprobaciones ya realizadas.
+	  - Incorporada la lección L10 al Lessons Log sobre la importancia del diseño documentado.
 - **Dia 11**: Resumen de actividades:
-  - **Corrección de errores en la documentación existente**:
-    - Revisión y ajustes menores en `design.md`.
-    - Actualización del diagrama de clases de Angular para reflejar los servicios reales (`TasksApi`, `RequestTaskData`, `TaskManagementService`, etc.).
-  - **Creación de guía de implementación de principios SOLID**:
-    - Documento de referencia interna que explica cómo se aplican SRP y DIP en Angular (servicios, tokens) y en Spring Boot (interfaces de servicio, inyección de dependencias).
-    - Incluye ejemplos basados en el propio proyecto TaskBoard.
-  - **Consolidación del Quality Register**:
-    - Se dieron por aprobadas las comprobaciones Q06 (Documentación PRINCE2 básica) y Q07 (Documento de diseño).
+	- **Corrección de errores en la documentación existente**:
+	  - Revisión y ajustes menores en `design.md`.
+	  - Actualización del diagrama de clases de Angular para reflejar los servicios reales (`TasksApi`, `RequestTaskData`, `TaskManagementService`, etc.).
+	- **Creación de guía de implementación de principios SOLID**:
+	  - Documento de referencia interna que explica cómo se aplican SRP y DIP en Angular (servicios, tokens) y en Spring Boot (interfaces de servicio, inyección de dependencias).
+	  - Incluye ejemplos basados en el propio proyecto TaskBoard.
+	- **Consolidación del Quality Register**:
+	  - Se dieron por aprobadas las comprobaciones Q06 (Documentación PRINCE2 básica) y Q07 (Documento de diseño).
 - **Dia 12**: Resumen de actividades:
-  - **Migración completa a PostgreSQL**:
-    - Levantado contenedor Docker con PostgreSQL usando `docker run` con usuario, contraseña y base de datos `taskboard`.
-    - Configurado `application.properties` con la URL JDBC, driver y credenciales.
-    - Solucionado error de autenticación por un espacio en blanco en `spring.datasource.username`.
-    - Creado tipo ENUM `status_task` con los valores 'To Do', 'In Progress', 'Done'.
-    - Creada tabla `task` usando el tipo ENUM; la entidad JPA sigue con `String status` y Hibernate mapea automáticamente.
-    - Verificada la persistencia con inserción y consulta SQL manual.
-  - **Ajustes en Angular relacionados con DIP**:
-    - Detectado y solucionado error `NG0201` (I11): el token `TASK_API` no estaba proveído globalmente. Se movió el provider a `app.config.ts`, permitiendo que `TaskManagementService` lo inyecte correctamente.
-    - Discusión sobre múltiples implementaciones de una misma interfaz: se concluyó que la forma escalable es usar tokens diferentes para cada rol, manteniendo ambos la misma interfaz.
-  - **Documentación actualizada**:
-    - PBS: añadidos el contenedor Docker, la base de datos, el tipo ENUM y la configuración de conexión.
-    - Issue Register: registrados y resueltos I11 e I12 .
-    - Lessons Log: añadidas lecciones L12 a L15.
-
-### Lecciones aprendidas (preliminar)
-
-- PRINCE2.
-- Conceptos básicos de estilos de Bootstrap 5.
-- Redactar documentación clave al inicio del proyecto.
-- Verificar convenciones de nombres en repositorios Spring Data JPA.
-- Inicializar siempre arrays vacíos en componentes Angular que consumen APIs.
-- Evitar iteraciones sobre datos asíncronos fuera del callback de respuesta.
-- Habilitar CORS en desarrollo de forma segura y limitada.
-- Verificar siempre que los nombres de los controles del formulario coincidan exactamente con los `formControlName` de la plantilla.
-- El modal debe limitarse a recoger datos y cerrarse; la lógica de negocio y las peticiones HTTP deben residir en el componente que lo invoca.
-- Cuando se actualizan datos fuera del ciclo normal de detección de cambios de Angular (p. ej., tras un `closed` de modal), es necesario forzar una nueva comprobación con `ChangeDetectorRef.detectChanges()` o actualizar la vista con señales reactivas.
-- Integración de los principios SOLID en un proyecto real.
-- Dedicar una sesión a documentar el diseño para asentar conceptos, para que sirva de guía para el resto del proyecto.
-  
+	- **Migración completa a PostgreSQL**:
+	  - Levantado contenedor Docker con PostgreSQL usando `docker run` con usuario, contraseña y base de datos `taskboard`.
+	  - Configurado `application.properties` con la URL JDBC, driver y credenciales.
+	  - Solucionado error de autenticación por un espacio en blanco en `spring.datasource.username`.
+	  - Creado tipo ENUM `status_task` con los valores 'To Do', 'In Progress', 'Done'.
+	  - Creada tabla `task` usando el tipo ENUM; la entidad JPA sigue con `String status` y Hibernate mapea automáticamente.
+	  - Verificada la persistencia con inserción y consulta SQL manual.
+	- **Ajustes en Angular relacionados con DIP**:
+	  - Detectado y solucionado error `NG0201` (I11): el token `TASK_API` no estaba proveído globalmente. Se movió el provider a `app.config.ts`, permitiendo que `TaskManagementService` lo inyecte correctamente.
+	  - Discusión sobre múltiples implementaciones de una misma interfaz: se concluyó que la forma escalable es usar tokens diferentes para cada rol, manteniendo ambos la misma interfaz.
+	- **Documentación actualizada**:
+	  - PBS: añadidos el contenedor Docker, la base de datos, el tipo ENUM y la configuración de conexión.
+	  - Issue Register: registrados y resueltos I11 e I12 .
+	  - Lessons Log: añadidas lecciones L12 a L15.
+- **Dia 13**: Resumen de actividades:
+	- **Cuenta y proyecto en GitLab**:
+	  - Creada cuenta en [gitlab.com]([https://gitlab.com](https://gitlab.com/TapuLira-afk)).
+	  - Creado proyecto `TaskBoard`.
+	  - Subido el código del proyecto a GitLab .
+	- **Exploración de la plataforma**:
+	  - Revisadas las funcionalidades principales: **Issues**, **Boards**, **CI/CD** (`.gitlab-ci.yml`), **Container Registry**.
+	  - Comparación inicial con GitHub: se identificaron similitudes (control de versiones, issues) y diferencias (CI/CD nativo más integrado en GitLab, enfoque en Auto DevOps).
+	- **Dockerfile del backend**:
+	  - Creado `Dockerfile` multi‑etapa en `backend/taskboard/`.
+	  - Imagen construida correctamente con `docker build`.
+	- **Docker Compose**:
+	  - Creado archivo `docker-compose.yml` en la raíz del proyecto.
+	  - Servicio `app` configurado con:
+	    - Puerto `8080:8080`.
+	    - Variables de entorno para la conexión a PostgreSQL (`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`).
+	    - Red externa `taskboard-red`.
+	- **Red Docker**:
+	  - Creada la red `taskboard-red` con `docker network create taskboard-red`.
+	  - Conectado el contenedor PostgreSQL existente (`proyect2026`) a la red `mi-red`.
+	- **Verificación**:
+	  - Levantado el stack con `docker compose up -d --build`.
+	  - Contenedor `spring-app` en ejecución.
+	  - API REST accesible en `http://localhost:8080/api/tasks`.
+	  - Conexión a PostgreSQL funcional (persistencia de tareas).
+- **Dia 14**: Resumen de actividades:
+	- **Pipeline de GitLab CI (`test`) funcionando**:
+	  - Se configuró el `before_script` para instalar el cliente `psql` y ejecutar el script `init.sql` contra el servicio `postgres` utilizando la variable de entorno `PGPASSWORD` para la autenticación no interactiva.
+	  - Se creó el perfil de Spring Boot `application-test.properties` apuntando la URL de la base de datos al servicio `postgres` del pipeline.
+	  - Se corrigió el tipo de la columna `id` en el script `init.sql` (`SERIAL` → `BIGSERIAL`) para que coincida con el tipo `Long` de la entidad JPA.
+	  - Se activó el perfil `test` al arrancar la aplicación con el argumento `-Dspring.profiles.active=test`.
+	- **Resultado final**:
+	  - El job `test` ejecuta el script de inicialización correctamente.
+	  - La aplicación Spring Boot arranca, se conecta a la base de datos del pipeline y valida el esquema sin errores.
+	  - El test con `curl -f` al endpoint `/api/tasks` responde exitosamente, confirmando que la API está operativa.
+- **Dia 15**: Resumen de actividades:
+	- **Pipeline mirror en GitHub Actions completado y depurado**:
+	  - Creado el archivo `.github/workflows/ci.yml` con jobs `build-backend` y `test-backend`.
+	  - Configurado servicio `postgres:latest` con health checks y mapeo de puertos.
+	  - Creado perfil `application-test-github.properties` para que la URL de la BD apunte a `localhost`.
+	  - Solucionados errores I20 e I21.
+	  - Pipeline funcionando correctamente y smoke test con `curl` respondiendo OK.
+	- **Mejoras de seguridad en Docker y configuración**:
+	  - Corregida la advertencia de SonarQube sobre permisos de escritura en el JAR: se reescribió el Dockerfile para aplicar `chmod 444` en un paso separado y ejecutar la app con un usuario no privilegiado.
+	  - Externalizada la contraseña de la BD en todos los archivos `.properties`: se sustituyó `12345` por `${POSTGRES_PASSWORD}`, inyectando el valor real desde secretos/variables en ambos pipelines.
+- **Dia 16**: Resumen de actividades:
+	- **Dockerfile del frontend creado y corregido**:
+	  - Se creó un `Dockerfile` multi‑etapa para Angular (Node.js + Nginx).
+	  - Se añadió `.dockerignore` para excluir archivos innecesarios del contexto de build.
+	  - Se creó un `nginx.conf` personalizado con SPA routing (`try_files`) y proxy inverso hacia el backend (`proxy_pass http://backend:8080`).
+	  - Se solucionó el error: Angular genera la salida compilada en la subcarpeta `browser`. Se ajustó la ruta de copia en el `Dockerfile` a `COPY --from=build /app/dist/frontend/browser/ /usr/share/nginx/html`.
+	  - Se desactivó el prerenderizado en `angular.json` para evitar errores de timeout durante el build en Docker.
+	- **Configuración de CORS actualizada**:
+	  - Se modificó `@CrossOrigin(origins = "http://localhost")` en `TaskController` para aceptar orígenes sin puerto, permitiendo la comunicación desde el frontend dockerizado.
+	- **Perfil de GitLab CI corregido**:
+	  - Se renombró `application-gitlab.properties` a `application-test-gitlab.properties`.
+	  - Se corrigió la URL de la base de datos a `jdbc:postgresql://postgres:5432/taskboard`.
+	  - Se cambió la activación del perfil en `.gitlab-ci.yml`: ahora se usa la variable de entorno `SPRING_PROFILES_ACTIVE=test-gitlab` en lugar del parámetro `-D`.
+	- **Docker Compose completo con tres servicios**:
+	  - Se añadió el servicio `frontend` (build desde `./frontend`, puerto `4201:80`).
+	  - Se añadió el servicio `database` (imagen `postgres:16`, volumen `pgdata`, montaje de `init.sql` en `/docker-entrypoint-initdb.d/init.sql`).
+	  - Se creó la red explícita `taskboard-net` y se asignaron los tres servicios a ella.
+	  - Se eliminó la red externa antigua y el contenedor de PostgreSQL independiente.
+	- **Resolución de problemas de red y base de datos en Docker Compose**:
+	  - El backend no resolvía el nombre `database`. Se creó la red explícita `taskboard-net` y se asignaron los tres servicios a ella.
+	  - El contenedor de PostgreSQL no arrancaba por conflicto de versiones. Se fijó la imagen a `postgres:16`, se eliminó el volumen con `docker compose down -v` y se levantó el stack de nuevo. El script `init.sql` se ejecutó correctamente.
+	- **Proxy de desarrollo local configurado**:
+	  - Creado `proxy.conf.json` en la raíz del frontend para redirigir `/api` a `http://localhost:8080` durante `ng serve`.
+	  - Modificado `angular.json` para usar el proxy en el servidor de desarrollo.
+	  - Cambiada la URL del backend en el servicio Angular a `/api/tasks` (relativa) para que funcione tanto en desarrollo local como en Docker.
+	- **Stack completo funcionando**:
+	  - Los tres contenedores (`frontend`, `backend`, `database`) se comunican correctamente.
+	  - La aplicación permite crear y visualizar tareas desde `http://localhost:4201`.
+	  - El script `init.sql` crea automáticamente el tipo ENUM `status_task` y la tabla `task`.
+- **Dia 17**: Resumen de actividades:
+	- **Ampliación del pipeline de GitLab CI**:
+	  - Se añadió el job `docker` para construir y publicar las imágenes del backend y frontend en GitLab Container Registry.
+	  - Se corrigió el error de permisos `denied: requested access to the resource is denied`: se cambiaron las etiquetas de `$CI_REGISTRY_IMAGE-backend` a `$CI_REGISTRY_IMAGE/backend` (sub‑rutas dentro del mismo proyecto).
+	- **Mejoras en los jobs existentes**:
+	  - Se corrigió el error por el cual los jobs `frontend:build`, `backend:test` y `frontend:test` no se ejecutaban al modificar `.gitlab-ci.yml`: se añadió `.gitlab-ci.yml` a sus `rules:changes`.
+	  - Se solucionó el error `bash: not found` en `frontend:test` cambiando `bash` por `sh` en el comando `timeout`.
+	  - Se solucionó el error `curl: not found` en `frontend:test` instalando `curl` con `apk add --no-cache curl`.
+	  - Se corrigió el bloqueo del script por `npx http-server` sin segundo plano añadiendo `&` al final del comando.
+	  - Se añadió `needs: ["frontend:build"]` en `frontend:test` para reutilizar artefactos y evitar reconstruir.
+	- **Resultado final**:
+	  - El pipeline ejecuta correctamente los stages `build`, `test` (con smoke tests para backend y frontend) y `docker` (push de imágenes).
+	  - Las imágenes `backend` y `frontend` quedan disponibles en GitLab Container Registry.
+- **Dia 18**: Resumen de actividades:
+	- **Configuración del entorno de pruebas**:
+	  - Se añadió la dependencia `spring-boot-starter-test` en el `pom.xml`.
+	  - Se desactivó temporalmente `TaskboardApplicationTests` con `@Disabled` para evitar fallos.
+	- **Creación de `TaskServiceImplTest`**:
+	  - Se configuró Mockito con `@ExtendWith(MockitoExtension.class)`, `@Mock TaskRepository` e `@InjectMocks TaskServiceImpl`.
+	  - **`findAll()`**: se simuló el repositorio para devolver una lista de entidades y se verificó que el servicio retorna los `TaskResponseDTO` correctos.
+	  - **`create()`**: se simuló `save()` devolviendo una entidad con ID, se creó un `TaskRequestDTO` de entrada y se verificó que el resultado contiene los datos esperados.
+	  - **`update()`**: se simularon `findById()` y `save()`, se pasó un `TaskRequestDTO` con los nuevos valores y se comprobó que la respuesta refleja la actualización.
+	  - **`delete()`**: se simuló `existsById()` para los casos de tarea existente (devuelve `true`) y no existente (devuelve `false`), verificando con `assertTrue`/`assertFalse` y que `deleteById` se llama (o no) según corresponda.
+	- **Errores encontrados y corregidos durante el desarrollo de los tests**:
+	  - Error de compilación por parámetro `Long id` en métodos de prueba (JUnit no puede inyectarlo).
+	  - `verify(taskRepository, times(1)).findAll()` en el test `create` (se usaba el método equivocado; se cambió a `save`).
+	  - Asignación de ID con `setId` a un `TaskRequestDTO` (los records son inmutables; se corrigió asignando el ID a la entidad `Task` simulada).
+	  - El método `deleteTask` usaba `existsById` en lugar de `findById`; se ajustaron los mocks correspondientes.
+	  - Se corrigió el tipo de retorno de `Task` a `TaskResponseDTO` en los tests `create` y `update`.
+	- **Integración de los tests en el pipeline de GitLab CI**:
+	  - Se añadió `mvn test` al script del job `backend:test` para ejecutar las pruebas unitarias después del smoke test.
+- **Dia 19**: Resumen de actividades:
+	- **Implementación de la arquitectura hexagonal**:
+	  - Se reorganizó el proyecto en tres capas: `application`, `domain` e `infrastructure`.
+	  - Se movió la entidad `Task` al paquete `domain.models`.
+	  - Se creó la interfaz `TaskUseCase` en `application.usecases` como puerto de entrada.
+	  - Se renombró `TaskService` a `TaskServiceImpl` y se movió a `application.services`, implementando `TaskUseCase`.
+	  - Se movió `TaskRepository` a `domain.ports.out` como puerto de salida.
+	  - Se movieron los DTOs (`TaskRequestDTO`, `TaskResponseDTO`) a `infrastructure.adaptaters.in.dtos`.
+	  - Se movió `TaskController` a `infrastructure.adaptaters.in.controllers`.
+	  - Se creó el mapper `TaskRestMapper` con MapStruct para convertir entre DTOs y entidades de dominio.
+	- **Adaptación del controlador**:
+	  - Se inyecta `TaskUseCase` (con `@Qualifier("httpRepo")`) y `TaskRestMapper` en lugar de depender directamente del repositorio.
+	  - Los métodos del controlador ahora usan `mapper.toDTOList()`, `mapper.toDomain()` y devuelven `ResponseEntity` con códigos adecuados (200, 201, 204, 404).
+	- **Ajustes en los tests**:
+	  - Se corrigió el test `findAll` reemplazando el bucle anidado por uno indexado para comparar las listas por posición.
+	  - Se mantuvieron los tests de `create`, `update` y `delete` adaptados a la nueva firma del servicio.
+	- **Pipeline de GitLab CI**:
+	  - Se corrigió el error por el cual `backend:test` no se ejecutaba: se cambió `changes: frontend/**/*` por `changes: backend/**/*` y se añadió una regla para ejecutarlo siempre en la rama `main`.
+	  - Se eliminó la dependencia `needs: backend:test` del job `docker` para evitar bloqueos cuando no existen los jobs de test.
+- **Dia 20**: Resumen de actividades:
+	- **Tests del controlador (`TaskControllerTest`) completados**:
+	  - `getAllTasks_ShouldReturn200` – verifica la lista de tareas con JSON esperado.
+	  - `getAllTasks_ShouldReturn500` – verifica que un error inesperado en el servicio devuelve 500.
+	  - `createTask_WhenValid_ShouldReturn201` – verifica creación exitosa con 201 y cabecera Location.
+	  - `createTask_WithInvalidInput_ShouldReturn400` (parametrizado) – verifica 400 para título demasiado largo y status inválido.
+	  - `updateTask_WhenExists_ShouldReturn200` – verifica actualización exitosa.
+	  - `updateTask_WithInvalidInput_ShouldReturn400` (parametrizado) – verifica 400 en actualizaciones con datos inválidos.
+	  - `deleteTask_WhenExists_ShouldReturn204` – verifica borrado exitoso.
+	  - `deleteTask_WhenDoesNotExist_ShouldReturn404` – verifica que un ID inexistente devuelve 404.
+	- **Corrección del método `deleteTask` en `TaskServiceImpl`**:
+	  - Se corrigió la lógica: ahora verifica `existsById` antes de borrar, devolviendo `true` si existía y `false` si no.
+	  - Se actualizó el test unitario `delete` para reflejar el nuevo comportamiento.
+	- **Ampliación de tests unitarios del servicio**:
+	  - Añadidos tests de excepción: `findAll_ShouldThrowException_WhenRepositoryFails`, `create_ShouldThrowException_WhenRepositoryFails`, `update_ShouldThrowException_WhenRepositoryFailsOnSave`.
+	  - Añadido `update_ShouldReturnNull_WhenTaskNotFound` (repositorio devuelve `Optional.empty()`).
+	  - Añadido `delete_ShouldReturnFalse_WhenTaskDoesNotExist` (repositorio devuelve `false` en `existsById`).
+	- **Mejora en el manejo global de excepciones**:
+	  - Añadido `@ExceptionHandler(Exception.class)` en `GlobalExceptionHandler` para devolver un `ApiError` estructurado con código 500 y mensaje "Internal error of server" ante cualquier excepción no controlada.
+	- **Ajustes en las clases helper (`TaskTestFactory`, `TaskBuild`, `TestConstants`)**:
+	  - Se refinaron los métodos de construcción de datos de prueba (uso de `AtomicLong` para IDs, métodos `asTask()` y `asTaskRequestDTO()` en `TaskBuild`, constantes para estados y mensajes de error).
+- **Dia 21**: Resumen de actividades
+	- **Tests de `TasksServices`**:
+	  - Implementados tests para `getTasks()` (éxito y error 500), `createTask()` (éxito y error 400), `updateTask()` (éxito y error 404), `deleteTask()` (éxito 204 y error 404).
+	  - Uso de `provideHttpClientTesting()` e `HttpTestingController` para simular peticiones HTTP.
+	- **Tests de `TaskManagementService`**:
+	  - Verificado que `createTask()` actualiza la señal `istasks` cuando el API responde con éxito.
+	  - Verificado que la señal no se modifica cuando el API devuelve un error.
+	  - Uso de `vi.fn()` para mockear `TasksApi` y `throwError` para simular fallos.
+	- **Tests de `RequestTaskDataModalService`**:
+	  - Verificado que el modal se abre con el componente `CreateTask`.
+	  - Verificado que `statTask` se asigna correctamente en la instancia del modal.
+	  - Verificado que el Observable emite la tarea cuando el modal se cierra y `null` cuando se descarta.
+	  - Uso de `Subject` para simular `closed` y `dismissed` de `NgbModalRef`.
+	- **Test básico del componente `Tab`**:
+	  - Configurado `TestBed` con `NO_ERRORS_SCHEMA` y mocks de `TASK_API` y `REQUEST_TASK_DATA`.
+	  - Verificado que el componente se crea correctamente.
+	- **Resolución de errores de entorno**:
+	  - Problemas de compatibilidad entre Vitest, jsdom y undici solucionados reinstalando dependencias y forzando versión de `undici`.
+	  - Adaptación de tipado en tests para manejar envoltorios de API (objeto `{ success, data, message }` vs array plano).
+	  - Sustitución de `fail()` de Jasmine por `throw new Error` para compatibilidad con Vitest.
+	  - Corrección de `vi.spyOn()` con número incorrecto de argumentos.
+	  - Uso de `NO_ERRORS_SCHEMA` para ignorar componentes hijos no declarados en el test.
+- **Dia 22**: Resumen de actividades
+	- **Migración de Karma/Jasmine a Vitest**:
+	  - Instalación de dependencias (`vitest`, `@analogjs/vitest-angular`, `jsdom`).
+	  - Ejecución del schematic `ng g @analogjs/vitest-angular:setup --project frontend` para configurar automáticamente Vitest.
+	  - Verificación de `vite.config.ts`, `src/test-setup.ts` y `tsconfig.spec.json` generados.
+	  - Ajustes manuales en `vitest.config.ts` para establecer `globals: true`, `environment: 'jsdom'` y el archivo de setup.
+	  - Eliminación de dependencias de Playwright y navegadores innecesarios.
+	  - Actualización de scripts en `package.json` (`"test:ci": "vitest run"`).
+	- **Tests del componente `CreateTask`**:
+	  - Verificación del estado del formulario (inválido al inicio, validación de campos).
+	  - Comprobación del botón de submit deshabilitado/habilitado según la validez del formulario.
+	  - Espionaje de los métodos `onSubmit` y `onDismiss` y verificación de llamadas a `NgbActiveModal`.
+	- **Tests del componente `Board`**:
+	  - Verificación de que las columnas se derivan correctamente a partir de las tareas mockeadas.
+	  - Comprobación de que el botón "+ Nueva Tarea" llama al método `openCreateTaskModal`.
+	- **Resolución de errores específicos de Vitest y Angular**:
+	  - `NG0201: No provider found for NgbActiveModal`: solucionado con un stub en el `TestBed`.
+	  - `Cannot read properties of undefined (reading 'subscribe')`: corregido usando `of()` en los mocks.
+	  - `this.taskMs.istasks is not a function` y `this.taskMs.istasks.set is not a function`: resueltos mockeando la señal `istasks` con `vi.fn()` y `set` mediante `Object.assign`.
+	  - Error de tipado `Property 'set' does not exist on type 'Mock<Procedure>'`: corregido con `as any`.
+	- **Configuración final del pipeline de GitLab CI para el frontend**:
+	  - Se redefinió el job `frontend:test` para ejecutar exclusivamente las pruebas unitarias con Vitest.
+	  - Se eliminó el smoke test (`http-server` + `curl`) y la instalación de `chromium` para aligerar el pipeline.
+	  - El job ahora consta de `npm ci` para instalar dependencias y `npm run test:ci` para lanzar Vitest.
+	  - Las reglas `rules:changes` se ajustaron para vigilar `frontend/**/*` y `.gitlab-ci.yml`, y ejecutarse siempre en `main`.
+- **Dia 23**: Resumen de actividades
+	- **Creación de guías de testing**:
+	  - Redactada una guía de referencia para pruebas unitarias en Angular.
+	  - Redactada una guía de referencia para pruebas unitarias en Spring Boot.
+	- **Implementación de Testcontainers para pruebas de integración**:
+	  - Añadidas las dependencias de Testcontainers, PostgreSQL y Spring Boot Testcontainers en el `pom.xml`.
+	  - Creado el archivo `application-test.properties` en `src/test/resources/` para forzar `create-drop` y evitar conflictos con scripts de inicialización.
+	  - Creada la clase `TaskRepositoryTest` en `src/test/java/.../infraestructure/repositories/` usando `@SpringBootTest`, `@Testcontainers` y `@Container` con PostgreSQL 16.1-alpine.
+	  - Implementadas pruebas de integración para las operaciones CRUD del repositorio.
+	  - Añadidos los métodos `getTasksNotID()` y `getTasksDtoNotID()` en la clase helper `TaskTestFactory` para facilitar la creación de datos de prueba sin IDs predefinidos.
+	- **Configuración del pipeline de GitLab CI para Testcontainers**:
+	  - Añadido el servicio `docker:24.0.5-dind` al pipeline.
+	  - Configuradas las variables de entorno `DOCKER_HOST`, `DOCKER_TLS_CERTDIR`, `DOCKER_DRIVER` y `TESTCONTAINERS_RYUK_DISABLED` para habilitar Docker-in-Docker en el job `backend:test`.
+	  - Deshabilitado temporalmente el script de inicialización manual de la base de datos (`psql` e `init.sql`), ya que ahora Testcontainers levanta PostgreSQL automáticamente.
+	  - Eliminado el smoke test con `curl` en el job `backend:test` para centrarlo en las pruebas unitarias y de integración con Maven.
+	- **Instalación y configuración de GitLab Runners locales**:
+	  - Instalado y configurado un runner de GitLab en la máquina local para ejecutar pipelines sin depender exclusivamente de los runners compartidos.
+	- **Resolución de errores durante el proceso**:
+	  - `Schema validation: missing table [task]`: solucionado activando el perfil `test` con `@ActiveProfiles("test")` y creando `application-test.properties` con `ddl-auto=create-drop`.
+	  - Datos entre pruebas no se limpiaban: solucionado añadiendo `@Transactional` a la clase de prueba para que Spring haga rollback automático tras cada test.
+- **Dia 24**: Resumen de actividades
+	- **Creación de nuevas guías de referencia**:
+	  - Redactada la guía "Uso y configuración de Testcontainers" para documentar el proceso de integración de pruebas con bases de datos reales en Spring Boot.
+	  - Redactada la guía "Configuración de GitLab Runner" para detallar los pasos de instalación y registro de un runner local.
+	- **Habilitación de cobertura de código en el backend**:
+	  - Añadido el plugin **JaCoCo** (`jacoco-maven-plugin`) en el `pom.xml` para medir la cobertura de las pruebas unitarias.
+	  - Configuradas exclusiones para paquetes no relevantes (`config`, `dto`).
+	  - Ejecutada la fase de reporte para generar los informes de cobertura.
+	- **Creación de pruebas unitarias para el mapper MapStruct**:
+	  - Implementada la clase `TaskRestMapperTest` para probar todos los métodos del mapper (`toDTO`, `toDTOList`, `updateEntityFromDto`, `toDomain`).
+	  - Cubiertos casos límite: mapeo de entidades nulas, listas vacías, campos nulos en los DTOs y la no modificación del ID en las actualizaciones.
+	- **Habilitación de cobertura de código en el frontend**:
+	  - Instalado el paquete `@vitest/coverage-v8` como dependencia de desarrollo.
+	  - Configurada la sección `coverage` en `vite.config.ts` con reporteros `html` y `lcov`.
+	  - Establecidos umbrales de cobertura mínima del **80%** para statements, branches, functions y lines.
+	  - Excluidos los archivos de test y de setup del reporte de cobertura.
+	- **Mejora del test del componente `Board`**:
+	  - Refactorizado el mock de la señal `istasks` para que soporte correctamente las operaciones de lectura y escritura (`set`), alineándose con el comportamiento real.
+	  - Añadida una verificación para asegurar que las tareas se distribuyen correctamente en las columnas según su estado.
+	  - Añadido un test para comprobar que `createTask` **no** se llama cuando el modal se cierra sin datos (`null`).
+	  - Añadido un test para verificar que la inicialización (`ngOnInit`) actualiza las tareas a través del servicio correspondiente.
+	- **Actualización del pipeline de GitLab CI**:
+	  - Modificado el script del job `frontend:test` para ejecutar `npm run test:ci`, lo que ahora incluye la generación de reportes de cobertura.
+- **Dia 25**: Resumen de actividades
+	- **Creación de los manifiestos de Kubernetes**:
+	  - Se creó la carpeta `k8s/` en la raíz del proyecto con todos los recursos necesarios:
+	    - `backend-deployment.yaml` y `backend-service.yaml`
+	    - `frontend-deployment.yaml`, `frontend-service.yaml` y `frontend-configmap.yaml`
+	    - `postgres-statefulset.yaml`, `postgres-service.yaml` y `postgres-secret.yaml`
+	    - `postgres-pvc.yaml`
+	    - `taskboard-ingress.yaml`
+	  - Se configuraron **liveness y readiness probes** en el backend usando los endpoints de Actuator.
+	  - Se definieron límites de recursos (CPU/memoria) para evitar OOMKilled.
+	  - Se utilizó un **ConfigMap** para montar la configuración de Nginx en el frontend.
+	  - Se configuró el Ingress con el host `taskboard.local` para enrutar el tráfico.
+	- **Ajustes en las dependencias del backend**:
+	  - Se eliminó la dependencia `spring-boot-h2console` (innecesaria).
+	  - Se añadió la dependencia `spring-boot-starter-web` que faltaba y provocaba el error `no ServletWebServerFactory bean`.
+	- **Aprendizaje sobre Kubernetes**:
+	  - Se comprendió la estructura de Deployments, Services, StatefulSets, Ingress, ConfigMaps, Secrets y PersistentVolumeClaims.
+	  - Se aprendió a crear y aplicar manifiestos, depurar errores de coincidencia de etiquetas y gestionar recursos.
+	- **Corrección de advertencias de SonarQube y actualización de dependencias**:
+	  - Se actualizó Spring Boot de 4.0.7 a 4.1.0 en el `pom.xml` del backend.
+	  - Se refactorizó `GlobalExceptionHandler` para manejar correctamente los `FieldError` nulos (filtrado con `Objects::nonNull`).
+	  - Se eliminó la anotación `@Repository` innecesaria en `TaskRepository`, ya que Spring Data JPA gestiona automáticamente la interfaz.
+	  - Se eliminó la importación no utilizada `@ActiveProfiles` en `TaskboardApplicationTests`.
+	  - Se añadió `@SuppressWarnings("resource")` en los contenedores de los tests `GlobalExceptionHandlerTest` y `TaskRepositoryTest` para evitar falsos positivos de SonarQube sobre cierre de recursos.
+	  - Se renombró la clase de prueba `pruebaTest` a `TaskRepositoryTest` para cumplir con las convenciones de nombres.
+	  - Se actualizaron las dependencias de Angular (`@angular/build`, `@angular/ssr`, `undici`, `vite`) a sus últimas versiones estables.
+	  - Se añadió la sección `allowScripts` en `package.json` para permitir scripts de post‑instalación necesarios de `esbuild` y otras librerías.
+	  - Se desactivó `sourceMap` en la configuración de desarrollo de `angular.json`.
+	  - Se mejoró la seguridad de los manifiestos de Kubernetes añadiendo `automountServiceAccountToken: false` y un `serviceAccountName` personalizado.
+	  - Se añadieron límites de `ephemeral-storage` en los Deployments y se ajustaron los recursos de PostgreSQL.
+- **Dia 26**: Resumen de actividades
+	- **Refactorización del dominio**:
+	  - Creado el enum `TaskStatus` (`TODO`, `IN_PROGRESS`, `DONE`) para reemplazar el uso de `String` en el campo `status` de la entidad `Task`.
+	  - Actualizada la entidad `Task` con la anotación `@Enumerated(EnumType.STRING)` y la definición de columna `status_task`.
+	  - Adaptados todos los tests unitarios, helpers y controladores para utilizar `TaskStatus` en lugar de strings literales.
+	  - Se añadió `maven.test.skip=true` en el Dockerfile para evitar fallos de compilación en el pipeline mientras se migraban los tests.
+	- **Corrección de advertencias de SonarQube**:
+	  - Eliminada la anotación redundante `@Repository` en `TaskRepository`.
+	  - Añadido `@SuppressWarnings("resource")` en contenedores de Testcontainers para evitar falsos positivos de recursos no cerrados.
+	  - Filtrados `FieldError` nulos en `GlobalExceptionHandler` para prevenir `NullPointerException`.
+	  - Renombrada la clase `pruebaTest` a `TaskRepositoryTest` para cumplir con las convenciones de Maven.
+	  - Eliminada la importación duplicada del plugin de Vite en `vite.config.mts`.
+	  - Añadido `rootDir` en `tsconfig.app.json` para adaptarse a TypeScript 6.
+	- **Resolución de errores en Kubernetes**:
+	  - **Ingress no enrutaba peticiones**: eliminada la anotación `rewrite-target` que eliminaba el prefijo `/api`.
+	  - **Frontend no redirigía al backend en el ConfigMap**: se ajustó el proxy_pass a `backend-service:8080`.
+	  - **Error 500 por campo `status` obligatorio**: se aseguró que el frontend envíe el campo `status` con un valor válido.
+	  - **Error 500 por tipo de dato incompatible en PostgreSQL**: la columna `status` se modificó a `VARCHAR(20)` para coincidir con el mapeo de Hibernate.
+	  - **Error 404 al acceder con `localhost`**: se documentó que el acceso debe ser con el dominio `taskboard.local`.
+	  - **Fallo de compilación al cambiar a enum**: se saltó la compilación de tests en la imagen Docker temporalmente.
+	  - **Limpieza de ReplicaSets obsoletos**: se añadió `revisionHistoryLimit` y se eliminaron manualmente los antiguos.
+	  - **Corrección del puerto del Service del frontend** (80 en lugar de 8080).
+	  - **Ajuste de recursos** (ephemeral-storage) y mejora de seguridad (`automountServiceAccountToken: false`) en los manifiestos..
+	- **Ajustes adicionales de configuración y seguridad**:
+	  - Se añadió la configuración de SonarLint en `.vscode/settings.json` para conectar el análisis local con el proyecto SonarQube/SonarCloud.
+	  - Se eliminó el archivo `k8s/postgres-secret.yaml` del repositorio, ya que los secretos de Kubernetes no deben versionarse.
+	  - Se añadió la anotación `@Access(AccessType.PROPERTY)` en la entidad `Task` para cumplir con las recomendaciones de JPA y SonarQube.
+- **Dia 27**: Resumen de actividades
+	- **Refactorización del enum `TaskStatus`**:
+	  - Añadida la anotación `@JsonValue` para que Jackson serialice el valor personalizado en lugar del nombre del enum.
+	  - Implementado el método estático `fromValue(String)` para convertir cadenas de texto (incluyendo mayúsculas/minúsculas) al enum correspondiente.
+	- **Nueva anotación de validación personalizada `@ValidTaskStatus`**:
+	  - Se reemplazó la anotación `@Pattern` en `TaskRequestDTO` por una validación propia que comprueba que el estado pertenece a los valores válidos del enum.
+	  - Esto permite un control más estricto y mensajes de error más claros.
+	- **Mejora del mapeo con MapStruct**:
+	  - Añadidos métodos `default` en `TaskRestMapper` para convertir `String` → `TaskStatus` (usando `fromValue`) y `TaskStatus` → `String`.
+	  - Se eliminó la dependencia de la anotación `@Pattern` para la conversión, centralizando la lógica en el mapper.
+	- **Ajustes en la entidad `Task`**:
+	  - Eliminada la anotación `@Access(AccessType.PROPERTY)` (innecesaria).
+	  - Cambiada la definición de la columna `status` de `columnDefinition = "status_task"` a simplemente `nullable = false`, ya que la validación se realiza en la aplicación.
+	- **Configuración de logs**:
+	  - Añadidos niveles DEBUG para Spring, Hibernate y el paquete raíz en `application.properties` para facilitar la depuración.
+	- **Simplificación y corrección de scripts SQL**:
+	  - `application-test.properties` ajustado a `ddl-auto=none` y `sql.init.mode=always` para que Testcontainers use el script `schema.sql`.
+	  - Añadida la anotación `@Sql` en `TaskRepositoryTest` para cargar el esquema antes de los tests.
+	- **Mejora de los tests parametrizados del controlador**:
+	  - Los tests de validación ahora envían JSON crudo en lugar de construir un `TaskRequestDTO`, evitando que el mapper de Jackson interfiera en la simulación de datos inválidos.
+	- **Corrección del mensaje de error esperado en `GlobalExceptionHandlerTest`**:
+	  - Se actualizó la aserción del campo `status` para reflejar el nuevo mensaje de la validación personalizada.
+	- **Configuración de depuración en VS Code**:
+	  - Añadida una entrada en `.vscode/launch.json` para adjuntar el depurador a tests Java en el puerto 5005.
+	- **Ajuste en test de GlobalExceptionHandler**:
+	  - Se modificó la aserción del campo `status` en `GlobalExceptionHandlerTest` para verificar que no está vacío en lugar de comparar con un mensaje de error concreto.
+	  - Esto evita que el test se rompa si cambia el texto del mensaje de validación, haciendo la prueba más robusta.
+- **Dia 28**: Resumen de actividades
+	- **Implementación de GitOps con Flux y Helm**:
+	  - Instalación de las herramientas necesarias en Arch Linux (`kubectl`, `minikube`, `flux`, `helm`, `kustomize`).
+	  - Bootstrapping de Flux en el clúster Minikube para sincronizar el repositorio con el clúster.
+	  - Instalación del agente de GitLab (`gitlab-agent`) mediante Helm en el namespace `gitlab-agent`.
+	  - Generación y configuración de tokens de agente para la autenticación con GitLab KAS.
+	- **Configuración del pipeline de CI/CD**:
+	  - Añadido el stage `setup` con jobs para crear y eliminar el secret del Container Registry.
+	  - Unificación de la imagen de `kubectl` a `alpine/k8s:1.31.0` en los jobs `create-registry-secret`, `delete-registry-secret` y `deploy`.
+	  - Eliminación de comandos de diagnóstico temporales (`kubectl version`, `kubectl get secrets`).
+	  - Sustitución del comando de despliegue por `kustomize build k8s/ | kubectl apply -f - --validate=false` para aprovechar Kustomize.
+	  - Cambio del token de push de `$CI_JOB_TOKEN` a `$GIT_PUSH_TOKEN` para permitir la escritura en el repositorio.
+	- **Ajustes en los manifiestos de Kubernetes**:
+	  - Añadido `namespace: default` explícito en todos los manifiestos para evitar conflictos con Flux.
+	  - Ampliación de los permisos RBAC del agente para incluir `list`, `create`, `update`, `patch`, `delete` sobre `secrets`.
+	  - Corrección de nombres de archivo en `kustomization.yaml` (`postgres-init-scripts.yaml`, inclusión de recursos de Helm).
+	  - Limpieza de archivos temporales (`k8s/cambios.txt`).
+	- **Resolución de errores durante el proceso**:
+	  - **Flux**: conflictos de `ConfigMap`, `connection refused`, formato incorrecto de `kustomization.yaml`.
+	  - **Agente**: `Unauthenticated`, `InternalError`, conflictos con recursos existentes.
+	  - **Pipeline**: `403` en git push, flag deprecado `--short`, errores de OpenAPI, comandos no reconocidos.
+	  - **Kustomize**: `no matches for kind "Kustomization"`, `kustomize build failed`.
+- **Dia 29**: Resumen de actividades
+	- **Revisión del objetivo 2 de la Semana 9**:
+	  - Se descartó la migración a plataformas cloud (AKS, GKE, EKS) por ser costosas y limitadas en sus capas gratuitas.
+	  - Se decidió sustituir ese objetivo por la implementación de un clúster **k3s** en una máquina virtual local, moviendo la ejecución a la **Semana 10**.
+	  - Se creó la petición de cambio **I117** en el Issue Register para formalizar este ajuste.
+	- **Actualización de la documentación del proyecto**:
+	  - **Stage Plan de la Fase 3**: actualizado con el nuevo objetivo de k3s en VM local para la Semana 10.
+	  - **README.md**: actualizado con el estado actual del proyecto (Fase 3 en progreso), la estructura detallada del backend, el stack tecnológico completo (incluyendo GitOps) y los próximos pasos.
+	  - **Plan de estudio de 20 semanas**: actualizado con todos los ajustes de la Fase 3 (GitOps, k3s, mejoras visuales, E2E).
+	  - **Semana 9**: redactada con el formato estándar de objetivos, reflejando el trabajo completado y los cambios de planificación.
+	  - **Semana 10**: preparada con el nuevo objetivo de migración a k3s.
+- **Dia 30**: Resumen de actividades
+	- **Contract testing – Lado del consumidor (Angular)**:
+	  - Se añadieron las dependencias `@pact-foundation/pact` y `@pact-foundation/pact-web` en el `package.json` del frontend.
+	  - Estas librerías permiten definir y verificar contratos desde el lado del cliente (consumer) utilizando Pact.
+	  - Queda pendiente la escritura de las pruebas de contrato específicas para los endpoints de la API de tareas.
+	- **Preparación del lado del proveedor (Spring Boot)**:
+	  - Se añadió la dependencia `au.com.dius.pact.provider:junit5spring` en el `pom.xml` del backend para las pruebas de proveedor.
+	  - Se eliminó la clase `TestDatabaseConfig.java`, que ya no era necesaria tras la configuración actual de Testcontainers y el script de inicialización.
+- **Dia 31**: Resumen de actividades
+	- **Configuración de PactFlow como Pact Broker**:
+	  - Se investigó y configuró el uso de **PactFlow** (pactflow.io) como broker remoto para los contratos de Pact.
+	  - Se añadió la anotación `@PactBroker` en el test de verificación del proveedor (Spring Boot) con autenticación por token.
+	  - Se añadieron las propiedades `pactbroker.url` y `pactbroker.token` en `application-test.properties` para conectar con PactFlow.
+	- **Evolución del test de contrato del proveedor (`ContractVerificationTest`)**:
+	  - Se pasó de usar `MockMvc` a un **test de integración HTTP real** con `@SpringBootTest(webEnvironment = RANDOM_PORT)`.
+	  - Se configuró el target como `HttpTestTarget("localhost", port, "/")` para que el verificador de Pact haga peticiones HTTP reales al servidor.
+	  - Se añadió el contenedor PostgreSQL con `@Testcontainers` y la inicialización de la base de datos con `@Sql`.
+	  - Se definieron los métodos anotados con `@State` para los diferentes estados que los contratos esperan ("system ready to create", "there are tasks", "existen tareas", "system ready to update").
+	- **Preparación del lado del consumidor (Angular)**:
+	  - Se reorganizaron los imports en el archivo `tasks-service.pact.spec.ts` para seguir una estructura más limpia.
+	  - Se instaló el paquete `@pact-foundation/pact-cli` para disponer de las herramientas CLI de Pact.
+	  - Se añadió el script `publish_pacts` en `package.json` para publicar los contratos al broker desde el pipeline.
+	- **Aprendizaje**:
+	  - Se aprendió a configurar un flujo completo de contract testing entre Angular (consumer) y Spring Boot (provider) usando PactFlow como broker.
+	  - Queda pendiente implementar los stages de Spring Boot y la automatización en el pipeline de GitLab CI/CD.
+- **Dia 32**: Resumen de actividades
+	- **Corrección de la serialización del campo `status`**:
+	  - Se detectó que el mapper `TaskRestMapper` usaba `status.name()` (que devuelve `DONE`, `TODO`, etc.) en lugar de `status.getValue()` (que devuelve `Done`, `To Do`, etc.).
+	  - Se corrigió el método `map(TaskStatus)` para usar `getValue()`, alineando las respuestas JSON con lo que espera el frontend.
+	- **Ajuste de los estados del proveedor (`@State`)**:
+	  - El test Angular usaba `given('system ready to update')` para la interacción GET, lo que provocaba que solo se insertara 1 tarea en lugar de 3.
+	  - Se cambió a `.given('there are tasks')` en el archivo `tasks-service.pact.spec.ts`.
+	- **Corrección de descripciones duplicadas en los pactos**:
+	  - Las interacciones de actualización y eliminación usaban la misma descripción `'update note'`, provocando que el segundo sobrescribiera al primero.
+	  - Se asignaron descripciones únicas: `'update note'` y `'delete note'`.
+	- **Adaptación del pacto de eliminación a 204 No Content**:
+	  - El backend devuelve `204 No Content` al eliminar, pero el pacto esperaba `200` con cuerpo.
+	  - Se actualizó el test Angular para esperar `204` y `resolves.toBeNull()`.
+	- **Resolución de datos no visibles en el GET (`@Transactional`)**:
+	  - La anotación `@Transactional` en `ContractVerificationTest` revertía los inserts antes de que la petición HTTP los leyera.
+	  - Se eliminó `@Transactional` de la clase de prueba.
+	- **Reinicio de secuencias de ID entre pruebas**:
+	  - `deleteAll()` no reinicia la secuencia autoincremental, causando IDs altos.
+	  - Se implementó `TRUNCATE TABLE task RESTART IDENTITY` mediante `JdbcTemplate` en un `@BeforeEach`.
+	- **Corrección del endpoint de actualización**:
+	  - `updateTask` retornaba `null` en ciertos casos, provocando respuestas sin cuerpo.
+	  - Se aseguró que el método devuelva la entidad actualizada después de `save()`.
+- **Dia 33**: Resumen de actividades
+	- **Corrección en el pipeline de CI/CD**:
+	  - Se corrigió el nombre de la variable de entorno en el job `frontend:publish-pact` de `PACT_BROKER_URL` a `PACT_BROKER_BASE_URL`.
+	- **Mejora en el aislamiento de los tests de Pact**:
+	  - Se añadió `TestBed.resetTestingModule()` en el `afterEach` del archivo `tasks-service.pact.spec.ts` para garantizar que cada test comience con un entorno limpio.
+	  - Se eliminó la importación no utilizada `eachLike` de `Matchers`, limpiando el código.
+- **Dia 34**: Resumen de actividades
+	- **Desactivación temporal del despliegue automático**:
+	  - Se comentó la línea `kustomize build k8s/ | kubectl apply -f - --validate=false` en el job `deploy` del pipeline para evitar que un push sobrescriba la configuración manual mientras se depura el clúster k3s.
+	- **Actualización de las imágenes en los Deployments**:
+	  - Se cambiaron las imágenes del backend y frontend de versiones locales (`taskboard-backend:dev`) a referencias del Container Registry de GitLab con el SHA del commit (`$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA`). Esto permite el despliegue de versiones exactas y trazables.
+	- **Corrección de nombres de recursos**:
+	  - Se renombró el ConfigMap del frontend de `frontend-config` a `frontend-configmap` para mantener la coherencia con el nombre usado en los volúmenes del Deployment.
+	- **Inclusión de recursos RBAC en Kustomize**:
+	  - Se añadió `role-binding-agent.yaml` a la lista de recursos en `kustomization.yaml` para que los permisos del agente se apliquen correctamente.
+	- **Regeneración del Sealed Secret de PostgreSQL**:
+	  - Se actualizó `postgres-sealed-secret.yaml` con nuevas credenciales cifradas (database, username, password) para el entorno de k3s.
+	- **Volumen de inicialización en PostgreSQL**:
+	  - Se añadió un volumen de tipo ConfigMap (`postgres-init-scripts`) al StatefulSet de PostgreSQL para que los scripts de inicialización de la base de datos se monten automáticamente.
+	- **Limpieza de archivos temporales**:
+	  - Se eliminó `backend/taskboard/changes.txt`, un archivo de seguimiento de cambios que ya no era necesario.
+	- **Creación del entorno para k3s**:
+	  - Se instaló VirtualBox.
+	  - Se creó una máquina virtual con 4 CPUs, 4 GB de RAM, 25 GB de disco y red en modo bridge.
+	  - Se descargó la ISO de Ubuntu Server y se instaló en la VM.
+	  - Durante la instalación se configuró:
+	    - IP estática (192.168.1.100/24)
+	    - Servidor OpenSSH para acceso remoto.
+	- **Inicio de la instalación de k3s**:
+	  - Se verificó la conectividad SSH con la VM.
+	  - Se procedió a instalar k3s con el script oficial.
+	  - Queda pendiente la verificación del clúster.
+- **Dia 35**: Resumen de actividades
+	- **Instalación y configuración inicial**:
+	  - Configurado `kubeconfig` para acceder al clúster desde la máquina local.
+	  - Instalado Flux CLI y hecho bootstrapping con GitLab.
+	  - Instalados los controladores de imagen de Flux (`image-reflector-controller`, `image-automation-controller`).
+	- **Configuración del registro de GitLab**:
+	  - Creado `imagePullSecret` (`gitlab-registry-auth`) para autenticación con GitLab Container Registry.
+	  - Verificada la autenticación y probado el pull de imágenes manualmente.
+	- **Configuración de automatización de imágenes (Flux)**:
+	  - Creados `ImageRepository` y `ImagePolicy` para backend y frontend.
+	  - Creado `ImageUpdateAutomation` para actualizar los manifiestos automáticamente.
+	- **Despliegue de los manifiestos**:
+	  - Aplicados todos los recursos con `kubectl apply -k .`.
+	- **Resolución de errores**:
+	  - `InvalidImageName`: Las imágenes usaban variables no interpretadas. Se fijaron con el SHA correcto.
+	  - `ImagePullBackOff`: Faltaba la autenticación con el registry. Se creó el `imagePullSecret`.
+	  - ConfigMap `frontend-config` no encontrado: Se creó el ConfigMap de Angular y se unificaron los nombres de volúmenes.
+	  - `secret "gitlab-agent-token" not found`: Se creó el secreto en el namespace `gitlab-agent`.
+	  - `ImagePolicy` en estado `False`: Se ajustaron los patrones de filtrado de tags.
+	  - `spec.update.strategy: Unsupported value "kustomize"`: Se cambió la estrategia a `Setters`.
+	  - `PostgreSQL Database directory appears to contain a database`: El PVC ya tenía datos. Se ejecutó el script SQL manualmente.
+	- **Resultado final**:
+	  - Todos los pods en `Running` (backend 2/2, frontend 3/3, PostgreSQL 1/1, GitLab Agent 2/2).
+	  - Ingress funcionando Ingress-Nginx.
+	  - Image Automation configurada y operativa.
+	  - Flujo GitOps completo: push a `main` → pipeline → imágenes en registry → Flux detecta → actualiza manifiestos → aplica en K3s.
+- **Dia 36**: Resumen de actividades
+	- **Corrección del proxy de Nginx**:
+	  - Se cambió el `proxy_pass` del frontend de `http://localhost:8080` a `http://backend-service:8080` en el ConfigMap de Kubernetes, solucionando el error 502 al acceder a la API desde el navegador.
+	- **Estabilización de Flux Image Automation**:
+	  - Se corrigió la plantilla de commit del `ImageUpdateAutomation` (uso de `.Changed` en lugar de `.Updated`).
+	  - Se ajustó el patrón de etiquetas (`filterTags`) en las `ImagePolicy` para extraer el timestamp y usar ordenación numérica.
+	  - Se añadieron los marcadores `# {"$imagepolicy": ...}` en los archivos `backend-deployment.yaml` y `frontend-deployment.yaml` del repositorio Git.
+	  - Se alineó el pipeline para que no sobrescriba manualmente las imágenes y deje a Flux gestionar las actualizaciones.
+	- **Resolución de conflictos de ramas**:
+	  - Se ejecutó `git rebase origin/main` para resolver las divergencias causadas por los commits automáticos de Flux y los cambios manuales en los mismos archivos.
+	- **Corrección del error 500 al crear tareas**:
+	  - Se añadieron los valores `TODO`, `IN_PROGRESS` y `DONE` al tipo ENUM `status_task` en PostgreSQL mediante `ALTER TYPE`, ya que el enum Java los estaba enviando pero no existían en la base de datos.
+	- **Limpieza del pipeline y repositorio**:
+	  - Se consolidó el job `deploy` para usar `kubectl annotate` en lugar de `flux reconcile`, evitando la dependencia de la CLI de Flux.
+- **Dia 37**: Resumen de actividades
+	- **Estudio y configuración de k6**:
+	  - Se investigó la herramienta k6 para pruebas de rendimiento contra APIs REST.
+	  - Se creó la carpeta `performance/` en la raíz del proyecto para alojar los tests.
+	  - Se inicializó un proyecto npm (`package.json`) con k6 y k6-reporter como dependencias de desarrollo.
+	  - Se definieron scripts para distintos tipos de prueba (smoke, load, stress, spike, soak).
+	- **Módulo de configuración (`config/config.js`)**:
+	  - Se implementó un generador de stages (`stagesGenerator`) que construye rampas de carga a partir de duración y VUs objetivos.
+	  - Se configuraron thresholds por defecto (p95 < 500ms, tasa de fallos < 10%, tasa de checks > 95%).
+	  - Se parametrizaron VUs, duración y thresholds mediante variables de entorno (`__ENV`).
+	  - Se definió la URL base de la API (`http://localhost:4201/api`).
+	- **Script de smoke test (`tests/smoke.js`)**:
+	  - Se escribió un test de humo que ejecuta el flujo completo: GET (listar), POST (crear), PUT (actualizar) y DELETE (eliminar).
+	  - Se añadieron checks de estado HTTP, tiempo de respuesta y tipo de respuesta.
+	  - Se configuraron thresholds específicos para smoke (p95<200ms, tasa de fallos<1%).
+	  - Se implementó limpieza automática eliminando la tarea creada durante el test.
+- **Dia 38**: Resumen de actividades
+	- **Reorganización modular de k6**:
+	  - Se extrajeron las funciones `stagesGenerator` y la lógica de thresholds a un nuevo módulo `lib/testUtils.js`.
+	  - El archivo `config/config.js` ahora es más limpio y solo importa la configuración desde `TestUtils`.
+	  - Se añadió la variable de entorno `TEST_TYPE` para seleccionar dinámicamente los thresholds según el tipo de prueba (smoke, load, stress, etc.).
+	- **Limpieza de archivos obsoletos**:
+	  - Se eliminó el `package.json` que estaba dentro de `k6-tests/config/` (ahora el proyecto k6 tiene un único `package.json` en su raíz).
+	  - Se eliminó el script `smoke.js` original; ahora el tipo de prueba se controla por configuración en lugar de archivos separados.
+	- **Ajuste de la URL de la API**:
+	  - Se cambió la URL por defecto de `http://localhost:4201/api` a `http://taskboard.local/api`, apuntando al entorno desplegado en k3s.
+	- **Mejora de la mantenibilidad**:
+	  - Toda la lógica de generación de stages y thresholds queda centralizada en `lib/testUtils.js`, facilitando la reutilización y los futuros cambios.
+- **Dia 39**: Resumen de actividades
+	- **Instalación del GitLab Runner en Kubernetes**:
+	  - Se añadió el repositorio Helm de GitLab (`https://charts.gitlab.io`).
+	  - Se creó un archivo `values.yaml` para configurar el runner con ejecutor Kubernetes, RBAC, ServiceAccount y recursos.
+	  - Se instaló el runner en el namespace `gitlab-runner` con Helm.
+	  - Se corrigió el error de registro `403 Forbidden` al reemplazar el token de agente (`glagent-...`) por un token de autenticación de runner (`glrt-...`).
+	  - Se resolvió la advertencia de RBAC añadiendo `serviceAccount.create: true`.
+	  - Se configuró la política DNS `ClusterFirst` para que los pods de los jobs puedan resolver nombres internos del clúster.
+	- **Documentación de la integración de k6 en GitLab CI/CD**:
+	  - Se redactó una guía completa (`docs/apuntes/guia-integracion-k6-gitlab-kubernetes.md`) que cubre:
+	    - Instalación del runner en Kubernetes con Helm.
+	    - Configuración del pipeline para ejecutar k6.
+	    - Generación de reportes para el widget de Merge Request.
+	    - Resolución de errores comunes (DNS, recursos, referencias circulares).
+	    - Exposición del servicio backend para runners externos al clúster.
+- **Dia 40**: Resumen de actividades
+	- **Instalación y análisis con SonarQube:**
+		- Se levantó SonarQube localmente con Docker (`sonarqube:lts-community`) y se ejecutó el primer análisis del backend con el plugin de Maven (`mvn sonar:sonar`). Se revisaron los issues reportados, identificando vulnerabilidades, bugs y code smells de severidad alta y media.
+	- **Corrección de 8 issues críticos de SonarQube:**
+		1. **S108** – Bloque `catch` vacío en k6: se añadió `console.error(e.message)`.
+		2. **S3329** – Dependencias sin lock: se cambió `npm install` por `npm ci --ignore-scripts` en el pipeline.
+		3. **S6329** – Omisión de `--ignore-scripts`: se añadió el flag para evitar scripts maliciosos.
+		4. **S6509** – Imagen Nginx ejecutándose como `root`: se añadió `USER nginx` en el Dockerfile y se ajustaron permisos.
+		5. **S3776** – Complejidad cognitiva alta en el script de k6 (21 > 15): se extrajeron las acciones POST, PUT y DELETE a funciones helper.
+		6. **S5843** – Alternancia `(s|m|h)` en regex: se reemplazó por `([smh])`.
+		7. **S5725** – Uso de `parseInt`: se cambió a `Number.parseInt`.
+		8. **S5867** – Uso de `String.match`: se sustituyó por `RegExp.exec()`.
+	- **Redacción de la guía completa de pruebas de rendimiento con Grafana k6:**
+		- **Integración con Kubernetes y GitLab CI/CD**: se incluyó una sección completa sobre cómo desplegar un GitLab Runner con ejecutor Kubernetes, configurar el pipeline, gestionar artefactos y resolver problemas de red.
+- **Día 41**:Resumen de actividades
+	- Resolución de errores del pipeline relacionados con Docker-in-Docker, Testcontainers y variables de entorno de Pact.
+	  - `Could not resolve placeholder 'PACT_BROKER_BASE_URL'`: Se definió la variable de entorno en el job `backend:build`.
+	  - `Cannot connect to the Docker daemon`: Se añadió el servicio `docker:24.0.5-dind` y las variables `DOCKER_HOST` y `DOCKER_TLS_CERTDIR` al job `docker`.
+	  - `Previous attempts to find a Docker environment failed`: Se añadió el mismo servicio y variables al job `backend:build`, junto con `TESTCONTAINERS_RYUK_DISABLED: "true"`.
+	  - `Connection refused` al conectar con `tcp://docker:2375`: Se implementó una espera activa en el `before_script` (bucle con `curl` contra la API de Docker) y se habilitó `privileged = true` en el runner Kubernetes.
+	  - Error de sintaxis YAML en el `before_script`: Se reescribió usando el formato de array y se corrigió la indentación.
+	- **Creación de la guía de k3s**
+	- Configuración del servidor de caché MinIO para el runner de GitLab.
+	  - Se levantó un contenedor MinIO con persistencia de datos y puertos 9000 (API) y 9001 (consola web).
+	  - Se creó el bucket `gitlab-runner-cache` desde la consola web.
+	  - Se generaron credenciales de acceso (Access Key y Secret Key) usando el cliente `mc`.
+	  - Se editó el archivo `config.toml` del runner para añadir la sección `[runners.cache]` con tipo `s3`, la dirección del servidor, las credenciales y el nombre del bucket.
+	  - Se reinició el runner y se verificó que los pipelines ahora reutilizan la caché.
+- **Dia 42**: Resumen de actividades
+	- **Instalación de Angular CDK**: se añadió `@angular/cdk` al `package.json` y se actualizaron las dependencias.
+	  - **Modificaciones en `board.html`**: se añadió `cdkDropListGroup`, `cdkDropList` y `cdkDrag` para habilitar el arrastre de tareas entre columnas. El botón "+ Nueva Tarea" se movió fuera del bucle de tareas.
+	  - **Lógica de `dropTasks()` en `board.ts`**: se implementó la función que maneja el evento de soltar, distinguiendo entre reordenamiento dentro de la misma columna y transferencia entre columnas. Al transferir, se actualiza el `status` de la tarea y se llama al backend (PUT) para persistir el cambio.
+	  - **Resolución de errores de permisos en Nginx**:
+	    - Se añadió `RUN mkdir -p /var/cache/nginx && chown -R nginx:nginx /var/cache/nginx /run` antes de `USER nginx`.
+	    - Se eliminó la directiva `pid` duplicada del `nginx.conf` personalizado.
+	    - Se reordenó el `COPY` del `nginx.conf` antes de `USER nginx` para que se copie con los permisos adecuados.
+- **Dia 43**: Resumen de actividades
+	- **Seguridad**: Se detectaron 8 vulnerabilidades (3 moderadas, 5 altas) en `@hono/node-server` y `brace-expansion` arrastradas por `@angular/cli` y `@analogjs/vite-plugin-angular`. Se usó `overrides` en `package.json` para forzar versiones seguras sin actualizar a versiones que pudieran romper el código.
+	  - **Dependencias**: Se actualizó `@angular/cli` a `^22.0.8`, `@analogjs/vite-plugin-angular` a `^2.6.4`, y se añadió `bootstrap-icons`.
+	  - **Nuevo servicio `TaskMovementService`**: Se creó el servicio y el token `TASK_MOVEMENT` para delegar la lógica de movimiento de tareas (drag & drop) desde `BoardComponent`. Se refactorizó `dropTasks()` para usar este servicio, mejorando SRP.
+	  - **Barra de búsqueda**: Se añadió un campo de búsqueda en el navbar con `FormControl`, preparando la funcionalidad de filtrado.
+	  - **Pipeline**: Se añadió `allow_failure: true` en el job `frontend:test` para que los fallos en los tests no bloqueen el pipeline completo.
+	 - Se cambió la imagen de `node:alpine` a `node:22-alpine` en los jobs `frontend:build` y `frontend:test` del `.gitlab-ci.yml` para fijar una versión LTS concreta y evitar posibles incompatibilidades futuras.
+	  - Se verificó que los jobs siguen ejecutándose correctamente con la nueva imagen.
+- **Dia 44**: Resumen de actividades:
+  - **Señal de búsqueda**: Se añadió `searchTerm` como señal en `TaskManagementService` para almacenar el término de búsqueda.
+  - **Filtrado reactivo**: Se creó un `computed` llamado `filteredTasks` que devuelve las tareas filtradas por título (insensible a mayúsculas/minúsculas) o todas si el término está vacío.
+  - **Actualización del Board**: El componente `Board` ahora usa `filteredTasks` en lugar de `istasks` para mostrar las tareas.
+  - **Manejo del Enter**: Se capturó el evento `keydown.enter` en el input de búsqueda y se implementó `onEnter(event)` con `event.preventDefault()` para evitar la recarga de la página. El botón de búsqueda ahora es de tipo `button` y llama a `onSubmit()`.
+  - **Mejora de UX**: El botón de búsqueda se deshabilita si el campo de búsqueda está vacío.
+  - **Actualización de dependencias**: Se añadió `cypress` como dependencia (preparación para pruebas E2E).
+- **Dia 45**: Resumen de actividades
+	- Tests unitarios completados:
+		- TaskManagementService.spec.ts: pruebas de búsqueda (searchTasks, filteredTasks), creación y actualización de tareas.
+		- Navbar.spec.ts: pruebas del formulario de búsqueda, onSubmit con texto válido/vacío y onEnter con preventDefault().
+		- Board.spec.ts: pruebas de carga de tareas, creación desde modal y drag & drop (incluyendo casos de éxito y error).
+		- TaskMovementService.spec.ts: pruebas de movimiento de tareas (reordenamiento en misma columna y transferencia entre columnas) y obtención del nuevo estado.
+	- Mejora integral de accesibilidad (A11Y) en los componentes del frontend.
+		- **BoardComponent**:
+		    - Se reemplazaron `<div>` por elementos semánticos: `<main>`, `<section>`, `<header>`, `<ul>` y `<li>` para mejorar la estructura HTML.
+		    - Se añadieron atributos ARIA: `aria-label`, `aria-labelledby`, `aria-describedby` y `aria-live="polite"`.
+		    - Se añadió `aria-hidden="true"` a los iconos decorativos.
+		    - Se añadió `cdkDragHandle` con `aria-label="Arrastrar tarea"`.
+		    - El placeholder de lista vacía se reemplazó por `<output>` con `aria-live="polite"`.
+		- **NavbarComponent**:
+		    - Se añadió `<label class="visually-hidden">` para el campo de búsqueda, garantizando que los lectores de pantalla lo identifiquen.
+		    - Se añadieron atributos ARIA: `role="search"`, `aria-label="Formulario de búsqueda de tareas"`, `aria-describedby` y `aria-label="Buscar tareas"`.
+		    - Se añadió texto oculto (`<span class="visually-hidden">Buscar</span>`) en el botón de búsqueda.
+		- **CreateTaskComponent (Modal)**:
+		    - Se añadieron atributos ARIA: `aria-modal="true"`, `aria-labelledby` y `aria-describedby` para identificar el diálogo.
+		    - Se añadió validación accesible: `aria-required="true"`, `aria-invalid` dinámico, y `aria-describedby` para asociar el campo con sus mensajes de error.
+		    - Los mensajes de error ahora incluyen `role="alert"` para que los lectores de pantalla los anuncien automáticamente.
+		    - Se añadieron `aria-label` y texto oculto (`visually-hidden`) a los botones de cierre, cancelar y guardar.
+		- **Estilos**: Se añadieron estilos CSS para mejorar la experiencia de drag & drop
+- **Dia 46**: Resumen de actividades:
+	- **Instalación y configuración de Cypress para pruebas E2E, y creación de los primeros tests.**
+	  - **Instalación de Cypress**: Se instaló Cypress como dependencia de desarrollo (`npm install cypress --save-dev`). Se actualizó `package.json` y `package-lock.json`.
+	  - **Configuración**: Se creó la carpeta `cypress/e2e/` y se escribieron las primeras pruebas.
+	  - **Test de creación (`Create task`)**: Se implementó un test que:
+	    - Abre el modal de creación.
+	    - Rellena los campos "Tittle" y "Description".
+	    - Envía el formulario.
+	    - Verifica que la tarea aparece en el tablero.
+	    - Guarda el ID de la tarea en `cypress/fixtures/tareaId.json` mediante `cy.writeFile()`.
+	  - **Test de búsqueda (`Search task`)**: Se implementó un test que:
+	    - Escribe "Example" en el campo de búsqueda.
+	    - Hace clic en el botón de búsqueda.
+	    - Verifica que la tarea aparece en la lista filtrada.
+	  - **Pruebas ejecutadas**: Los tests pasan correctamente en local.
+- **Día 47**: Resumen de actividades:
+  - **Migración a Playwright**:
+    - Se eliminaron todos los archivos y dependencias de Cypress.
+    - Se instaló `@playwright/test` y se crearon scripts en `package.json`.
+    - Se reescribieron las pruebas E2E usando Playwright, incluyendo helpers para drag & drop y apertura de modal.
+  - **Contenedor Docker para pruebas**:
+    - Se añadió el servicio `playwright` en `compose.yaml` usando la imagen `mcr.microsoft.com/playwright:v1.62.0-noble`.
+    - Se montó el código fuente y se configuraron variables de entorno para apuntar al frontend y backend.
+  - **Corrección de validación**:
+    - Se cambió `Validators.max(20)` por `Validators.minLength(1)` y  `Validators.maxLength(20)` en `CreateTaskComponent`.
+  - **Resolución de vulnerabilidades**:
+    - Se añadieron overrides en `package.json` para `postcss`, `uuid` y `webpack-dev-server`.
+  - **Problemas resueltos en pruebas**:
+    - Uso de `.first()` para selectores ambiguos (strict mode violation).
+    - Uso de `test.describe.serial` para compartir el ID de la tarea entre tests.
+    - Implementación de drag & drop manual con `page.mouse` (ya que `dragTo` no funcionaba con CDK de Angular).
+    - Uso de `expect.poll` para esperar la desaparición de la tarea en la columna origen.
+    - Corrección de selectores por `aria-label` (ej. usar "Cerrar sin guardar" en lugar de "Close").
+  - **Resultado**: Todas las pruebas E2E pasan correctamente. El drag & drop es fiable.
+- **Día 48 Resumen de actividades:**
+  - **Actividades realizadas:**
+    - Verificación final de todos los jobs del pipeline de CI/CD tras las correcciones (Kaniko, OOMKilled, performance:smoke, ConfigMap de k6).
+    - Comprobación del correcto funcionamiento de las pruebas E2E con Playwright (creación, búsqueda, drag & drop y validaciones del modal).
+    - Confirmación del estado operativo de MinIO (bucket `gitlab-runner-cache` creado, runner configurado con caché S3).
+    - Revisión del estado de Flux (todos los recursos en `Ready=True`) y del clúster K3s (pods en `Running`).
+- **Día 54 Actividades realizadas:**
+    - Resolución del error en el job `frontend:test` por módulo `undici` (`npm install jsdom@latest`).
+    - Corrección de warnings de dependencias en el frontend forzando `listr2 >= 10.2.1` mediante `overrides`.
+    - Creación de petición de cambio I237 para redactar guía de pruebas E2E con Playwright.
+    - Exclusión del archivo E2E problemático (`taskboard-2e2-test.spec.ts`) de la ejecución de Vitest en `vite.config.mts`.
+    - Implementación de ETags en el backend:
+      - Creación de `WebConfig` con `ShallowEtagHeaderFilter`.
+      - Añadido campo `version` con `@Version` en `Task`.
+      - Modificación de `TaskServiceImpl` para validar ETag en `deleteTask`.
+      - Actualización de `TaskController` para recibir `If-Match` en DELETE.
+      - Ampliación de `GlobalExceptionHandler` con manejadores para `OptimisticLockException` y `ResponseStatusException`.
+    - Actualización de todos los tests afectados (`TaskServiceImplTest`, `ContractVerificationTest`, `GlobalExceptionHandlerTest`, `TaskControllerTest`) para cubrir ETags.
+    - Añadido `version` a `TaskResponseDTO`.
+    - Actualización de la base de datos en el StatefulSet de Kubernetes (ALTER TABLE) y del script `schema.sql`.
+    - Verificación manual con `curl` de que los ETags funcionan correctamente.
+- **Día 55 Actividades realizadas:**
+    - **Instalación y configuración de SASS:**
+      - Instalación de SASS como dependencia de desarrollo en el frontend.
+      - Creación del archivo `src/styles/_variables.scss` con la paleta de colores personalizada:
+        - `$color1: #F6E2B3` (Amarillo claro) → fondos
+        - `$color2: #E7A84E` (Naranja dorado) → bordes y acentos
+        - `$color3: #D96C2C` (Naranja terracota) → secundario y peligro
+        - `$color4: #3E8E7E` (Teal / verde azulado) → éxito
+        - `$color5: #274C56` (Azul oscuro) → primario y oscuro
+      - Sobrescritura de variables de Bootstrap:
+        - Colores de tema (`$primary`, `$secondary`, `$success`, `$danger`, `$warning`, `$info`, `$light`, `$dark`)
+        - Tipografía (fuente `Inter`, tamaños, pesos)
+        - Espaciados (escala ampliada hasta 7, `$enable-negative-margins: true`)
+        - Bordes (color `$color2`, radios personalizados)
+        - Sombras (con color basado en `$color5`)
+        - Formularios (bordes de 2px, colores, validación visual)
+        - Componentes UI (accordion, alertas, badges, cards, dropdowns, modales, navbar, offcanvas, toasts, tooltips, etc.)
+      - Reordenación de secciones en `_variables.scss` para respetar las dependencias de Bootstrap.
+      - Resolución de errores de compilación:
+        - `Undefined variable: $spacer` → mover definición de `$spacer` antes de tipografía.
+        - `$input-border-radius-sm undefined` → añadir `$input-border-radius-sm: $border-radius-sm;`.
+        - `$form-text-margin-top undefined` → mover sección de Form Text antes de Form Validation.
+        - `$container-padding-x undefined` → añadir `$container-padding-x: $grid-gutter-width * 0.5;`.
+        - `shift-color(#274C56, 20%) is not a color` → eliminar `%` en `$link-shade-percentage`.
+        - `There is no module with the namespace "string"` → usar `"/"` en lugar de `string.quote("/")`.
+      - Adición de estilos personalizados para drag & drop (preview, placeholder, animación).
+      - Verificación de que la compilación de SASS no genera errores y los estilos se aplican correctamente.
+    - **Mejoras en el pipeline de CI/CD:**
+      - Adición del job `housekeeping` en el stage `cleanup`:
+        - Elimina pods en estados fallidos (`status.phase!=Running`) en todos los namespaces.
+        - Elimina jobs completados (`status.successful=1`) y fallidos (`status.failed=1`).
+        - Elimina ReplicaSets con 0 réplicas.
+        - Limpia caché de MinIO eliminando archivos con más de 7 días.
+      - Adición del job `ensure-minio-bucket` en el stage `setup`:
+        - Verifica que el bucket `gitlab-runner-cache` existe.
+        - Si no existe, lo crea con `mc mb`.
+        - Establece la política `download` para el bucket.
+      - División del job `docker` en `docker:backend` y `docker:frontend`:
+        - Jobs separados para construir y publicar imágenes de backend y frontend en paralelo.
+        - Configuración de flags de Kaniko: `--cache-ttl=336h` (14 días), `--use-new-run`, y timeout de 20m.
+        - Verificación de que ambos jobs se ejecutan correctamente en la rama `main`.
+- **Día 57 Actividades realizadas:**
+    - **Corrección de pruebas unitarias:**
+      - `sidebar.spec.ts` y `tab.spec.ts`: añadido mock de `SIDEBAR_API` en el `TestBed`.
+      - `sidebar-service.spec.ts`: cambiado mock del constructor de `bootstrap.Offcanvas` a función tradicional.
+      - `navbar.spec.ts`: eliminada llamada a `fixture.detectChanges()` entre `setValue` y `triggerEventHandler`.
+      - `task-management-service.spec.ts`: actualizado mock de `deleteTask` para aceptar objeto `Task`.
+      - `tasks-services.spec.ts`: actualizados tests para pasar objeto `Task` y verificar `If-Match`.
+    - **Ajuste de budgets de compilación:** aumentados a 1 MB (warning) y 2 MB (error) en `angular.json`.
+    - **Corrección de backend:**
+      - Añadida columna `version INTEGER NOT NULL DEFAULT 0` en PostgreSQL (`ALTER TABLE`).
+      - Cambiado tipo de `version` de `Long` a `Integer` en la entidad `Task` (con `@Version`).
+    - **Corrección de frontend (API):**
+      - Enviar encabezado `If-Match` en PUT y DELETE con la versión actual de la tarea.
+      - Al eliminar, filtrar por `task.id` en lugar de `response.id` (respuesta `null` en 204).
+    - **Verificación:** todos los tests pasan  y el build de producción se completa correctamente.
+- **Día 58 Actividades realizadas:**
+    - **Implementación del modo oscuro:**
+      - Añadido sistema de temas con persistencia en `localStorage` y detección de preferencia del sistema.
+      - Creado script en `index.html` que aplica el tema antes del renderizado (evita "flash of unstyled content").
+      - Creadas variables SCSS para modo oscuro en `styles/_variables-dark.scss`.
+      - Adaptados estilos globales (`styles.scss`) y de componentes (`board.scss`, `sidebar.scss`) para soportar modo oscuro mediante variables CSS (`var(--bs-*)`) y selectores `[data-bs-theme="dark"]`.
+    - **Nuevo componente `ThemeToggleComponent`:**
+      - Creado componente con toggle de tema claro/oscuro.
+      - Integrado en el `Navbar`.
+      - Añadido token `THEME_API` y servicio `ThemeService` para gestionar estado y persistencia.
+    - **Nuevas pruebas E2E:**
+      - Apertura y cierre del sidebar (offcanvas) mediante botón, fondo y botón de cierre.
+      - Botón de limpieza de tareas terminadas (resetea el contador y cierra el sidebar).
+      - Cambio de tema mediante el toggle (verifica cambio de iconos y atributos `aria-label`).
+    - **Ajustes de componentes y estilos:**
+      - `Navbar`: añadido `ThemeToggleComponent`, mejorada accesibilidad con etiquetas `aria-label`.
+      - `Sidebar`: adaptados estilos para usar variables CSS y soportar modo oscuro.
+      - `Board`: ajustados estilos para modo oscuro (fondo de tarjetas, bordes, etc.) y mejorada accesibilidad.
+      - `CreateTask`: corregida validación del campo `title` de `Validators.min(1)` a `Validators.minLength(1)`.
+    - **Pruebas unitarias actualizadas:**
+      - Actualizados tests de `Board`, `Navbar`, `Tab` y otros para incluir mocks de `ThemeService` y `SidebarService`.
+- **Día 59 Actividades realizadas:**
+    - **Edición in‑place de títulos y descripciones:**
+      - Creada directiva `EditableDirective` que permite hacer clic sobre el título o descripción para editarlos directamente.
+      - Al pulsar `Enter` se guarda el cambio y se actualiza el backend.
+      - Integrada en `BoardComponent`.
+    - **Botón de eliminación en cada tarea:**
+      - Añadido botón en la esquina superior derecha de cada tarjeta.
+      - Implementado método `onDeleteTask` en `BoardComponent` y `deleteTask` en `TaskManagementService`.
+    - **Estilos específicos por columna:**
+      - Añadidas clases CSS (`header-to-do`, `header-in-progress`, `header-done`) con colores diferenciados (gris azulado, amarillo cálido, verde oliva).
+    - **Mejoras en Sidebar:**
+      - Ajustados estilos para adaptarse al tema activo (colores de fondo, hover y bordes) usando variables CSS y selectores `[data-bs-theme="dark"]`.
+    - **Pruebas unitarias actualizadas:**
+      - Actualizados tests de `Navbar`, `Board`, `TaskManagementService` y `TaskMovementService` para cubrir nuevos métodos y lógica de edición.
+      - Añadido bloque de pruebas específico para `ThemeService`.
+- **Día 60 Actividades realizadas:**
+    - **Modal de confirmación reutilizable:**
+      - Creado componente `MessageModalComponent` con título, mensaje, tipo y botones configurables.
+      - Creado servicio `MessageModalService` con métodos `confirm()` y `alert()` que devuelven `Promise<boolean>`.
+      - Integrado en `BoardComponent` para confirmar la eliminación de tareas.
+    - **Mejoras en `CreateTaskComponent`:**
+      - Validaciones mejoradas (longitud mínima, caracteres permitidos, etc.).
+      - Mensajes de error más descriptivos para cada campo.
+      - Mejoras de accesibilidad (etiquetas ARIA, roles, mensajes de error con `role="alert"`).
+    - **Ajustes en CI/CD:**
+      - Añadido `allow_failure: true` en jobs `test:e2e` y `performance:smoke`.
+      - Actualizado script `test:ci` a `npx vitest run` para resolver correctamente los binarios.
+    - **Constantes de mensajes:**
+      - Añadida constante `MESSAGE_WARNING` para mensajes de confirmación reutilizables.
+  - **Decisiones tomadas:**
+    - El modal de confirmación se usará también para otras acciones peligrosas (limpieza masiva, etc.).
+    - Se mantiene `allow_failure: true` hasta que los tests E2E y de rendimiento estén estables.
+- **Día 61 Actividades realizadas:**
+    - **Sistema de notificaciones Toast:**
+      - Creado servicio `ToastService` con token `TOAST_API` para gestionar toasts (duración, estilo, iconos).
+      - Creado componente `ToastsContainer` para renderizar los toasts activos.
+      - Integrados toasts en `TaskManagementService`: al crear tarea (éxito), al eliminar individual (advertencia), al limpiar completadas (informativo).
+      - Actualizado `Sidebar` para usar toasts al limpiar tareas completadas (verificando que haya tareas).
+      - Añadidas constantes `TOAST_MESSAGES` en `constants.ts` con plantillas reutilizables.
+    - **Mejoras de estilos y temas:**
+      - Reemplazadas variables de color fijas por escalas dinámicas (9 tonos por color base) con `lighten`/`darken`.
+      - Actualizados `$body-bg`, `$body-color`, `$text-muted` y colores de estado con tonos intermedios.
+      - Añadidas clases de utilidad para toasts: `.zindex-toast`, `.width-toast`, `.header-color-toast-*`.
+      - Corregidos encabezados de columnas usando `color-contrast()` para garantizar legibilidad.
+    - **Ajustes en CI/CD:**
+      - Reordenado job `housekeeping`: eliminada eliminación de jobs exitosos, reordenados comandos (ReplicaSets → jobs fallidos → MinIO).
+      -  Deshabilitados temporalmente los jobs `frontend:test`, `test:e2e` y `performance:smoke` añadiendo `- when: never`.
+      - En `performance:smoke` se comentó `allow_failure: true`.
+    - **Incorporación de Tooltips y Popovers (Bootstrap):**
+      - `BoardComponent`: tooltips en botón eliminar, asa de arrastre, columna vacía, Nueva Tarea; popovers en encabezados de columna (número de tareas + mensaje de arrastre).
+      - `CreateTaskComponent`: tooltips en botones de cerrar, cerrar sin guardar y guardar cambios.
+      - `MessageModalComponent`: tooltips en icono de encabezado (dinámico según tipo), botón cerrar y botones de acción.
+      - `NavbarComponent`: tooltips en botón de menú lateral, logo y botón de búsqueda; popover en input de búsqueda ("Presiona Enter para buscar rápidamente").
+      - `SidebarComponent`: tooltips en encabezado, cerrar, badge de contador y versión; popover en botón "Limpiar tareas terminadas" con opciones de confirmación.
+      - `ThemeToggleComponent`: tooltip que muestra "Cambiar a tema claro/oscuro" según el tema actual..
+    - **Limpieza de código:**
+      - Eliminada importación de `ToastsContainer` en `tab.ts` (ya no se usa directamente).
+      - Eliminada importación de `AsyncPipe` en `theme-toggle-component.ts`.
+      - Eliminada implementación de `OnDestroy` en `BoardComponent` (no se usaba).
+    - **Estructura de módulos:**
+      - Añadido `<app-toasts-container>` en `AppComponent`.
+      - Importados `NgbToastModule` y `ToastsContainer` en `TabComponent`.
+  - **Decisiones tomadas:**
+    - Los toasts tendrán duración de 3000 ms por defecto.
+    - Se usarán iconos de Bootstrap Icons para cada tipo de toast.
+    - Se conservan jobs exitosos en el clúster para mantener historial.
+    - Se decidió no implementar spinners de carga debido a la baja carga de trabajo y la rapidez de acceso a los datos.
+- **Día 62 Actividades realizadas:**
+    - **Implementación de etiquetas (tags) en tareas:**
+      - **Backend:**
+        - Creada entidad `Tag` con campo `name` único.
+        - Añadida relación many-to-many entre `Task` y `Tag` con tabla de unión `task_tag`.
+        - Creado servicio `TagService` con método `getOrCreateTag(String name)`.
+        - Actualizados DTOs `TaskRequestDTO` y `TaskResponseDTO` para incluir `List<Tag> tag`.
+        - Actualizado `TaskRestMapper` para convertir entre `List` y `Set`.
+        - Modificado `TaskController` para devolver `TaskResponseDTO` en lugar de entidad.
+        - Actualizados scripts SQL (`init.sql`, `schema.sql`) con nuevas tablas.
+        - Actualizados tests unitarios y de integración.
+      - **Frontend:**
+        - Creado modelo `Tag` y servicio `TagServices` con token `TAG_API`.
+        - Actualizado modelo `Task` con campo `tag?: Tag[]`.
+        - Añadido método `normalizeTasks()` en `TaskManagementService` para garantizar arrays.
+        - Añadido popover en `BoardComponent` para añadir etiquetas (campo de texto + botón +).
+        - Visualización de etiquetas como badges en tarjetas.
+        - Actualizada lógica de `updateTask` para que los cambios de etiquetas se persistan.
+        - Ajustado envío de `If-Match` solo si `version` tiene valor.
+- **Día 63 Actividades realizadas:**
+    - **Filtrado de tareas por etiquetas:**
+      - Añadido botón de filtro (icono embudo) en `NavbarComponent`.
+      - Popover con lista de todas las etiquetas disponibles (únicas) en el sistema.
+      - Selección múltiple de etiquetas con actualización en tiempo real de `filteredTasks`.
+      - Indicador visual de filtros activos (punto rojo en el botón).
+      - Acción "Limpiar filtros" para deseleccionar todas las etiquetas.
+      - Integración con búsqueda por texto (ambos filtros se aplican simultáneamente).
+      - Actualizado `TaskManagementService` con `selectedTags` (signal) y `filteredTasks` ahora filtra por etiquetas.
+    - **Refactorización de lógica de etiquetas:**
+      - Creado `TagManagementService` con token `TAG_MANAGEMENT`.
+      - Centralizada lógica de añadir etiquetas: estado `isAddingTag`, método `TagPopoverShown(task)`, `addTagToTask(task, input)` con manejo de errores.
+      - `BoardComponent` refactorizado para delegar toda la lógica de etiquetas en el nuevo servicio.
+      - Actualizadas pruebas unitarias para reflejar los cambios.
+    - **Mejoras de UI y accesibilidad:**
+      - Tooltip en el botón de filtro ("Filtrar por etiqueta").
+      - Mensaje "No hay etiquetas disponibles" cuando no existen etiquetas en el sistema.
+      - Estilo consistente con el resto de la aplicación.
+    - **Mejoras de accesibilidad (WCAG):**
+      - Estructura semántica: encabezados de columna cambiados a `<h2>`, títulos de tareas a `<h3>`, listas con `role="list"` y `role="listitem"`.
+      - Atributos ARIA dinámicos: `aria-expanded` en menú lateral y popover de filtros, `aria-pressed` en toggle de tema.
+      - Anuncios para lectores de pantalla: `aria-live="polite"` en toasts y toggle de tema.
+      - Gestión de foco: `cdkTrapFocus` y `cdkTrapFocusAutoCapture` en modales y offcanvas.
+      - Mejora de etiquetas y descripciones en formularios (`aria-describedby`, `aria-invalid`).
+    - **Seguridad (Content Security Policy):**
+      - Añadida metaetiqueta CSP condicional en `index.html`: en desarrollo permite `unsafe-eval` e `unsafe-inline`; en producción CSP estricta.
+    - **Nueva dependencia `ng-keyboard-sort`:**
+      - Instalada para proporcionar soporte nativo de teclado en listas drag-and-drop (teclas de flecha y Enter).
+    - **Mejoras en componente de Toasts:**
+      - Añadido `aria-live="polite"` y `aria-atomic="true"` al contenedor.
+      - Añadido `role="alert"` para toasts de tipo `danger` y `role="status"` para otros.
+    - **Sincronización de estado Sidebar/Navbar:**
+      - Añadido estado `sidebarOpen` en `NavbarComponent` sincronizado con offcanvas.
+      - Añadidos métodos `onFilterPopoverShown/Hidden` para sincronizar `aria-expanded` del popover de filtros.
+    - **Actualización de dependencias:**
+      - Actualizados `package.json` y `package-lock.json` con `ng-keyboard-sort`.
+  - **Decisiones tomadas:**
+    - Se prioriza el cumplimiento de WCAG nivel AA.
+    - La CSP se aplica condicionalmente para no afectar al desarrollo.
+- **Día 64 Actividades realizadas:**
+    - **Seguridad (Nginx):**
+      - Configurada CSP condicional: en desarrollo permite `unsafe-eval` e `unsafe-inline`; en producción CSP estricta con `strict-dynamic` y `nonce` dinámico (`$request_id`). Uso de `sub_filter` para reemplazar `replace_by_nginx` por el nonce real.
+      - Añadidas cabeceras de seguridad en todos los bloques `location`: HSTS (`max-age=31536000`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Cross-Origin-Opener-Policy: same-origin`, `Referrer-Policy: strict-origin-when-cross-origin`.
+    - **Rendimiento:**
+      - Configurada caché de recursos estáticos: archivos con hash (JS, CSS, imágenes, fuentes) → `expires 1y` y `Cache-Control: public, immutable`. `index.html` → `Cache-Control: no-cache, must-revalidate`.
+      - Activada compresión Gzip (nivel 6, tipos MIME adecuados).
+      - Integrados PurgeCSS y UnCSS en el build de producción para eliminar CSS no utilizado.
+      - Implementado lazy loading para la ruta principal con `loadComponent`.
+    - **SEO y Agentic Browsing:**
+      - Creados `src/robots.txt` y `src/llms.txt`.
+      - Añadidos a los assets en `angular.json`.
+      - Configurados bloques `location` en Nginx para servir los archivos sin redirigir a `index.html`.
+      - Añadida `<meta name="description">` en `index.html`.
+    - **Accesibilidad:**
+      - Implementado soporte de teclado en drag & drop: flechas arriba/abajo para reordenar, flechas izquierda/derecha para mover entre columnas, Enter para confirmar.
+      - Mejorada estructura semántica: `<h1>` oculto, `<h2>` para columnas, `<h3>` para tareas.
+      - Añadidos roles ARIA (`list`, `listitem`, `dialog`, `modal`) y atributos dinámicos (`aria-expanded`, `aria-pressed`).
+      - Añadido `cdkTrapFocus` y `cdkTrapFocusAutoCapture` en modales y offcanvas.
+      - Añadidos anuncios `aria-live="polite"` para cambios de tema y toasts.
+    - **UX y mantenimiento:**
+      - Añadido popover de confirmación en el botón "Limpiar tareas terminadas".
+      - Eliminados estilos duplicados y mejorada legibilidad de `styles.scss`.
+    - **Corrección de error 502:**
+      - Cambiado `proxy_pass` en Nginx de `http://host.docker.internal:8080` a `http://backend:8080` (nombre del servicio en Docker Compose).
+      - Verificada la conectividad entre contenedores.
+- **Día 65 Actividades realizadas:**
+    - **Reorganización del layout del navbar:**
+      - Reestructurado el contenedor con `d-flex flex-nowrap` y `gap` para mejorar la disposición en móviles.
+      - Añadida clase `nav-item-equal` a todos los controles (botones, input, toggles) para uniformar su altura (38px).
+      - Ajustados tamaños de iconos (`fs-5 fs-md-3`) y padding para mejor adaptación responsive.
+      - Movido el toggle de tema al final del navbar.
+    - **Creación de `navbar.scss`:**
+      - Creado archivo de estilos específico para la navbar.
+      - Definida clase `.nav-item-equal` con altura fija de 38px y alineación centrada.
+      - Ajustes para el input de búsqueda (`display: inline-block`, padding consistente).
+      - Estilos para `app-theme-toggle-component` dentro de la navbar, asegurando que ocupe toda la altura y su botón herede las mismas propiedades.
+    - **Verificación:**
+      - Prueba en diferentes tamaños de pantalla (móvil, tablet, escritorio) confirmando que el navbar se ve correctamente.
+- **Día 66 Actividades realizadas:**
+    - **Creación de componentes de conteo:**
+      - `TaskStatusBreakdown`: componente que muestra el nombre de la columna (estado) con un badge del número de tareas, usando el color correspondiente al estado (`COLUMN_HEADER_COLOR[$index]`). Integrado en `board.html` reemplazando el texto simple de los encabezados.
+      - `TaggedTaskCounter`: componente que muestra el número de etiquetas asociadas a una tarea. Integrado en `board.html` al final del bloque de cada tarea.
+      - `TotalTasksCounter`: componente que muestra el texto "Taskboard" seguido del total de tareas en el logo. Integrado en `navbar.html` reemplazando el texto estático.
+    - **Métodos auxiliares en `TaskManagementService`:**
+      - `getTasksToDoCount()`: cuenta tareas con estado 'To Do'.
+      - `getTasksInProgressCount()`: cuenta tareas con estado 'In Progress'.
+      - `getTasksDoneCount()`: cuenta tareas con estado 'Done'.
+      - `getTagsOfTaskCount(task)`: devuelve la cantidad de etiquetas de una tarea usando `task.tag?.length`.
+- **Día 67 Actividades realizadas:**
+    - **Integración de gráficos con Chart.js:**
+      - Añadidas dependencias: `chart.js`, `chartjs-plugin-background`, `ng2-charts`, `ng2-charts-schematics`.
+      - Creado componente `TasksChart` reutilizable (recibe datos, opciones y tipo de gráfico, con actualización dinámica).
+      - Creada página `PageCharts` con ruta `/charts` (lazy loading).
+      - Añadido enlace en el sidebar a `/charts` ("Ver gráficos").
+      - Configurados servicios `CssVariableService` (`CSS_VARIABLE_API`) y `ChartConfigService` (`CHART_CONFIG_API`) para leer variables CSS del tema y adaptar los gráficos al modo oscuro/claro.
+      - Configurado `provideCharts` con registros predeterminados.
+    - **Mejoras en el tablero (Board):**
+      - Añadidos mensajes de bienvenida cuando no hay tareas.
+      - Añadidos mensajes de "sin resultados" cuando búsqueda o filtros no devuelven tareas, con botones para limpiar búsqueda/filtros.
+      - Añadidos métodos `clearSearch()` y `clearFilters()`.
+      - Añadidas señales computadas `hasTasks()`, `hasFilteredTasks()`, `hasActiveFilters()`.
+    - **Refactorización de carga:**
+      - Movida lógica de carga de tareas al servicio `TaskManagementService` mediante el método `loadTasks()`, invocado en `ngOnInit` del Board.
+    - **Nuevas señales computadas en `TaskManagementService`:**
+      - `tasksToDoCount`, `tasksInProgressCount`, `tasksDoneCount`.
+    - **Estilos globales:**
+      - Añadidas variables CSS en `styles.scss` para colores de gráficos (`--charts-bg`, `--col-color-to-do`, etc.).
+    - **Decisión de no implementar favicon:**
+      - El objetivo 5 de la Semana 15 (favicon) no se realiza por falta de coherencia y utilidad dentro del proyecto.
+- **Día 68 Actividades realizadas:**
+    - **Implementación completa de ETags en el backend:**
+      - Confirmada configuración de `ShallowEtagHeaderFilter` con `setWriteWeakETag(true)` para generar ETags débiles en todas las respuestas GET.
+      - Añadido endpoint `GET /api/tasks/{id}` para obtener una tarea individual con su ETag.
+      - Implementado método `normalizeEtag` en `TaskServiceImpl` para eliminar el prefijo `W/` de ETags débiles entrantes.
+      - Actualizado `updateTask` para validar `If-Match` contra la versión actual de la tarea, lanzando `ResponseStatusException(412)` en caso de conflicto.
+      - Actualizado `deleteTask` para validar `If-Match` de forma similar.
+      - Actualizado `TaskController` para recibir `If-Match` en PUT y DELETE, y devolver ETag fuerte en la cabecera de respuesta tras PUT.
+    - **Job de CI/CD para pruebas automáticas de ETags:**
+      - Añadido job `test:etags` en `.gitlab-ci.yml` que:
+        - Obtiene el ETag de la lista de tareas.
+        - Prueba GET condicional con `If-None-Match` (espera 304).
+        - Crea una tarea, la actualiza con ETag correcto y con ETag débil (normalización).
+        - Elimina la tarea con ETag correcto.
+      - Job ejecutable manualmente en la rama `main`.
+    - **Guía práctica de ETags:**
+      - Redactado documento `docs/apuntes/guia-etags-spring-boot.md` con todos los aspectos de la implementación: introducción, tipos de ETags, configuración, servicio, controlador, manejo de excepciones, pruebas con curl y CI/CD.
+    - **Verificación:**
+      - Pruebas manuales con curl confirmando el correcto funcionamiento de ETags (GET con 304, PUT con ETag correcto/incorrecto, DELETE con ETag correcto/incorrecto, normalización de ETags débiles).
+- **Día 69 Actividades realizadas:**
+    - **Reorganización y correcciones frontend:**
+      - Movido `provideCharts` a lazy loading en la ruta `/charts` para reducir bundle inicial.
+      - Corregido cálculo de etiquetas únicas en `PageCharts` usando `Set` para eliminar duplicados en el gráfico de donut.
+      - Mejorada validación del título en `create-task.html` con mensajes específicos para `required` y `maxlength`.
+      - Reemplazado `innerHTML` por `textContent` en `editable-directive.ts` por seguridad y rendimiento.
+      - Reorganizado orden de imports en `styles.scss` (variables propias antes que Bootstrap).
+      - Añadido método `getTask(id)` a `TasksApi` e implementado en `TasksServices`.
+    - **Actualización de pruebas E2E:**
+      - Actualizados tests para usar selectores más robustos (por texto, roles, etc.).
+      - Añadidos nuevos tests: edición de título, añadir etiquetas, eliminar tarea, filtrar por etiqueta, navegación a gráficos, verificación del contador de tareas totales.
+    - **Dependencias y herramientas:**
+      - Añadidas: `@angular/animations`, `date-fns`, `source-map-explorer`, `webpack-bundle-analyzer`, `purgecss-webpack-plugin`, `glob`.
+      - Eliminadas: `ng2-charts-schematics`, `uncss`.
+      - Eliminado import de `ToastsContainer` en `TabComponent`.
+      - Añadidas resoluciones de seguridad: `braces`, `qs`, `tough-cookie`, `form-data`, `micromatch`.
+    - **Guía de pruebas E2E:**
+      - Creado documento `docs/apuntes/guia-e2e-playwright.md` con instalación, estructura, escritura de tests, selectores, ejecución local/CI, depuración y ejemplos.
+- **Día 70 Actividades realizadas:**
+    - **CI/CD y Pipeline:**
+      - Añadidas reglas de `workflow` para ejecutar pipeline solo en MR, main, schedule y web.
+      - Creada nueva etapa `integration` y movido `test:etags` a ella.
+      - Eliminado `when: never` de `frontend:test`, `test:e2e` y `performance:smoke`.
+    - **Backend:**
+      - Excluida `TaskboardApplication.class` de JaCoCo.
+      - Modificado `TaskRestMapper.map(List<Tag>)` para devolver `null` en lugar de `emptySet()`.
+      - Mejorado `GlobalExceptionHandler` para mensajes de error más limpios.
+      - Añadidos numerosos tests unitarios para ETags, etiquetas y casos límite.
+      - Migrados tests de Testcontainers de `@ServiceConnection` a `@DynamicPropertySource`.
+    - **Frontend:**
+      - Actualizado `nginx.conf` con Gzip, CSP, cabeceras de seguridad, caché y proxy.
+      - Eliminado archivo `frontend.html`.
+      - Añadidos tests unitarios para todos los nuevos componentes y servicios.
+      - Actualizado `vite.config.mts` para excluir `frontend.html` de cobertura.
+  - **Decisiones tomadas:**
+    - Se reactivan los tests en CI gradualmente para detectar regresiones.
+- **Día 71 Actividades realizadas:**
+    - **Backend – Historial de cambios (Objetivo 1 completado):**
+      - Añadida dependencia `jackson-databind` para manejo de JSON.
+      - Añadido campo `dueDate` (LocalDate) en entidad `Task` con validación `@FutureOrPresent`.
+      - Creada entidad `History` con tabla asociada (`id`, `task_id`, `action`, `action_date`, `values JSONB`). Añadido índice sobre `task_id`.
+      - Actualizados DTOs (`TaskRequestDTO`, `TaskResponseDTO`) para incluir `dueDate` y corregir orden de campos.
+      - Ajustado mapeador `TaskRestMapper` para manejar correctamente listas de etiquetas y `dueDate`.
+      - Implementado `HistoryManagementService` para registrar automáticamente acciones (CREATED, UPDATED, DELETED, ADD_TAG) en `TaskServiceImpl` y `TagManagementService`.
+      - Añadidos servicios `HistoryService` y endpoints para consultar historial (no detallados en el diff, pero se infieren).
+      - Actualizado script `init.sql` con columna `due_date` y tabla `history`.
+    - **Frontend – Página de historial y servicios (parcial, 1.1):**
+      - Añadida ruta `/history` con lazy loading (`loadComponent`).
+      - Creado componente `PageHistory` (visualización de historial con tabla y paginación).
+      - Añadido enlace al historial en el sidebar.
+      - Implementados servicios `HistoryService` (API) y `HistoryManagementService` (gestión de estado, `historyEntries` signal, paginación, filtros).
+      - Integración de `HistoryManagementService` en `TaskManagementService` y `TagManagementService` para registrar acciones desde el frontend.
+      - Refactorizados métodos de conteo (`getTasksDoneCount`, etc.) a propiedades computadas (`tasksToDoCount`, `tasksInProgressCount`, `tasksDoneCount`).
+    - **CI/CD:**
+      - Eliminado job `test:etags` del pipeline (pruebas cubiertas por otros niveles).
+    - **Limpieza:**
+      - Eliminado archivo `frontend.html` (artefacto de build obsoleto).
+      - Eliminada directiva `CountTasksOfColumnDirective` y su prueba.
+- **Día 72 Actividades realizadas:**
+    - **Exportación de tareas:**
+      - Añadido botón "Exportar tareas" en Sidebar y botón por columna en Board.
+      - Creado servicio `TaskExportService` con token `EXPORT_API` y métodos `exportAllTasks`, `exportTasksByStatus`, `exportTask`.
+      - Añadidos endpoints en backend para exportación (CSV).
+      - Tooltips en botones de exportación.
+    - **Búsqueda en historial desde Navbar:**
+      - Añadido input `whatSearch` al `Navbar` para modo contextual.
+      - Integración con `HistoryManagementService` para búsqueda en historial.
+      - `filteredHistories` computado que busca en todos los campos del snapshot (id, title, description, version, status, dueDate, tags).
+    - **Fecha límite en tareas:**
+      - Añadido campo `dueDate` en el modal de creación/edición con selector de fecha.
+      - Validador `minToday` para que la fecha no sea anterior al día actual.
+      - Actualización de la interfaz `Task` y DTOs.
+    - **Pruebas unitarias:**
+      - Backend: añadidas pruebas para dueDate, exportación, historial y actualizados tests existentes.
+      - Frontend: añadidas pruebas para exportación, búsqueda en historial, dueDate y todos los servicios y componentes modificados.
+      - Eliminado `TaskBuild.java`, integrado en `TaskTestFactory`.
+      - Mejoras en tests de servicios (`lastValueFrom` para 204, `req` en lugar de `petition`).
+    - **Refactorización:**
+      - `CssVariableService` con nuevo método `getColorBackground`.
+      - Actualización de mocks en todos los tests para nuevas dependencias.
+  - **Decisiones tomadas:**
+    - La exportación se realiza en CSV por simplicidad (se puede extender a JSON/PDF en el futuro).
+    - La búsqueda en historial es case-insensitive y busca en todos los campos del snapshot.
+    - El validador `minToday` se aplica en el frontend (el backend tiene `@FutureOrPresent` como doble validación).
+- **Día 76 Actividades realizadas:**
+    - **Popover de fecha límite en Board:**
+      - Añadido popover en tarjetas que muestra la fecha límite con indicador rojo si está vencida (`isOverdue`).
+      - Inyectado `DateUtilsService` para lógica de vencimiento.
+    - **Eliminación de etiquetas desde tarjetas:**
+      - Añadido botón de cierre (X) en cada badge de etiqueta.
+      - Implementado `removeTagFromTask` en `TagManagementService` con registro de historial (`HISTORY_ACTIONS.DELETE_TAG`).
+    - **Campo `dueDate` opcional en CreateTask:**
+      - Eliminado `Validators.required` del campo `dueDate`.
+      - Validador `minToday` solo se aplica si el campo tiene valor.
+    - **Mejoras en Navbar:**
+      - `@Input() whatSearch` para modo contextual (task/history).
+      - Oculto botón de filtros en modo `history`.
+      - Rediseño del popover de filtros de etiquetas con encabezado, botones `rounded-pill` y limpieza de filtros.
+    - **Mejoras en HistoryManagementService:**
+      - `searchTerm` y `filteredHistories` computado.
+      - Método `searchInTaskHistory` que busca en id, taskId, action, actionDate, snapshot.id, title, description, version, status, dueDate, tags.
+      - Método `searchTasks` para establecer término de búsqueda.
+    - **Pruebas E2E (Playwright):**
+      - Refactorizados selectores usando `getByRole`, `getByLabel`, `getByTestId`.
+      - Añadidas pruebas: edición de título, añadir/eliminar etiquetas, filtrar por etiqueta, navegación a gráficos, verificación del contador.
+      - Mejoras en drag & drop (espera explícita, `toPass`).
+      - Eliminado archivo antiguo `taskboard-2e2-test.spec.ts`.
+    - **Pruebas unitarias:**
+      - Añadidas pruebas para `removeTagFromTask`, `isOverdue`, `filteredHistories`, filtros en `HistoryList`, `whatSearch`, `dueDate` opcional.

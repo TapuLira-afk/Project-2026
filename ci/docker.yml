@@ -1,0 +1,43 @@
+docker:backend:
+  stage: docker
+  resource_group: $RESOURCE_GROUP
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
+  timeout: 20m
+  needs: ["backend:build"]
+  script:
+    - export TAG=$(date +%Y%m%d%H%M%S)-$CI_COMMIT_SHORT_SHA
+    - /kaniko/executor
+      --context="${CI_PROJECT_DIR}/backend/taskboard"
+      --dockerfile="${CI_PROJECT_DIR}/backend/taskboard/dockerfile"
+      --destination="${CI_REGISTRY_IMAGE}/backend:${TAG}"
+      --destination="${CI_REGISTRY_IMAGE}/backend:latest"
+      --cache=true
+      --cache-repo="${CI_REGISTRY_IMAGE}/cache"
+      --cache-ttl=336h
+      --use-new-run
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+
+docker:frontend:
+  stage: docker
+  resource_group: $RESOURCE_GROUP
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
+  timeout: 20m
+  needs: ["frontend:build"]
+  script:
+    - export TAG=$(date +%Y%m%d%H%M%S)-$CI_COMMIT_SHORT_SHA
+    - /kaniko/executor
+      --context="${CI_PROJECT_DIR}/frontend"
+      --dockerfile="${CI_PROJECT_DIR}/frontend/dockerfile"
+      --destination="${CI_REGISTRY_IMAGE}/frontend:${TAG}"
+      --destination="${CI_REGISTRY_IMAGE}/frontend:latest"
+      --cache=true
+      --cache-repo="${CI_REGISTRY_IMAGE}/cache"
+      --cache-ttl=336h
+      --use-new-run
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"

@@ -1,0 +1,855 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Generated server url"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Actuator",
+      "description": "Monitor and interact",
+      "externalDocs": {
+        "description": "Spring Boot Actuator Web API Documentation",
+        "url": "https://docs.spring.io/spring-boot/docs/current/actuator-api/html/"
+      }
+    }
+  ],
+  "paths": {
+    "/api/tasks/{id}": {
+      "get": {
+        "tags": [
+          "Tareas"
+        ],
+        "summary": "Obtener una tarea por ID",
+        "description": "Devuelve una tarea según su identificador",
+        "operationId": "getTaskById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Tareas"
+        ],
+        "summary": "Actualizar una tarea",
+        "description": "Actualiza una tarea existente por su identificador",
+        "operationId": "updateTask",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskRequestDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Tareas"
+        ],
+        "summary": "Eliminar una tarea",
+        "description": "Elimina una tarea por su identificador",
+        "operationId": "deleteTask",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/tasks": {
+      "get": {
+        "tags": [
+          "Tareas"
+        ],
+        "summary": "Obtener todas las tareas",
+        "description": "Devuelve todas las tareas",
+        "operationId": "getAllTasks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaskResponseDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tareas"
+        ],
+        "summary": "Crear una tarea",
+        "description": "Crea una nueva tarea",
+        "operationId": "createTask",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskRequestDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tags": {
+      "get": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Obtener todas los tags",
+        "description": "Devuelve todos los tags",
+        "operationId": "getTags",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TagResponseDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Crear un tag",
+        "description": "Crea un nuevo tag",
+        "operationId": "createTag",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagRequestDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tag"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tags/get-or-create": {
+      "post": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Obtener o crear tag",
+        "description": "Busca un tag por nombre o lo crea si no existe",
+        "operationId": "getOrCreateTag",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagRequestDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/history": {
+      "get": {
+        "tags": [
+          "Historial"
+        ],
+        "summary": "Obtener todo el historial",
+        "description": "Devuelve todo el historial del taskboard",
+        "operationId": "getAllHistory",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryResponseDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Historial"
+        ],
+        "summary": "Crear una entrada de historial",
+        "description": "Crea una nueva entrada en el historial del taskboard",
+        "operationId": "createHistory",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoryRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Historial"
+        ],
+        "summary": "Eliminar todo el historial",
+        "description": "Elimina todas las entradas del historial del taskboard",
+        "operationId": "deleteAllHistory",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/tasks/export/{id}": {
+      "get": {
+        "tags": [
+          "Exportador de tareas"
+        ],
+        "summary": "Exportar tarea por ID",
+        "description": "Exporta un fichero con la tarea indicada por su ID",
+        "operationId": "exportTaskById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks/export/status": {
+      "get": {
+        "tags": [
+          "Exportador de tareas"
+        ],
+        "summary": "Exportar tareas por estado",
+        "description": "Exporta un fichero con las tareas que tienen el estado indicado",
+        "operationId": "exportTasksByStatus",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks/export/all": {
+      "get": {
+        "tags": [
+          "Exportador de tareas"
+        ],
+        "summary": "Exportar todas las tareas",
+        "description": "Exporta un fichero con todas las tareas",
+        "operationId": "exportAllTasks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tags/{tagName}": {
+      "get": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Buscar tag por nombre",
+        "description": "Devuelve un tag según su nombre",
+        "operationId": "searchTag",
+        "parameters": [
+          {
+            "name": "tagName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/actuator": {
+      "get": {
+        "tags": [
+          "Actuator"
+        ],
+        "summary": "Actuator root web endpoint",
+        "operationId": "links",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.spring-boot.actuator.v3+json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/components/schemas/Link"
+                    }
+                  }
+                }
+              },
+              "application/vnd.spring-boot.actuator.v2+json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/components/schemas/Link"
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/components/schemas/Link"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/actuator/health": {
+      "get": {
+        "tags": [
+          "Actuator"
+        ],
+        "summary": "Actuator web endpoint 'health'",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.spring-boot.actuator.v3+json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "application/vnd.spring-boot.actuator.v2+json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tags/{id}": {
+      "delete": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "Eliminar tag",
+        "description": "Elimina un tag por su identificador",
+        "operationId": "deleteTag",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/history/{id}": {
+      "delete": {
+        "tags": [
+          "Historial"
+        ],
+        "summary": "Eliminar una entrada de historial",
+        "description": "Elimina una entrada específica del historial por su identificador",
+        "operationId": "deleteHistory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/history/task/{taskId}": {
+      "delete": {
+        "tags": [
+          "Historial"
+        ],
+        "summary": "Eliminar historial por tarea",
+        "description": "Elimina todas las entradas del historial asociadas a una tarea específica",
+        "operationId": "deleteHistoryForTask",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Tag": {
+        "type": "object",
+        "description": "Etiqueta asociada a una tarea",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ID del tag",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Nombre del tag",
+            "example": "urgente"
+          }
+        }
+      },
+      "TaskRequestDTO": {
+        "type": "object",
+        "description": "Datos para crear o actualizar una tarea",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Título de la tarea",
+            "example": "Comprar leche",
+            "maxLength": 20,
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "description": "Descripción de la tarea",
+            "example": "Ir al supermercado"
+          },
+          "status": {
+            "type": "string",
+            "description": "Estado de la tarea",
+            "enum": [
+              "To Do",
+              "In Progress",
+              "Done"
+            ],
+            "example": "To Do",
+            "minLength": 1
+          },
+          "tag": {
+            "type": "array",
+            "description": "Etiquetas asociadas a la tarea",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            }
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Fecha de vencimiento",
+            "example": "2026-10-01"
+          }
+        },
+        "required": [
+          "status",
+          "title"
+        ]
+      },
+      "TaskResponseDTO": {
+        "type": "object",
+        "description": "Representación de una tarea",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ID de la tarea",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "description": "Título de la tarea",
+            "example": "Comprar leche"
+          },
+          "description": {
+            "type": "string",
+            "description": "Descripción de la tarea",
+            "example": "Ir al supermercado"
+          },
+          "status": {
+            "type": "string",
+            "description": "Estado de la tarea",
+            "enum": [
+              "To Do",
+              "In Progress",
+              "Done"
+            ],
+            "example": "TODO"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Versión de la tarea (usada para ETag)",
+            "example": 3
+          },
+          "dueDate": {
+            "type": "string",
+            "description": "Fecha de vencimiento",
+            "example": "2026-10-01"
+          },
+          "tag": {
+            "type": "array",
+            "description": "Etiquetas asociadas",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            }
+          }
+        }
+      },
+      "TagRequestDTO": {
+        "type": "object",
+        "description": "Datos para crear un tag",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nombre del tag",
+            "example": "urgente",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "TagResponseDTO": {
+        "type": "object",
+        "description": "Representación de un tag",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ID del tag",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Nombre del tag",
+            "example": "urgente"
+          }
+        }
+      },
+      "HistoryRequestDto": {
+        "type": "object",
+        "description": "Datos para crear una entrada de historial",
+        "properties": {
+          "taskId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ID de la tarea asociada",
+            "example": 1
+          },
+          "action": {
+            "type": "string",
+            "description": "Acción realizada",
+            "example": "Created Task",
+            "minLength": 1
+          },
+          "actionDate": {
+            "type": "string",
+            "description": "Fecha de la acción (opcional)",
+            "example": "2026-09-19T10:15:30Z"
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Snapshot de los valores de la tarea"
+          }
+        },
+        "required": [
+          "action",
+          "taskId"
+        ]
+      },
+      "HistoryResponseDTO": {
+        "type": "object",
+        "description": "Representación de una entrada de historial",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ID del historial",
+            "example": 10
+          },
+          "taskId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ID de la tarea asociada",
+            "example": 1
+          },
+          "action": {
+            "type": "string",
+            "description": "Acción realizada",
+            "example": "Updated"
+          },
+          "actionDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fecha de la acción",
+            "example": "2026-09-19T10:15:30.000Z"
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Snapshot de los valores de la tarea"
+          }
+        }
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string"
+          },
+          "templated": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

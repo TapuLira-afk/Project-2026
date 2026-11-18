@@ -1,5 +1,107 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
-    <div class="container">
-        <a class="navbar-brand" href="#">Taskboard</a>
+<nav #navBar class="navbar navbar-dark bg-primary mb-4 py-md-4" aria-label="Navegación principal">
+    <div class="container d-flex flex-nowrap align-items-center gap-1 gap-md-2">
+
+        <div class="d-flex align-items-center gap-2">
+            <!-- ✅ Botón offcanvas con aria-expanded -->
+            <button class="btn btn-primary p-1 btn-no-focus nav-item-equal" type="button" (click)="onSidebar()"
+                aria-controls="staticBackdrop" [attr.aria-expanded]="sidebarOpen ? 'true' : 'false'"
+                aria-label="Abrir menú de navegación" [ngbTooltip]="'Abrir menú lateral'" container="body"
+                triggers="hover focus">
+                <i class="bi bi-list fs-5 fs-md-3" aria-hidden="true"></i>
+                <span class="visually-hidden">Menú</span>
+            </button>
+
+            <a class="navbar-brand position-relative d-none d-md-block fs-5 py-1 ps-2 nav-item-equal" href="#"
+                aria-label="Taskboard - Página principal" [ngbTooltip]="'Taskboard - Página principal'" container="body"
+                triggers="hover focus">
+                <app-total-tasks-counter text="Taskboard" />
+            </a>
+        </div>
+
+        <div class="d-flex align-items-center ms-auto gap-2">
+            <!-- Formulario de búsqueda -->
+            <form class="d-flex flex-grow-1 flex-shrink-1 me-1 me-md-2 align-items-center gap-1" role="search"
+                aria-label="Formulario de búsqueda de tareas">
+                <label class="visually-hidden" for="searchInput">Buscar tareas</label>
+                <input id="searchInput" type="search" class="form-control me-1 nav-item-equal" [formControl]="search"
+                    placeholder="Buscar…" aria-describedby="searchHelp" (keydown.enter)="onEnter($event)">
+                <span id="searchHelp" class="visually-hidden">Presiona Enter para buscar rápidamente</span>
+                <button class="btn btn-outline-light nav-item-equal" type="button" (click)="onSubmit()"
+                    [disabled]="!search.value" aria-label="Buscar tareas" [ngbTooltip]="'Buscar tareas'"
+                    container="body" triggers="hover focus">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <span class="visually-hidden">Buscar</span>
+                </button>
+            </form>
+
+            @if(whatSearch !== 'history'){
+            <!-- ✅ Botón filtros con aria-expanded -->
+            <button #filterButton class="btn btn-outline-light position-relative nav-item-equal" type="button"
+                [ngbPopover]="filterPopover" triggers="click" autoClose="outside" placement="bottom"
+                [attr.aria-expanded]="filterOpen ? 'true' : 'false'" (shown)="filterOpen = true"
+                (hidden)="filterOpen = false" aria-label="Abrir filtros de etiquetas" container="body"
+                [popoverClass]="'custom-filter-popover'">
+                <i class="bi bi-funnel fs-6 fs-md-5" aria-hidden="true"></i>
+                @if (selectedTags().length) {
+                <span
+                    class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
+                    <span class="visually-hidden">Filtros activos</span>
+                </span>
+                }
+                <span class="visually-hidden">Filtros</span>
+            </button>
+            }
+
+
+            <app-theme-toggle-component class="nav-item-equal ps-1"></app-theme-toggle-component>
+        </div>
     </div>
 </nav>
+
+<ng-template #filterPopover>
+    <div class="filter-popover shadow-sm rounded-3" role="dialog" aria-label="Filtro por etiquetas">
+        <!-- Encabezado -->
+        <header class="bg-primary text-white p-3 d-flex align-items-center justify-content-between rounded-top-3">
+            <span class="fw-semibold d-inline-flex align-items-center">
+                <i class="bi bi-funnel-fill me-2" aria-hidden="true"></i>Filtrar por etiqueta
+            </span>
+            <button type="button" class="btn btn-sm btn-outline-light border-0" (click)="clearFilters()"
+                aria-label="Cerrar y limpiar filtros" title="Cerrar y limpiar">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+        </header>
+
+        <!-- Cuerpo -->
+        <div class="p-3">
+            @if (filters().length === 0) {
+            <div class="text-center text-muted py-4">
+                <i class="bi bi-tags fs-1 d-block mb-2" aria-hidden="true"></i>
+                <span>No hay etiquetas disponibles</span>
+            </div>
+            } @else {
+            <div class="tag-filter-container" role="group" aria-label="Seleccionar etiquetas">
+                @for (tag of filters(); track tag) {
+                <button class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-1 flex-grow-1"
+                    [class.btn-primary]="selectedTags().includes(tag)"
+                    [class.btn-outline-secondary]="!selectedTags().includes(tag)" (click)="toggleFilter(tag)"
+                    type="button" [attr.aria-pressed]="selectedTags().includes(tag)"
+                    [attr.title]="selectedTags().includes(tag) ? 'Quitar filtro ' + tag : 'Aplicar filtro ' + tag">
+                    {{ tag }}
+                    @if (selectedTags().includes(tag)) {
+                    <i class="bi bi-check-lg" aria-hidden="true"></i>
+                    }
+                </button>
+                }
+            </div>
+            }
+        </div>
+
+        <!-- Pie -->
+        <footer class="border-top p-2 bg-light rounded-bottom-3">
+            <button class="btn btn-sm btn-outline-danger w-100" (click)="clearFilters()" type="button"
+                [disabled]="selectedTags().length === 0" aria-label="Limpiar todos los filtros seleccionados">
+                <i class="bi bi-x-circle me-1" aria-hidden="true"></i> Limpiar filtros
+            </button>
+        </footer>
+    </div>
+</ng-template>

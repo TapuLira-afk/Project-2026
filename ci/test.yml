@@ -1,0 +1,83 @@
+backend:test:
+  stage: test
+  resource_group: $RESOURCE_GROUP
+  image: maven:3.9.9-eclipse-temurin-21
+  needs: ["backend:build"]
+  services:
+    - name: docker:dind
+      alias: docker
+      command: ["--tls=false"]
+  variables:
+    MAVEN_OPTS: "-Xmx1024m -XX:MaxMetaspaceSize=512m -XX:ReservedCodeCacheSize=128m"
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_DRIVER: overlay2
+    TESTCONTAINERS_RYUK_DISABLED: "true"
+    POSTGRES_DB: taskboard
+    POSTGRES_USER: tapulira
+    POSTGRES_PASSWORD: $POSTGRES_PASSWORD
+    SPRING_PROFILES_ACTIVE: test-gitlab
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq curl
+    - echo "Esperando que la API de Docker responda..."
+    - |
+      for i in $(seq 1 30); do
+        if curl -s --fail http://docker:2375/version >/dev/null; then
+          echo "Docker API lista"
+          break
+        fi
+        echo "Intento $i/30 - esperando..."
+        sleep 2
+      done
+  script:
+    - echo "Ejecucion test..."
+    - cd backend/taskboard
+    - mvn clean verify -Dtest='!ContractVerificationTest'
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - changes:
+        - backend/**/*
+        - .gitlab-ci.yml
+
+frontend:test:
+  stage: test
+  resource_group: $RESOURCE_GROUP
+  image: node:22-alpine
+  needs: ["frontend:build"]
+  artifacts:
+    paths:
+      - frontend/pacts/
+  before_script:
+    - cd frontend
+    - CI=true npm ci --cache .npm --prefer-offline
+  script:
+    - npm run test:ci
+  allow_failure: true
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - changes:
+        - frontend/**/*
+        - .gitlab-ci.yml
+
+test:e2e:
+  stage: test
+  resource_group: $RESOURCE_GROUP
+  image: mcr.microsoft.com/playwright:v1.63.0-noble
+  tags:
+    - k3s-runner
+  variables:
+    API_URL: $BASE_URL
+  script:
+    - cd frontend
+    - npm ci
+    - npx playwright test
+  allow_failure: true
+  artifacts:
+    when: always
+    paths:
+      - frontend/e2e-tests/
+      - node_modules/
+      - frontend/playwright-report/
+      - frontend/test-results/
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"

@@ -1,25 +1,209 @@
-<div class="container">
-    <div class="row">
+<main class="container" aria-label="Tablero Kanban de tareas">
+    <h1 class="visually-hidden">Tablero Kanban de tareas</h1>
 
-        <div class="col-12 d-flex flex-row justify-content-around">
+    <!-- ======================================================= -->
+    <!-- 1. TABLERO VACÍO (sin tareas en absoluto)              -->
+    <!-- ======================================================= -->
+    @if (!hasTasks()) {
+    <div class="text-center py-5 my-5">
+        <i class="bi bi-emoji-smile display-1 text-muted" aria-hidden="true"></i>
+        <h2 class="mt-4">¡Bienvenido!</h2>
+        <p class="lead text-muted">Empieza creando tu primera tarea.</p>
+        <button class="btn btn-primary btn-lg mt-3" (click)="openCreateTaskModal(TASK_STATUSES[0])">
+            <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Crear primera tarea
+        </button>
+    </div>
+    }
 
-            @for (col of columns(); track $index) {
-            <div class="card col-4">
-                <div class="card-header bg-secondary text-white fs-2">{{ col.name }}</div>
-                <div class="card-body">
-                        @for (task of col.tasks; track $index) {
-                        <div class="shadow-sm p-3 mb-5 bg-body rounded-3">
-                            <h3 class="fs-3 fw-bold">{{ task.title}}</h3>
-                            <p class="fw-light">{{task.description}}</p>
-                        </div>
-                        }
-                    <button type="button" class="btn btn-primary" (click)="openCreateTaskModal(col.name)">
-                        + Nueva Tarea
-                    </button>
-                </div>
-            </div>
+    <!-- ======================================================= -->
+    <!-- 2. BÚSQUEDA / FILTROS SIN RESULTADOS                   -->
+    <!--    (hay tareas, pero ninguna coincide)                 -->
+    <!-- ======================================================= -->
+    @else if (!hasFilteredTasks()) {
+    <div class="text-center py-5 my-5">
+        <i class="bi bi-search display-1 text-muted" aria-hidden="true"></i>
+        <h3 class="mt-4">No hay tareas que coincidan</h3>
+        <p class="text-muted">
+            @if (taskMs.selectedTags().length > 0) {
+            con las etiquetas seleccionadas
+            } @else {
+            con tu búsqueda actual
             }
-
+        </p>
+        <div class="d-flex gap-2 justify-content-center mt-3 flex-wrap">
+            <button class="btn btn-outline-secondary" (click)="clearSearch()">
+                <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Limpiar búsqueda
+            </button>
+            @if (taskMs.selectedTags().length > 0) {
+            <button class="btn btn-outline-secondary" (click)="clearFilters()">
+                <i class="bi bi-funnel me-1" aria-hidden="true"></i>Limpiar filtros
+            </button>
+            }
         </div>
     </div>
-</div>
+    }
+
+    <!-- ======================================================= -->
+    <!-- 3. TABLERO CON TAREAS FILTRADAS                        -->
+    <!-- ======================================================= -->
+    @else {
+    <div cdkDropListGroup class="row g-4 justify-content-center">
+
+        <!-- Popover de columna -->
+        <ng-template #popoverContent let-col>
+            @if (col) {
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-list-task fs-4" aria-hidden="true"></i>
+                <span>
+                    <strong>{{ col.name }}</strong> tiene
+                    <span class="badge bg-primary rounded-pill">{{ col.tasks?.length || 0 }}</span> tareas
+                </span>
+            </div>
+            }
+            <div class="mt-2 text-muted small">
+                <i class="bi bi-arrows-move" aria-hidden="true"></i> Arrastra para reordenar
+            </div>
+        </ng-template>
+
+        <!-- Popover de etiquetas -->
+        <ng-template #tagPopoverContent let-task="task">
+            <div class="input-group input-group-sm">
+                <input #tagInput type="text" class="form-control" [id]="'tag-input-' + (task?.id || 'unknown')"
+                    placeholder="Nueva etiqueta" [disabled]="isAddingTag()"
+                    (keyup.enter)="addTagToTask(task, tagInput)" />
+                <button class="btn btn-outline-secondary" type="button" [disabled]="isAddingTag()"
+                    (click)="addTagToTask(task, tagInput)" aria-label="Añadir etiqueta">
+                    <i class="bi bi-plus" aria-hidden="true"></i>
+                </button>
+            </div>
+        </ng-template>
+
+        <!-- Popover de fecha límite -->
+        <ng-template #dueDatePopover let-task="task">
+            <div class="p-2">
+                <strong>Fecha límite:</strong> {{ task.dueDate | date:'dd/MM/yyyy' }}
+                @if (isOverdue(task)) {
+                <span class="text-danger"> (Tarea Vencida)</span>
+                }
+            </div>
+        </ng-template>
+
+        <!-- Iterar columnas filtradas -->
+        @for (col of columns(); track $index; let colIndex = $index) {
+        <section class="col-md-4 d-flex" aria-labelledby="header-{{$index}}">
+            <div #cardTasks class="card w-100 shadow-sm">
+
+                <!-- Encabezado de columna -->
+                <h2 class="card-header fs-4 fw-bold" [class.header-to-do]="col.name === TASK_STATUSES[0]"
+                    [class.header-in-progress]="col.name === TASK_STATUSES[1]"
+                    [class.header-done]="col.name === TASK_STATUSES[2]" [id]="'header-' + $index"
+                    [ngbPopover]="popoverContent" [popoverContext]="{ col: col }" popoverTitle="Estado de la columna"
+                    container="body" triggers="hover focus">
+                    <app-task-status-breakdown [statusTasks]="col.name" [bgColor]="COLUMN_HEADER_COLOR[$index]" />
+
+                    <app-task-print-button [color]="bgColor" typePrint="onExportByStatus" [status]="col.name"
+                        class="position-absolute top-0 end-0 " />
+                </h2>
+
+                <!-- Lista de tareas -->
+                <ul cdkDropList class="card-body d-flex flex-column gap-3 list-unstyled mb-0"
+                    [cdkDropListData]="col.tasks" (cdkDropListDropped)="dropTasks($event)" [id]="col.name"
+                    [attr.aria-label]="'Tareas en ' + col.name">
+
+                    <!-- Tareas existentes -->
+                    @for (task of col.tasks; track task.id; let taskIndex = $index) {
+                    <li cdkDrag
+                        class="task-card shadow-sm p-3 bg-body rounded-3 border list-group-item position-relative"
+                        [id]="task.id" [attr.aria-label]="'Tarea: ' + task.title" tabindex="0"
+                        (keydown)="onKeydown($event, task, colIndex, taskIndex)">
+
+                        <!-- Botón eliminar -->
+                        <button type="button" class="btn btn-sm btn-trash position-absolute top-0 end-0 m-2"
+                            (click)="onDeleteTask(task)" [attr.aria-label]="'Eliminar tarea ' + task.title"
+                            [ngbTooltip]="'🗑️ Eliminar: ' + task.title" container="body" triggers="hover focus">
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                        </button>
+
+                        <!-- Título editable -->
+                        <h3 [appEditable]="task.title" (textChange)="onTaskChange($event, task, 'title')"
+                            class="fs-5 fw-bold mb-1 me-4">
+                            {{ task.title }}
+                        </h3>
+
+                        <!-- Descripción editable -->
+                        <p [appEditable]="task.description!" (textChange)="onTaskChange($event, task, 'description')"
+                            class="fw-light mb-0 small me-4">
+                            {{ task.description }}
+                        </p>
+
+                        <!-- Etiquetas -->
+                        @if (task.tag && task.tag.length) {
+                        <div class="mt-2 d-flex flex-wrap gap-1">
+                            @for (tag of task.tag; track $index) {
+                            @if (tag) {
+                            <span class="badge badge-black bg-secondary d-inline-flex align-items-center gap-1">
+                                {{ tag.name }}
+                                <button type="button" class="btn btn-sm p-0 border-0 bg-transparent text-white"
+                                    (click)="removeTagFromTask(task, tag)"
+                                    [attr.aria-label]="'Eliminar etiqueta ' + tag.name">
+                                    <i class="bi bi-x" aria-hidden="true"></i>
+                                </button>
+                            </span>
+                            }
+                            }
+                        </div>
+                        }
+
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <!-- Botón etiqueta a la izquierda -->
+                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                [ngbPopover]="tagPopoverContent" [popoverContext]="{ task: task }" triggers="click"
+                                [autoClose]="'outside'" container="body" (shown)="onTagPopoverShown(task)"
+                                [attr.aria-label]="'Añadir etiqueta a ' + task.title">
+                                <i class="bi bi-tag" aria-hidden="true"></i>
+                            </button>
+
+                            <!-- Contenedor derecho: fecha límite y asa -->
+                            <div class="d-flex align-items-center gap-2">
+                                @if (task.dueDate) {
+                                <span class="badge text-white" [ngbPopover]="dueDatePopover"
+                                    [popoverContext]="{ task: task }" triggers="hover focus" container="body"
+                                    [class.bg-danger]="isOverdue(task)" [class.bg-success]="!isOverdue(task)">
+                                    <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
+                                    {{ task.dueDate | date:'dd/MM/yyyy' }}
+                                </span>
+                                }
+                                <div class="drag-handle text-end text-muted" cdkDragHandle role="button" tabindex="0"
+                                    [attr.aria-label]="'Arrastrar tarea ' + task.title"
+                                    [ngbTooltip]="'↕️ Arrastrar para reordenar ' + task.title" container="body"
+                                    triggers="hover focus">
+                                    <i class="bi bi-grip-vertical" aria-hidden="true"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <app-tagged-task-counter [task]="task" />
+                    </li>
+                    }
+
+                    <!-- COLUMNA VACÍA -->
+                    @if (col.tasks.length === 0) {
+                    <li class="text-center text-muted py-4 d-block" aria-live="polite">
+                        <i class="bi bi-inbox fs-2 d-block mb-2" aria-hidden="true"></i>
+                        <p class="mb-2">No hay tareas en esta columna. ¡Crea una nueva!</p>
+                    </li>
+                    }
+                </ul>
+
+                <!-- Botón "Nueva tarea" fijo -->
+                <button type="button" class="btn btn-primary w-100 mt-auto rounded-top-0"
+                    (click)="openCreateTaskModal(col.name)" [attr.aria-label]="'Crear nueva tarea en ' + col.name"
+                    [ngbTooltip]="'➕ Crear en ' + col.name" container="body" triggers="hover focus">
+                    <i class="bi bi-plus-circle" aria-hidden="true"></i> Nueva Tarea
+                </button>
+            </div>
+        </section>
+        }
+    </div>
+    }
+</main>

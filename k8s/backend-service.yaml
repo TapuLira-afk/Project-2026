@@ -1,0 +1,14 @@
+# service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: default
+spec:
+  type: ClusterIP                  # Tipos: ClusterIP (interno), NodePort, LoadBalancer
+  selector:
+    app: backend-service                    # Debe coincidir con las etiquetas de los Pods
+  ports:
+  - protocol: TCP
+    port: 8080                       # Puerto del Service
+    targetPort: 8080                 # Puerto del contenedor en el Pod

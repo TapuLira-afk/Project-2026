@@ -1,23 +1,23 @@
 import { Component, inject, Input, OnInit } from '@angular/core';
 import {
+  AbstractControl,
   FormBuilder,
   FormGroup,
   ReactiveFormsModule,
+  ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { TasksServices } from '../../services/tasks-services';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbActiveModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-create-task',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, NgbTooltip],
   templateUrl: './create-task.html',
   styleUrl: './create-task.scss',
   standalone: true,
 })
 export class CreateTask implements OnInit {
   private readonly fb = inject(FormBuilder);
-  private readonly taskService = inject(TasksServices);
   private readonly activeModal = inject(NgbActiveModal);
 
   @Input() statTask = '';
@@ -27,11 +27,11 @@ export class CreateTask implements OnInit {
   ngOnInit(): void {
     this.formCreateTask = this.fb.group(
       {
-        title: ['', [Validators.required, Validators.min(1), Validators.max(20)]],
+        title: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(20)]],
         description: [''],
         status: [{ value: this.statTask, disabled: true }],
-      },
-      { updateOn: 'blur' },
+        dueDate: ['', [this.minToday]],
+      }
     );
   }
 
@@ -41,7 +41,13 @@ export class CreateTask implements OnInit {
     this.activeModal.close(taskData);
   }
 
-  onDismiss(){
+  onDismiss() {
     this.activeModal.dismiss()
+  }
+
+  minToday(control: AbstractControl): ValidationErrors | null {
+    if (!control.value) return null;
+    const today = new Date().toISOString().substring(0, 10);
+    return control.value >= today ? null : { minDate: true };
   }
 }

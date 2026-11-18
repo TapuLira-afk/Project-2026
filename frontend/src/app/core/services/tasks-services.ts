@@ -7,28 +7,36 @@ import { TasksApi } from '../models/tasks-api';
 @Injectable({
   providedIn: 'root',
 })
-export class TasksServices implements TasksApi{
+export class TasksServices implements TasksApi {
 
-  private readonly backendUrl = 'http://localhost:8080/api/tasks';
-
+  private readonly backendUrl = '/api/tasks';
   private readonly http = inject(HttpClient);
 
-  getTasks(): Observable<Task[]>{
+  getTasks(): Observable<Task[]> {
     return this.http.get<Task[]>(this.backendUrl);
   }
-  
-  createTask(task:Task): Observable<Task>{
+
+  getTask(id: number): Observable<Task> {
+    return this.http.get<Task>(`${this.backendUrl}/${id}`);
+  }
+
+  createTask(task: Task): Observable<Task> {
     return this.http.post<Task>(this.backendUrl, task);
   }
 
-  updateTask(task:Task): Observable<Task>{
-    const id = task.id;
-
-    return this.http.put<Task>(`${this.backendUrl}/${id}`, task)
+  updateTask(task: Task): Observable<Task> {
+    const headers: any = {};
+    if (task.version !== undefined && task.version !== null) {
+      headers['If-Match'] = `"${task.version}"`;
+    }
+    return this.http.put<Task>(`${this.backendUrl}/${task.id}`, task, { headers });
   }
 
-  deleteTask(id:number): Observable<Task>{
-    return this.http.delete<Task>(`${this.backendUrl}/${id}`);
+  deleteTask(task: Task): Observable<Task> {
+    return this.http.delete<Task>(`${this.backendUrl}/${task.id}`, {
+      headers: {
+        'If-Match': `"${task.version}"`
+      }
+    });
   }
-
 }

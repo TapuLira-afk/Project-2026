@@ -1,0 +1,23 @@
+// ============================================================
+//  TEMA OSCURO – Variables SCSS
+// ============================================================
+
+// Tus colores oscuros
+$dark-color1: #EDEDED; // Texto principal
+$dark-color2: #9CA3AF; // Texto secundario
+$dark-color3: #4B5563; // Bordes y fondos terciarios
+$dark-color4: #1F2937; // Fondos de elementos
+$dark-color5: #111827; // Fondo principal
+
+// Roles de color oscuros (opcional, pero útil para tenerlos como variables)
+$primary-dark: #0a1a1f; // Un tono más oscuro para el navbar y botones primarios
+$secondary-dark: $dark-color3;
+$success-dark: $dark-color4;
+$info-dark: $dark-color2;
+$warning-dark: $dark-color3;
+$danger-dark: $dark-color3;
+$light-dark: $dark-color4;
+$dark-dark: $dark-color5;
+$dark-drop-bg: #2d3748;
+$element-dark: #24383d;
+$bg-dark: #2D3747;

@@ -1,0 +1,26 @@
+/* Toasts con efecto elevado y animación */
+
+.toast-container .ngb-toast {
+    animation: slideInRight 0.3s ease-out;
+    backdrop-filter: blur(4px);
+}
+
+/* Efecto de profundidad adicional */
+.toast-container .ngb-toast:hover {
+    transform: scale(1.02);
+    transition: transform 0.2s ease;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Animación de entrada */
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(100px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}

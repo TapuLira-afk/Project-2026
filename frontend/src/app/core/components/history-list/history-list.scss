@@ -1,0 +1,7 @@
+@import '../../../../styles/variables';
+@import '../../../../styles/variables-dark';
+
+select.form-select {
+    border-color: $color3-400 !important;
+    color: $gray-600
+}

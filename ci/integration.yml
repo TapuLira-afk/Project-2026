@@ -1,0 +1,48 @@
+frontend:publish-pact:
+  stage: integration
+  resource_group: $RESOURCE_GROUP
+  image: pactfoundation/pact-cli:latest
+  needs:
+    - job: frontend:test
+      optional: true
+  script:
+    - cd frontend
+    - pact-broker publish ./pacts/
+      --consumer-app-version=$CI_COMMIT_SHA
+      --tag=$CI_COMMIT_REF_NAME
+      --branch=$CI_COMMIT_REF_NAME
+      --broker-base-url=$PACT_BROKER_BASE_URL
+      --broker-token=$PACT_BROKER_TOKEN
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - changes:
+        - frontend/**/*
+
+backend:verify-pact:
+  stage: integration
+  resource_group: $RESOURCE_GROUP
+  image: maven:3.9.9-eclipse-temurin-21
+  needs: ["frontend:publish-pact"]
+  services:
+    - name: docker:dind
+      alias: docker
+      command: ["--tls=false"]
+  variables:
+    MAVEN_OPTS: "-Xmx1024m -XX:MaxMetaspaceSize=512m -XX:ReservedCodeCacheSize=128m"
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    TESTCONTAINERS_RYUK_DISABLED: "true"
+    PACT_BROKER_URL: $PACT_BROKER_BASE_URL
+    PACT_BROKER_TOKEN: $PACT_BROKER_TOKEN
+    SPRING_PROFILES_ACTIVE: test
+  script:
+    - cd backend/taskboard
+    - mvn clean verify -Dtest=ContractVerificationTest
+  artifacts:
+    when: always
+    reports:
+      junit: target/surefire-reports/*.xml
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - changes:
+        - backend/**/*

@@ -1,0 +1,239 @@
+{
+  "consumer": {
+    "name": "app-angular"
+  },
+  "interactions": [
+    {
+      "description": "create note",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "system ready to create"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "description": "",
+            "status": "Done",
+            "title": "Example10"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/api/tasks"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "description": "",
+            "id": 1,
+            "status": "Done",
+            "title": "Example10"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "delete note",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "system ready to delete"
+        }
+      ],
+      "request": {
+        "headers": {
+          "If-Match": [
+            "\"1\""
+          ]
+        },
+        "method": "DELETE",
+        "path": "/api/tasks/1"
+      },
+      "response": {
+        "status": 204
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "request to obtain the task list",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "there are tasks"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "description": "",
+              "id": 1,
+              "status": "Done",
+              "title": "Example1"
+            },
+            {
+              "description": "",
+              "id": 2,
+              "status": "To Do",
+              "title": "Example2"
+            },
+            {
+              "description": "",
+              "id": 3,
+              "status": "In Progress",
+              "title": "Example3"
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "update note",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "system ready to update"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "description": "",
+            "id": 1,
+            "status": "Done",
+            "title": "Example10"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "method": "PUT",
+        "path": "/api/tasks/1"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "description": "",
+            "id": 1,
+            "status": "Done",
+            "title": "Example10"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pact-js": {
+      "version": "17.1.2"
+    },
+    "pactRust": {
+      "ffi": "0.5.6",
+      "models": "1.3.14"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "api-spring-boot"
+  }
+}

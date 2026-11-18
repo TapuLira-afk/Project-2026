@@ -1,0 +1,20 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: taskboard-role
+  namespace: default
+rules:
+  # Recursos del grupo core (pods, services, configmaps, secrets, etc.)
+  - apiGroups: [""]
+    resources: ["pods", "services", "configmaps"]
+    verbs: ["get", "list"]
+  
+  # Recursos del grupo apps (deployments, replicasets, statefulsets, etc.)
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list"]
+  
+  # (Opcional) Si también necesitas leer secrets, descomenta estas líneas:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list", "create", "update", "patch", "delete"]

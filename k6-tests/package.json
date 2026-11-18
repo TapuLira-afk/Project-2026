@@ -1,0 +1,14 @@
+{
+    "name": "k6-performance-tests",
+    "version": "1.0.0",
+    "description": "Performance testing suite with K6",
+    "scripts": {
+        "test:smoke": "k6 run -e TEST_TYPE=smoke  -e VUS=5   -e DURATION_SEC=30s tests/test.js",
+        "test:load": "k6 run -e TEST_TYPE=load   -e VUS=50  -e DURATION_SEC=2m  tests/test.js",
+        "test:stress": "k6 run -e TEST_TYPE=stress -e VUS=200 -e DURATION_SEC=5m  tests/test.js",
+        "test:spike": "k6 run -e TEST_TYPE=spike  -e VUS=500 -e DURATION_SEC=10s tests/test.js",
+        "test:soak": "k6 run -e TEST_TYPE=soak   -e VUS=30  -e DURATION_SEC=30m tests/test.js",
+        "test:all": "npm run test:smoke && npm run test:load && npm run test:stress && npm run test:spike && npm run test:soak",
+        "clean": "rm -rf target"
+    }
+}

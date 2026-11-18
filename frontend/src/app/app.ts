@@ -1,12 +1,15 @@
 import { Component, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { ToastsContainer } from "./core/components/toasts-container/toasts-container";
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, CommonModule, ToastsContainer],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
+
 })
 export class App {
-  protected readonly title = signal('frontend');
+  readonly title = signal('frontend');
 }

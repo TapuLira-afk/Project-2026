@@ -1,0 +1,68 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: k6-smoke-test
+  namespace: default
+spec:
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: Never
+      volumes:
+      - name: scripts-volume
+        emptyDir: {}
+      - name: k6-scripts
+        configMap:
+          name: k6-scripts
+      initContainers:
+      - name: copy-scripts
+        image: busybox:latest
+        command:
+        - sh
+        - -c
+        - |
+          echo "Copiando scripts del ConfigMap al emptyDir..."
+          cp /configmap/* /scripts/
+          echo "Contenido de /scripts después de copiar:"
+          ls -la /scripts/
+        volumeMounts:
+        - name: k6-scripts
+          mountPath: /configmap
+        - name: scripts-volume
+          mountPath: /scripts
+      containers:
+      - name: k6
+        image: grafana/k6:latest
+        command:
+        - sh
+        - -c
+        - |
+          echo "=== Recreando estructura de directorios ==="
+          mkdir -p /scripts/tests /scripts/lib /scripts/config
+          mv /scripts/test.js /scripts/tests/
+          mv /scripts/testUtils.js /scripts/lib/
+          mv /scripts/reportGenerator.js /scripts/lib/
+          mv /scripts/config.js /scripts/config/
+          echo "=== Archivos después de reubicar ==="
+          ls -laR /scripts
+          echo "=== Ejecutando k6 ==="
+          k6 run /scripts/tests/test.js
+        volumeMounts:
+        - name: scripts-volume
+          mountPath: /scripts
+        env:
+        - name: API_URL
+          value: "http://backend-service.default.svc.cluster.local:8080/api"
+        - name: TEST_TYPE
+          value: "smoke"
+        - name: VUS
+          value: "5"
+        - name: DURATION_SEC
+          value: "30s"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"

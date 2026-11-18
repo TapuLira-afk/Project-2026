@@ -1,22 +1,76 @@
-<div class="modal-content">
+<!-- ✅ role="dialog", cdkTrapFocus -->
+<div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="createTaskModalLabel"
+    aria-describedby="createTaskModalDesc" cdkTrapFocus cdkTrapFocusAutoCapture>
+
     <form [formGroup]="formCreateTask" (ngSubmit)="onSubmit()" class="mb-3 needs-validation" novalidate>
-        <div class="modal-header">
-            <h1 class="modal-title fs-5" id="createTaskModalLabel">Create new task</h1>
-            <button type="button" class="btn-close" (click)="onDismiss()"></button>
+
+        <div class="modal-header bg-primary text-white">
+            <h1 class="modal-title fs-5" id="createTaskModalLabel">Crear nueva tarea</h1>
+            <button type="button" class="btn-close" aria-label="Cerrar modal" (click)="onDismiss()"
+                [ngbTooltip]="'Cerrar modal'" container="body" triggers="hover focus">
+                <span class="visually-hidden">Cerrar modal</span>
+            </button>
         </div>
+
         <div class="modal-body">
-            <div class="col-10">
-                <label for="tittle" class="form-label">Tittle:</label>
-                <input type="text" class="form-control" id="tittle" formControlName="title">
+            <div id="createTaskModalDesc" class="visually-hidden">
+                Completa los campos para crear una nueva tarea. El título es obligatorio.
             </div>
-            <div class="col-10">
-                <label for="description" class="form-label">Description:</label>
-                <textarea class="form-control" id="description" formControlName="description"></textarea>
+
+            <!-- Campo Título -->
+            <div class="col-10 mb-3">
+                <label for="title" class="form-label">Título:</label>
+                <input #titleInput type="text" class="form-control" id="title" formControlName="title"
+                    aria-required="true"
+                    [attr.aria-invalid]="formCreateTask.get('title')?.invalid && (formCreateTask.get('title')?.dirty || formCreateTask.get('title')?.touched)"
+                    aria-describedby="titleHelp titleError"
+                    [class.is-invalid]="formCreateTask.get('title')?.invalid && (formCreateTask.get('title')?.dirty || formCreateTask.get('title')?.touched)">
+                <div id="titleHelp" class="form-text visually-hidden">
+                    El título es obligatorio y debe tener al menos 1 carácter y máximo 20.
+                </div>
+                @if (formCreateTask.get('title')?.hasError('required') && (formCreateTask.get('title')?.dirty ||
+                formCreateTask.get('title')?.touched)) {
+                <div id="titleError" class="invalid-feedback d-block" role="alert">
+                    El título es obligatorio.
+                </div>
+                }
+                @if (formCreateTask.get('title')?.hasError('maxlength') && (formCreateTask.get('title')?.dirty ||
+                formCreateTask.get('title')?.touched)) {
+                <div id="titleError" class="invalid-feedback d-block" role="alert">
+                    El título no puede superar 20 caracteres.
+                </div>
+                }
+            </div>
+
+            <!-- Campo Descripción -->
+            <div class="col-10 mb-3">
+                <label for="description" class="form-label">Descripción:</label>
+                <textarea class="form-control" id="description" formControlName="description"
+                    aria-describedby="descHelp" rows="3"></textarea>
+                <div id="descHelp" class="form-text">Opcional. Describe los detalles de la tarea.</div>
+            </div>
+
+            <div class="col-10 mb-3">
+                <label for="dueDate" class="form-label">Fecha limite:</label>
+                <input class="form-control" id="dueDate" type="Date" formControlName="dueDate" [min]="minToday"
+                    aria-describedby="dateHelp" />
+                @if (formCreateTask.get('dueDate')?.hasError('minDate')) {
+                La fecha no puede ser anterior a hoy.
+                }
             </div>
         </div>
+
         <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" (click)="onDismiss()">Close</button>
-            <button type="submit" class="btn btn-primary" [disabled]="formCreateTask.invalid">Save changes</button>
+            <button type="button" class="btn btn-secondary" aria-label="Cerrar sin guardar" (click)="onDismiss()"
+                [ngbTooltip]="'Cerrar sin guardar'" container="body" triggers="hover focus">
+                Cerrar
+                <span class="visually-hidden">Sin guardar</span>
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="formCreateTask.invalid"
+                [ngbTooltip]="'Guardar cambios'" container="body" triggers="hover focus">
+                Guardar cambios
+                <span class="visually-hidden">Guardar cambios</span>
+            </button>
         </div>
     </form>
 </div>

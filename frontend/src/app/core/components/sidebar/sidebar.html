@@ -1,0 +1,86 @@
+<!-- ✅ role="dialog", aria-modal, cdkTrapFocus -->
+<div #offcanvasElement class="offcanvas offcanvas-start" data-bs-backdrop="static" tabindex="-1" id="staticBackdrop"
+    role="dialog" aria-modal="true" aria-labelledby="staticBackdropLabel" cdkTrapFocus cdkTrapFocusAutoCapture>
+
+    <div class="offcanvas-header bg-primary text-white py-4">
+        <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-kanban fs-1" [ngbTooltip]="'Taskboard - Organiza tus proyectos'" container="body"
+                triggers="hover focus"></i>
+            <div>
+                <h5 class="offcanvas-title mb-0 fs-4 fw-bold" id="staticBackdropLabel">Menu Taskboard</h5>
+                <small class="text-white-50">Organiza tus proyectos</small>
+            </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" (click)="drop()"
+            aria-label="Cerrar" [ngbTooltip]="'Cerrar menú lateral'" container="body" triggers="hover focus">
+        </button>
+    </div>
+
+    <div class="offcanvas-body bg-secondary bg-opacity-10 p-0">
+        <nav class="nav flex-column p-3">
+
+            <ng-template #confirmPopover>
+                <div class="text-center">
+                    <i class="bi bi-exclamation-triangle fs-3 text-warning d-block mb-2"></i>
+                    <p class="mb-2">¿Eliminar todas las tareas <strong>terminadas</strong>?</p>
+                    <p class="text-muted small">Esta acción no se puede deshacer.</p>
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button class="btn btn-sm btn-danger" (click)="cleanDoneTasks()" data-bs-dismiss="offcanvas">
+                            <i class="bi bi-check-circle"></i> Sí, limpiar
+                        </button>
+                        <button class="btn btn-sm btn-secondary" data-bs-dismiss="offcanvas">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </button>
+                    </div>
+                </div>
+            </ng-template>
+
+            <button type="button"
+                class="nav-link d-flex align-items-center gap-3 py-3 px-4 rounded-3 mb-1 hover-shadow w-100 border-0 bg-transparent text-start"
+                [ngbPopover]="confirmPopover" popoverTitle="Confirmar limpieza" container="body" triggers="click"
+                #popover="ngbPopover">
+                <i class="bi bi-list-task fs-5 text-secondary"></i>
+                <span class="fw-medium">Limpiar tareas terminadas</span>
+                <span class="badge bg-warning text-dark rounded-pill ms-auto"
+                    [ngbTooltip]="'Tareas terminadas: ' + tasksDoneCount()" container="body" triggers="hover focus">
+                    {{ tasksDoneCount() }}
+                </span>
+            </button>
+            <hr class="my-3">
+
+            <button type="button"
+                class="nav-link d-flex align-items-center gap-3 py-3 px-4 rounded-3 mb-1 hover-shadow w-100 border-0 bg-transparent text-start"
+                (click)="exportTasks()" data-bs-dismiss="offcanvas"
+                [ngbTooltip]="'Exportar todas las tareas a un archivo'" container="body" triggers="hover focus">
+                <i class="bi bi-download fs-5 text-secondary"></i>
+                <span class="fw-medium">Exportar tareas</span>
+            </button>
+
+            <hr class="my-3">
+
+            <a class="nav-link d-flex align-items-center gap-3 py-3 px-4 rounded-3 mb-1 hover-shadow w-100 border-0 bg-transparent text-start text-decoration-none"
+                routerLink="/charts" data-bs-dismiss="offcanvas" [ngbTooltip]="'Graficos'" container="body"
+                triggers="hover focus">
+                <i class="bi bi-bar-chart fs-5 text-secondary"></i>
+                <span class="fw-medium">Ver gráficos</span>
+            </a>
+            <hr class="my-3">
+
+            <a class="nav-link d-flex align-items-center gap-3 py-3 px-4 rounded-3 mb-1 hover-shadow w-100 border-0 bg-transparent text-start text-decoration-none"
+                routerLink="/history" data-bs-dismiss="offcanvas" [ngbTooltip]="'Ver historial de cambios'"
+                container="body" triggers="hover focus">
+                <i class="bi bi-clock-history fs-5 text-secondary"></i>
+                <span class="fw-medium">Historial</span>
+            </a>
+
+        </nav>
+
+        <div class="p-3 text-center text-muted small border-top border-secondary">
+            <i class="bi bi-dot"></i> Taskboard v0.1.0
+            <span [ngbTooltip]="'Versión 0.1.0 - Fase alpha'" container="body" triggers="hover focus"
+                class="d-inline-block">
+                <i class="bi bi-info-circle ms-1 text-primary"></i>
+            </span>
+        </div>
+    </div>
+</div>
