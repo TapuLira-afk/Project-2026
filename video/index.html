@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>TaskBoard — de la app al clúster</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Noto Sans"; src: url("assets/fonts/NotoSans-Regular.ttf") format("truetype"); font-weight: 400; }
+      @font-face { font-family: "Noto Sans"; src: url("assets/fonts/NotoSans-Bold.ttf") format("truetype"); font-weight: 700; }
+      @font-face { font-family: "Noto Sans Mono"; src: url("assets/fonts/NotoSansMono-Regular.ttf") format("truetype"); font-weight: 400; }
+      @font-face { font-family: "Noto Sans Mono"; src: url("assets/fonts/NotoSansMono-Bold.ttf") format("truetype"); font-weight: 700; }
+
+      :root {
+        --ground: #0b1220; --term-ink: #d7e0e6; --term-dim: #7c8a96;
+        --term-ok: #5bd08a; --term-err: #ff7a6b; --term-prompt: #6bcb77;
+        --app-bg: #f2f0eb; --nav: #274c56; --ink: #212529; --muted: #6c757d;
+        --card: #ffffff; --line: #e4e0d8; --teal: #3e8e7e; --amber: #e7a84e;
+        --green: #4c956c; --terra: #d96c2c; --red: #a82f3b;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ground); font-family: "Noto Sans", sans-serif; }
+      .clip { position: absolute; inset: 0; overflow: hidden; }
+
+      /* ---------- SPLIT ---------- */
+      #panelApp { position: absolute; left: 0; top: 0; width: 1180px; height: 1080px; background: var(--app-bg); }
+      #navbar { position: absolute; left: 0; top: 0; width: 1180px; height: 56px; background: var(--nav); display: flex; align-items: center; padding: 0 18px; gap: 14px; }
+      #navbar .burger { width: 22px; height: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+      #navbar .burger i { display: block; height: 2px; background: rgba(255,255,255,.85); border-radius: 1px; }
+      #navbar .brand { color: #fff; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+      #navbar .brand svg { width: 20px; height: 20px; }
+      #navbar .spacer { flex: 1; }
+      #navbar .ibtn { width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; }
+      #navbar .ibtn svg { width: 16px; height: 16px; stroke: rgba(255,255,255,.9); fill: none; stroke-width: 2; }
+      #navbar .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--terra); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+      #board { position: absolute; left: 0; top: 56px; width: 1180px; height: 1024px; }
+      .col { position: absolute; top: 20px; width: 370px; height: 984px; background: #fbfaf7; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.06); }
+      .col header { height: 46px; display: flex; align-items: center; gap: 9px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+      .col header b { font-size: 18px; font-weight: 700; color: var(--ink); }
+      .cnt { position: relative; width: 22px; height: 20px; border-radius: 10px; color: #fff; font-size: 12px; font-weight: 700; overflow: hidden; }
+      .cnt span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+      .col .grip { margin-left: auto; width: 16px; height: 16px; border: 1.5px solid #adb5bd; border-radius: 3px; }
+      .col footer { position: absolute; left: 0; bottom: 0; width: 100%; height: 44px; border-top: 1px solid var(--line); background: #f4f2ec; border-radius: 0 0 10px 10px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; color: #495057; }
+      .plusc { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; border: 1.5px solid #868e96; border-radius: 50%; font-size: 15px; font-weight: 600; line-height: 1; }
+
+      .tcard { position: absolute; width: 346px; height: 108px; background: var(--card); border: 1px solid #ece8e0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.07); padding: 12px 14px; }
+      .tcard h4 { font-size: 19px; font-weight: 700; color: var(--ink); line-height: 24px; }
+      .tcard p { font-size: 14px; color: var(--muted); line-height: 18px; margin-top: 2px; }
+      .tcard .meta { position: absolute; left: 14px; right: 14px; bottom: 10px; display: flex; align-items: center; gap: 6px; }
+      .tcard .grip6 { position: absolute; top: 12px; right: 12px; display: grid; grid-template-columns: 3px 3px; gap: 3px; }
+      .tcard .grip6 i { width: 3px; height: 3px; border-radius: 50%; background: #ced4da; }
+      .tag { height: 20px; border-radius: 10px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; padding: 0 9px; }
+      .tag i { width: 6px; height: 6px; border-radius: 50%; }
+      .tag.teal { background: #e3f0ee; color: #215549; } .tag.teal i { background: var(--teal); }
+      .tag.amber { background: #fbecd9; color: #91430e; } .tag.amber i { background: var(--terra); }
+      .tag.red { background: #f6e3e1; color: #8c222d; } .tag.red i { background: var(--red); }
+      .due { margin-left: auto; height: 22px; border-radius: 6px; color: #fff; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; padding: 0 8px; background: #2d6b5e; }
+      .due.late { background: #8c222d; }
+      .ring { position: absolute; inset: -3px; border-radius: 10px; border: 3px solid var(--teal); opacity: 0; pointer-events: none; }
+      .ring.err { border-color: var(--red); }
+
+      /* modal */
+      #modalWrap { position: absolute; left: 0; top: 0; width: 1180px; height: 1024px; }
+      #modalDim { position: absolute; inset: 0; background: rgba(10,15,20,.45); opacity: 0; }
+      #modal { position: absolute; left: 310px; top: 300px; width: 560px; background: #fff; border-radius: 10px; box-shadow: 0 24px 60px rgba(0,0,0,.35); opacity: 0; }
+      #modal header { height: 52px; background: var(--nav); border-radius: 10px 10px 0 0; display: flex; align-items: center; padding: 0 18px; color: #fff; font-size: 18px; font-weight: 700; }
+      #modal header .x { margin-left: auto; width: 26px; height: 26px; border-radius: 6px; background: rgba(255,255,255,.15); color: #fff; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+      #modal .body { padding: 20px 22px; }
+      #modal label { display: block; font-size: 14px; font-weight: 600; color: #495057; margin: 0 0 6px; }
+      #modal .hint { font-size: 13px; color: #63686c; margin: -2px 0 14px; }
+      #modal .field { height: 42px; border: 1.5px solid #ced4da; border-radius: 8px; margin-bottom: 16px; display: flex; align-items: center; padding: 0 12px; font-size: 17px; color: var(--ink); background: #fff; }
+      #modal .field.focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(62,142,126,.18); }
+      #modal .field .caret { display: inline-block; width: 2px; height: 20px; background: var(--ink); margin-left: 1px; }
+      #modal .field.date { color: #63686c; justify-content: space-between; }
+      #modal .foot { height: 62px; border-top: 1px solid #ece8e0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 20px; }
+      #modal .btn { height: 38px; border-radius: 8px; font-size: 15px; font-weight: 700; display: flex; align-items: center; padding: 0 16px; }
+      #btnClose { background: #f1f3f5; color: #495057; }
+      #btnSave { background: #2d6b5e; color: #fff; }
+
+      /* toast */
+      #toast { position: absolute; left: 290px; top: 560px; width: 600px; background: var(--red); color: #fff; border-radius: 10px; box-shadow: 0 14px 34px rgba(0,0,0,.3); padding: 14px 18px; font-size: 17px; font-weight: 600; display: flex; gap: 12px; align-items: center; opacity: 0; }
+      #toast .ico { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex: none; }
+      #toast small { display: block; font-size: 13px; font-weight: 400; opacity: .85; margin-top: 2px; }
+
+      /* divider + chip */
+      #divider { position: absolute; left: 1179px; top: 0; width: 3px; height: 1080px; background: rgba(217,108,44,.55); transform-origin: top center; }
+      #topChip { position: absolute; left: 50%; top: 1014px; transform: translateX(-50%); background: rgba(11,18,32,.92); color: #fff; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 9px 22px; font-size: 21px; font-weight: 700; letter-spacing: .14em; white-space: nowrap; opacity: 0; }
+      .appChip { position: absolute; right: 18px; top: 12px; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 16px; background: rgba(91,208,138,.14); border: 1px solid rgba(91,208,138,.55); color: #eaf9f0; font-size: 14px; font-weight: 700; white-space: nowrap; opacity: 0; }
+      .appChip i { width: 8px; height: 8px; border-radius: 50%; background: #5bd08a; }
+      #chipApp1 { right: 640px; }
+      #chipApp2 { right: 410px; }
+      #navbar .search { width: 150px; height: 32px; border-radius: 16px; background: rgba(255,255,255,.14); color: rgba(255,255,255,.92); font-size: 14px; display: flex; align-items: center; padding: 0 14px; }
+
+      /* ---------- TERMINAL ---------- */
+      #panelTerm { position: absolute; left: 1182px; top: 0; width: 738px; height: 1080px; background: var(--ground); }
+      #termBar { height: 44px; background: #101a2c; border-bottom: 1px solid #1c2a40; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+      #termBar i { width: 12px; height: 12px; border-radius: 50%; }
+      #termBar i:nth-child(1) { background: #ff5f57; } #termBar i:nth-child(2) { background: #febc2e; } #termBar i:nth-child(3) { background: #28c840; }
+      #termBar span { margin-left: 10px; color: #8b98a5; font-family: "Noto Sans Mono", monospace; font-size: 14px; }
+      #termView { position: absolute; left: 0; top: 44px; width: 738px; height: 1036px; overflow: hidden; }
+      #termScroll { position: absolute; left: 18px; top: 14px; width: 702px; padding-bottom: 160px; }
+      .tline { height: 30px; line-height: 30px; font-family: "Noto Sans Mono", monospace; font-size: 16px; color: var(--term-ink); white-space: pre; opacity: 0; }
+      .tline .pr { color: var(--term-prompt); }
+      .tline .ch { opacity: 0; }
+      .tline.dim { color: var(--term-dim); }
+      .tline.ok { color: var(--term-ok); }
+      .tline.err { color: var(--term-err); }
+      .tline .g { color: var(--term-ok); } .tline .d { color: var(--term-dim); } .tline .r { color: var(--term-err); } .tline .y { color: #e7a84e; }
+      #spark { position: absolute; right: 18px; bottom: 20px; width: 420px; height: 110px; background: #0e1728; border: 1px solid #1c2a40; border-radius: 10px; opacity: 0; }
+      /* ---------- FEAT (funcionalidades frontend) ---------- */
+      #feat { background: var(--app-bg); color: var(--ink); }
+      #feat .head { position:absolute; left:96px; top:64px; }
+      #feat .head h2 { font-size:52px; font-weight:700; color:var(--nav); }
+      #feat .head p { font-size:30px; color:var(--muted); margin-top:8px; }
+      #feat .colLabel { position:absolute; font-size:28px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--teal); }
+      .fcard { position:absolute; background:var(--card); border:1px solid var(--line); border-radius:14px;
+        box-shadow:0 8px 22px rgba(33,37,41,.08); display:flex; align-items:center; gap:18px; padding:0 24px; }
+      .fcard .grip { color:var(--muted); font-size:26px; letter-spacing:2px; }
+      .fcard .t { font-size:30px; font-weight:700; }
+      .fcard .m { font-size:28px; color:var(--muted); margin-top:3px; }
+      .fcard .ftag { margin-left:auto; flex:none; font-size:28px; font-weight:700; color:#fff; background:var(--terra); border-radius:999px; padding:5px 16px; white-space:nowrap; }
+      .fchip { position:absolute; background:var(--card); border:1px solid var(--line); border-radius:12px;
+        box-shadow:0 6px 16px rgba(33,37,41,.07); display:flex; align-items:center; gap:14px; padding:0 22px; }
+      .fchip .dot { width:14px; height:14px; border-radius:50%; background:var(--amber); flex:none; }
+      .fchip .t { font-size:30px; font-weight:700; }
+      .fchip .m { font-size:28px; color:var(--muted); margin-left:auto; }
+      #feat .side { position:absolute; background:var(--nav); color:#eef3f4; border-radius:16px; padding:26px 30px; }
+      #feat .side h3 { font-size:30px; font-weight:700; color:#fff; }
+      #feat .side p { font-size:28px; line-height:1.5; color:#c9d6d9; margin-top:10px; }
+      #feat .side .k { color:var(--amber); font-weight:700; }
+      #feat .footer { position:absolute; left:96px; bottom:56px; font-size:30px; color:var(--muted); }
+      #feat .footer b { color:var(--terra); }
+
+      /* ---------- BACK (backend hexagonal + API) ---------- */
+      #back { background:var(--ground); color:var(--term-ink); }
+      #back .head { position:absolute; left:96px; top:64px; }
+      #back .head h2 { font-size:52px; font-weight:700; color:#fff; }
+      #back .head p { font-size:30px; color:var(--term-dim); margin-top:8px; }
+      .hcard { position:absolute; background:#111b2e; border:1px solid #22314d; border-radius:16px; overflow:hidden; }
+      .hcard .bar { height:10px; }
+      .hcard h3 { font-size:28px; font-weight:700; color:#fff; margin:20px 26px 4px; }
+      .hcard .sub { font-size:28px; color:var(--term-dim); margin:0 26px 14px; }
+      .hcard ul { list-style:none; margin:0 20px; }
+      .hcard li { font-family:"Noto Sans Mono",monospace; font-size:28px; color:var(--term-ink); padding:7px 0; border-bottom:1px solid #1c2a44; }
+      .hcard li:last-child { border-bottom:none; }
+      .hcard li::before { content:"▸ "; color:var(--teal); }
+      .acard { position:absolute; background:#111b2e; border:1px solid #22314d; border-radius:14px; padding:18px 20px; }
+      .acard h4 { font-size:28px; font-weight:700; color:var(--amber); margin-bottom:8px; }
+      .acard p { font-size:28px; line-height:1.35; color:var(--term-ink); }
+      .acard .mono { font-family:"Noto Sans Mono",monospace; font-size:28px; color:var(--term-ok); }
+      #back .footer { position:absolute; left:96px; bottom:56px; font-size:30px; color:var(--term-dim); }
+      #back .footer b { color:var(--terra); }
+
+      /* ---------- PIPE (pipeline GitLab a fondo) ---------- */
+      #pipe { background:var(--ground); color:var(--term-ink); }
+      #pipe .head { position:absolute; left:72px; top:56px; }
+      #pipe .head h2 { font-size:48px; font-weight:700; color:#fff; }
+      #pipe .head p { font-size:30px; color:var(--term-dim); margin-top:6px; }
+      .pcol { position:absolute; top:186px; height:430px; background:#111b2e; border:1px solid #22314d; border-radius:14px; overflow:hidden; }
+      .pcol .ph { height:60px; display:flex; align-items:center; gap:10px; padding:0 16px; background:#0d1626; border-bottom:1px solid #22314d; }
+      .pcol .ph .n { font-family:"Noto Sans Mono",monospace; font-size:28px; font-weight:700; color:var(--ground); background:var(--teal); border-radius:6px; padding:2px 8px; }
+      .pcol .ph .nm { font-size:28px; font-weight:700; color:#fff; }
+      .pcol .pj { padding:10px 16px; border-bottom:1px solid #1c2a44; }
+      .pcol .pj:last-child { border-bottom:none; }
+      .pcol .pj .jn { font-family:"Noto Sans Mono",monospace; font-size:16.5px; color:var(--term-ink); display:flex; align-items:center; gap:8px; }
+      .pcol .pj .st { font-weight:700; font-size:15px; }
+      .st.ok { color:var(--term-ok); } .st.warn { color:var(--amber); } .st.fail { color:var(--term-err); }
+      .pcol .pj .jd { font-size:14.5px; color:var(--term-dim); margin-top:3px; }
+      #pipe .run { position:absolute; left:72px; top:648px; width:1776px; background:#111b2e; border:1px solid #22314d; border-radius:14px; padding:22px 28px; }
+      #pipe .run .rt { font-size:30px; font-weight:700; color:#fff; }
+      #pipe .run .rt .mono { font-family:"Noto Sans Mono",monospace; color:var(--teal); }
+      #pipe .run .rd { font-size:28px; color:var(--term-dim); margin-top:8px; line-height:1.5; }
+      #pipe .run .rd b { color:var(--term-ink); }
+      #pipe .footer { position:absolute; left:72px; bottom:44px; font-size:30px; color:var(--term-dim); }
+      #pipe .footer b { color:var(--terra); }
+
+      /* ---------- DOCS (documentación + plan 20 semanas) ---------- */
+      #docs { background:var(--app-bg); color:var(--ink); }
+      #docs .head { position:absolute; left:96px; top:64px; }
+      #docs .head h2 { font-size:52px; font-weight:700; color:var(--nav); }
+      #docs .head p { font-size:30px; color:var(--muted); margin-top:8px; }
+      .dcard { position:absolute; background:var(--card); border:1px solid var(--line); border-radius:16px;
+        box-shadow:0 8px 22px rgba(33,37,41,.08); padding:26px 28px; }
+      .dcard .ct { display:flex; align-items:baseline; gap:12px; }
+      .dcard h3 { font-size:30px; font-weight:700; color:var(--nav); }
+      .dcard .cn { font-family:"Noto Sans Mono",monospace; font-size:28px; font-weight:700; color:var(--terra); }
+      .dcard p { font-size:28px; line-height:1.5; color:var(--muted); margin-top:10px; }
+      #docs .plan { position:absolute; left:96px; top:560px; width:1728px; }
+      #docs .plan .pt { font-size:30px; font-weight:700; color:var(--nav); margin-bottom:16px; }
+      #docs .plan .pt b { color:var(--terra); }
+      #docs .phases { display:flex; gap:14px; }
+      #docs .phase { flex:1; background:var(--card); border:1px solid var(--line); border-top:6px solid var(--teal); border-radius:12px; padding:18px 20px; }
+      #docs .phase:nth-child(2) { border-top-color:var(--amber); }
+      #docs .phase:nth-child(3) { border-top-color:var(--terra); }
+      #docs .phase:nth-child(4) { border-top-color:var(--nav); }
+      #docs .phase:nth-child(5) { border-top-color:#7a5ea8; }
+      #docs .phase .fw { font-family:"Noto Sans Mono",monospace; font-size:28px; font-weight:700; color:var(--muted); }
+      #docs .phase .ft { font-size:28px; font-weight:700; color:var(--ink); margin-top:6px; line-height:1.3; }
+      #docs .footer { position:absolute; left:96px; bottom:56px; font-size:30px; color:var(--muted); }
+      #docs .footer b { color:var(--terra); }
+
+      /* ---------- ARCH ---------- */
+      #arch { background: var(--ground); }
+      #archGrid { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.05) 1.5px, transparent 1.5px); background-size: 44px 44px; opacity: .5; }
+      .node { position: absolute; top: 380px; width: 330px; height: 216px; background: #101b2e; border: 1px solid #223349; border-radius: 14px; padding: 22px 24px; opacity: 0; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+      .node .glyph { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+      .node h3 { color: #fff; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+      .node p { color: #8b98a5; font-size: 28px; margin-top: 6px; line-height: 1.35; }
+      #node1 { left: 150px; } #node2 { left: 795px; } #node3 { left: 1440px; }
+      #node1 .glyph { background: rgba(221,0,49,.16); } #node2 .glyph { background: rgba(109,179,63,.16); } #node3 .glyph { background: rgba(51,103,145,.22); }
+      #wires { position: absolute; inset: 0; }
+      .wlabel { position: absolute; top: 471px; font-family: "Noto Sans Mono", monospace; font-size: 28px; color: #8b98a5; background: var(--ground); padding: 0 10px; opacity: 0; }
+      #wl1 { left: 527px; } #wl2 { left: 1222px; }
+      #chipRow { position: absolute; left: 0; right: 0; top: 700px; display: flex; justify-content: center; gap: 16px; }
+      .chip { height: 52px; border-radius: 26px; background: #101b2e; border: 1px solid #223349; color: #c7d2da; font-size: 29px; font-weight: 600; display: flex; align-items: center; gap: 10px; padding: 0 22px; opacity: 0; }
+      .chip i { width: 10px; height: 10px; border-radius: 50%; }
+      #deployed { position: absolute; left: 1258px; top: 782px; background: rgba(91,208,138,.14); border: 1px solid rgba(91,208,138,.5); color: var(--term-ok); border-radius: 999px; padding: 7px 16px; font-size: 28px; font-weight: 700; opacity: 0; display: flex; align-items: center; gap: 9px; }
+      #deployed .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--term-ok); display: inline-block; }
+      #claim { position: absolute; left: 0; right: 0; top: 130px; text-align: center; color: #fff; font-size: 64px; font-weight: 700; letter-spacing: -0.02em; opacity: 0; z-index: 5; }
+      #claim em { font-style: normal; color: var(--terra); }
+
+      /* ---------- END ---------- */
+      #end { background: var(--ground); display: flex; align-items: center; justify-content: center; }
+      #endInner { text-align: center; }
+      #endMark { color: #fff; font-size: 104px; font-weight: 700; letter-spacing: -0.03em; opacity: 0; display: flex; align-items: center; justify-content: center; gap: 26px; }
+      #endMark .sq { width: 54px; height: 54px; border-radius: 12px; background: var(--terra); display: inline-block; }
+      #endTag { color: #8b98a5; font-size: 40px; margin-top: 18px; opacity: 0; }
+      #endChips { margin-top: 40px; display: flex; justify-content: center; gap: 12px; }
+      #endChips .chip { height: 52px; font-size: 29px; padding: 0 20px; }
+      #endMeta { margin-top: 46px; color: #8b98a5; font-size: 28px; letter-spacing: .08em; opacity: 0; }
+    </style>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="123" data-width="1920" data-height="1080">
+      <audio id="sfx-bed.wav-0" class="clip" data-start="0" data-duration="123" src="assets/audio/bed.wav" data-volume="0.45"></audio>
+      <audio id="sfx-whoosh.wav-0.15" class="clip" data-start="0.15" data-duration="0.6" src="assets/audio/whoosh.wav" data-volume="0.7"></audio>
+      <audio id="sfx-click.wav-7.2" class="clip" data-start="7.2" data-duration="0.1" src="assets/audio/click.wav" data-volume="0.8"></audio>
+      <audio id="sfx-whoosh2.wav-24.3" class="clip" data-start="24.3" data-duration="0.55" src="assets/audio/whoosh2.wav" data-volume="0.55"></audio>
+      <audio id="sfx-whoosh.wav-45.3" class="clip" data-start="45.3" data-duration="0.6" src="assets/audio/whoosh.wav" data-volume="0.68"></audio>
+      <audio id="sfx-whoosh2.wav-46.35" class="clip" data-start="46.35" data-duration="0.55" src="assets/audio/whoosh2.wav" data-volume="0.6"></audio>
+      <audio id="sfx-whoosh.wav-54.2" class="clip" data-start="54.2" data-duration="0.6" src="assets/audio/whoosh.wav" data-volume="0.6"></audio>
+      <audio id="sfx-whoosh2.wav-72.0" class="clip" data-start="72.0" data-duration="0.55" src="assets/audio/whoosh2.wav" data-volume="0.6"></audio>
+      <audio id="sfx-whoosh.wav-90.0" class="clip" data-start="90.0" data-duration="0.6" src="assets/audio/whoosh.wav" data-volume="0.68"></audio>
+      <audio id="sfx-whoosh2.wav-104.0" class="clip" data-start="104.0" data-duration="0.55" src="assets/audio/whoosh2.wav" data-volume="0.6"></audio>
+      <audio id="sfx-whoosh.wav-114.0" class="clip" data-start="114.0" data-duration="0.5" src="assets/audio/whoosh.wav" data-volume="0.5"></audio>
+
+      <!-- ============ SPLIT 0–50 ============ -->
+      <section id="split" class="clip" data-start="0" data-duration="50">
+        <div id="panelApp">
+          <div id="navbar" data-layout-ignore>
+            <div id="chipApp1" class="appChip"><i></i>Pod backend · Running</div>
+            <div id="chipApp2" class="appChip"><i></i>Pod frontend · Running</div>
+            <div class="burger"><i></i><i></i><i></i></div>
+            <div class="brand">
+              <svg viewBox="0 0 20 20"><rect x="1" y="2" width="5" height="16" rx="1.5" fill="#fff" opacity=".95"/><rect x="8" y="2" width="5" height="10" rx="1.5" fill="#fff" opacity=".75"/><rect x="15" y="2" width="4" height="13" rx="1.5" fill="#fff" opacity=".55"/></svg>
+              TaskBoard
+            </div>
+            <div class="spacer"></div>
+            <div id="searchBox" class="search" data-layout-ignore>Buscar…</div>
+            <div class="ibtn"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><line x1="10.5" y1="10.5" x2="14" y2="14"/></svg></div>
+            <div class="ibtn"><svg viewBox="0 0 16 16"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></div>
+            <div class="avatar" data-layout-ignore>L</div>
+          </div>
+
+          <div id="board" data-layout-allow-occlusion data-layout-ignore>
+            <div class="col" style="left:20px">
+              <header><b>To Do</b><div class="cnt" id="cntTodo" data-layout-ignore style="background:var(--teal)"><span class="a">3</span><span class="b" style="transform:translateY(100%)">4</span></div><div class="grip"></div></header>
+              <footer><span class="plusc">+</span> Nueva Tarea</footer>
+            </div>
+            <div class="col" style="left:404px">
+              <header><b>In Progress</b><div class="cnt" id="cntProg" data-layout-ignore style="background:var(--amber)"><span class="a">1</span><span class="b" style="transform:translateY(100%)">2</span></div><div class="grip"></div></header>
+              <footer><span class="plusc">+</span> Nueva Tarea</footer>
+            </div>
+            <div class="col" style="left:788px">
+              <header><b>Done</b><div class="cnt" id="cntDone" data-layout-ignore style="background:var(--green)"><span class="a">3</span><span class="b" style="transform:translateY(100%)">4</span></div><div class="grip"></div></header>
+              <footer><span class="plusc">+</span> Nueva Tarea</footer>
+            </div>
+
+            <div class="tcard" id="c1" style="left:32px;top:78px"><div class="grip6"><i></i><i></i><i></i><i></i><i></i><i></i></div><h4>Revisar PR #42</h4><p>Review del merge request</p><div class="meta"><span class="tag teal"><i></i>codigo</span><span class="due">20/12/2026</span></div></div>
+            <div class="tcard" style="left:32px;top:196px"><div class="grip6"><i></i><i></i><i></i><i></i><i></i><i></i></div><h4>Actualizar README</h4><p>Documentar endpoints nuevos</p><div class="meta"><span class="tag teal"><i></i>docs</span><span class="due">24/12/2026</span></div></div>
+            <div class="tcard" style="left:32px;top:314px"><div class="grip6"><i></i><i></i><i></i><i></i><i></i><i></i></div><h4>Diseñar logotipo</h4><p>Banner para la demo</p><div class="meta"><span class="tag teal"><i></i>diseño</span><span class="due">28/12/2026</span></div></div>
+            <div id="ghost" style="position:absolute;left:416px;top:78px;width:346px;height:108px;border:2px dashed #ced4da;border-radius:8px;background:rgba(206,212,218,.18);opacity:0"></div>
+            <div class="tcard" id="ipCard" data-layout-allow-overlap style="left:416px;top:78px"><div class="grip6"><i></i><i></i><i></i><i></i><i></i><i></i></div><h4>Tests de k6</h4><p>Ejecutar smoke y load</p><div class="meta"><span class="tag amber"><i></i>test</span><span class="tag amber"><i></i>rendimiento</span><span class="due">22/12/2026</span></div></div>
+            <div class="tcard" style="left:800px;top:78px"><div class="grip6"><i></i><i></i><i></i><i></i><i></i><i></i></div><h4>Deploy a k3s</h4><p>Aplicar manifiestos con Flux</p><div class="meta"><span class="tag amber"><i></i>devops</span><span class="due late">10/12/2026</span></div></div>
+            <div class="tcard" style="left:800px;top:196px"><div class="grip6"><i></i><i></i><i></i><i></i><i></i><i></i></div><h4>Corregir ETag 412</h4><p>Manejar conflictos de versión</p><div class="meta"><span class="tag red"><i></i>bug</span><span class="due late">11/12/2026</span></div></div>
+            <div class="tcard" style="left:800px;top:314px"><div class="grip6"><i></i><i></i><i></i><i></i><i></i><i></i></div><h4>Configurar Flux</h4><p>GitOps en el clúster</p><div class="meta"><span class="tag amber"><i></i>gitops</span><span class="tag amber"><i></i>devops</span><span class="due late">09/12/2026</span></div></div>
+
+            <div class="tcard" id="cardDemo" data-layout-allow-occlusion data-layout-allow-overlap style="left:32px;top:432px;opacity:0"><div class="grip6"><i></i><i></i><i></i><i></i><i></i><i></i></div><h4>Preparar demo</h4><p>Grabar la demo del video</p><div class="meta"><span class="tag amber"><i></i>demo</span><span class="tag amber"><i></i>urgente</span><span class="due">19/12/2026</span></div><div class="ring" id="ringDemo"></div><div class="ring err" id="ringErr"></div></div>
+
+            <div id="modalWrap" data-layout-allow-occlusion data-layout-ignore>
+              <div id="modalDim"></div>
+              <div id="modal">
+                <header>Crear nueva tarea<div class="x">×</div></header>
+                <div class="body">
+                  <label>Título:</label>
+                  <div class="field" id="fTitle"><span id="titleTxt"></span><span class="caret" id="caret" style="opacity:0"></span></div>
+                  <label>Descripción:</label>
+                  <div class="hint">Opcional. Describe los detalles de la tarea.</div>
+                  <div class="field" style="height:76px;align-items:flex-start;padding-top:10px"></div>
+                  <label>Fecha límite:</label>
+                  <div class="field date"><span>dd/mm/aaaa</span><svg width="16" height="16" viewBox="0 0 16 16" stroke="#adb5bd" fill="none" stroke-width="1.6"><rect x="1.5" y="2.5" width="13" height="12" rx="2"/><line x1="1.5" y1="6.5" x2="14.5" y2="6.5"/><line x1="5" y1="1" x2="5" y2="4"/><line x1="11" y1="1" x2="11" y2="4"/></svg></div>
+                </div>
+                <div class="foot"><div class="btn" id="btnClose">Cerrar</div><div class="btn" id="btnSave">Guardar cambios</div></div>
+              </div>
+            </div>
+
+            <div id="toast" data-layout-ignore><div class="ico">!</div><div>Conflicto 412 — «Preparar demo»<small>Otro editor guardó una versión más reciente. Recarga e inténtalo de nuevo.</small></div></div>
+          </div>
+        </div>
+
+        <div id="divider"></div>
+        <div id="topChip" data-layout-ignore>TASKBOARD · DE LA APP AL CLÚSTER</div>
+
+        <div id="panelTerm" data-layout-ignore data-hold>
+          <div id="termBar"><i></i><i></i><i></i><span>lira@k3s-server: ~</span></div>
+          <div id="termView"><div id="termScroll"></div></div>
+          <svg id="spark" viewBox="0 0 420 110"><text x="12" y="20" font-family="Noto Sans Mono, monospace" font-size="12" fill="#7c8a96">RPS · 50 VUs · 45 s</text><path id="sparkPath" d="M14 88 L54 70 L94 78 L134 56 L174 63 L214 44 L254 54 L294 36 L334 48 L374 30 L406 40" fill="none" stroke="#5bd08a" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </div>
+      </section>
+      <!-- ============ FEAT 46–54.6 ============ -->
+      <section id="feat" class="clip" data-start="46" data-duration="8.6" data-hold>
+        <div class="head" data-layout-allow-overlap>
+          <h2>El frontend, a fondo</h2>
+          <p>Angular 21 · standalone components · señales · drag &amp; drop nativo</p>
+        </div>
+        <div class="colLabel" style="left:96px; top:180px">Tablero · CdkDrag / CdkDropList</div>
+        <div class="fcard" id="fc1" style="left:96px; top:220px; width:850px; height:104px">
+          <span class="grip">⠿</span>
+          <div><div class="t">Arrastrar y soltar tareas</div><div class="m">columnas To Do · In Progress · Done</div></div>
+          <span class="ftag">CDK</span>
+        </div>
+        <div class="fcard" id="fc2" style="left:96px; top:336px; width:850px; height:104px">
+          <span class="grip">✎</span>
+          <div><div class="t">Crear y editar tareas</div><div class="m">modal con validación y fecha límite</div></div>
+          <span class="ftag">RxJS</span>
+        </div>
+        <div class="fcard" id="fc3" style="left:96px; top:452px; width:850px; height:104px">
+          <span class="grip">◈</span>
+          <div><div class="t">Etiquetas y filtros</div><div class="m">chips múltiples, filtro combinado</div></div>
+          <span class="ftag">signals</span>
+        </div>
+        <div class="fcard" id="fc4" style="left:96px; top:568px; width:850px; height:104px">
+          <span class="grip">▦</span>
+          <div><div class="t">Gráficos de progreso</div><div class="m">Chart.js + ng2-charts por estado</div></div>
+          <span class="ftag">Chart.js</span>
+        </div>
+        <div class="fcard" id="fc5" style="left:96px; top:684px; width:850px; height:104px">
+          <span class="grip">⟳</span>
+          <div><div class="t">Historial de cambios</div><div class="m">auditoría por tarea, en vivo</div></div>
+          <span class="ftag">REST</span>
+        </div>
+        <div class="colLabel" style="left:990px; top:180px">Detalles</div>
+        <div class="fchip" id="fd1" style="left:990px; top:220px; width:834px; height:64px"><span class="dot"></span><span class="t">Modo claro / oscuro</span><span class="m">sistema + localStorage</span></div>
+        <div class="fchip" id="fd2" style="left:990px; top:298px; width:834px; height:64px"><span class="dot"></span><span class="t">Accesibilidad</span><span class="m">aria-live · teclado · focos visibles</span></div>
+        <div class="fchip" id="fd3" style="left:990px; top:376px; width:834px; height:64px"><span class="dot"></span><span class="t">Señales + computed</span><span class="m">estado reactivo sin boilerplate</span></div>
+        <div class="side" id="fside" style="left:990px; top:468px; width:834px; height:320px">
+          <h3>Sin recargar nada</h3>
+          <p>Cada acción viaja a la API con <span class="k">ETag</span>: si otra persona editó antes, el servidor responde <span class="k">412</span> y la interfaz lo avisa. Todo se recalcula al soltar.</p>
+        </div>
+        <div class="footer" id="ffooter">Drag &amp; drop nativo de Angular CDK — <b>sin librerías externas</b></div>
+      </section>
+
+      <!-- ============ BACK 54.2–72.6 ============ -->
+      <section id="back" class="clip" data-start="54.2" data-duration="18.4" data-hold>
+        <div class="head" data-layout-allow-overlap>
+          <h2>Backend hexagonal</h2>
+          <p>Spring Boot 4.1.0 · Java 21 · el dominio al centro</p>
+        </div>
+        <div class="hcard" id="hcard1" style="left:96px; top:196px; width:560px; height:316px">
+          <div class="bar" style="background:#d96c2c"></div>
+          <h3>domain</h3><div class="sub">el corazón: entidades y reglas</div>
+          <ul><li>Task · Tag · HistoryTask</li><li>value objects e invariantes</li><li>sin Spring ni JPA</li></ul>
+        </div>
+        <div class="hcard" id="hcard2" style="left:680px; top:196px; width:560px; height:316px">
+          <div class="bar" style="background:#e7a84e"></div>
+          <h3>application</h3><div class="sub">casos de uso y puertos</div>
+          <ul><li>puertos de entrada y salida</li><li>orquestación de casos de uso</li><li>contratos del adaptador</li></ul>
+        </div>
+        <div class="hcard" id="hcard3" style="left:1264px; top:196px; width:560px; height:316px">
+          <div class="bar" style="background:#3e8e7e"></div>
+          <h3>infrastructure</h3><div class="sub">adaptadores del mundo real</div>
+          <ul><li>Spring Data JPA · PostgreSQL</li><li>controladores REST</li><li>MapStruct · Jackson</li></ul>
+        </div>
+        <div class="acard" id="ac1" style="left:96px; top:548px; width:420px; height:252px">
+          <h4>API REST</h4>
+          <p><span class="mono">/api/tasks · /api/tags<br/>/api/history</span></p>
+          <p style="margin-top:10px">versionado optimista con ETag — conflicto <span class="mono" style="color:#ff7a6b">412</span></p>
+        </div>
+        <div class="acard" id="ac2" style="left:536px; top:548px; width:420px; height:252px">
+          <h4>OpenAPI 3.1 + Scalar</h4>
+          <p><span class="mono">/v3/api-docs</span></p>
+          <p style="margin-top:10px">docs interactivas generadas · spec versionada en <span class="mono">api-taskboard/</span></p>
+        </div>
+        <div class="acard" id="ac3" style="left:976px; top:548px; width:420px; height:252px">
+          <h4>Persistencia</h4>
+          <p>Spring Data JPA · PostgreSQL 16</p>
+          <p style="margin-top:10px">esquema en <span class="mono">init.sql</span> · tests con <span class="mono">Testcontainers</span></p>
+        </div>
+        <div class="acard" id="ac4" style="left:1416px; top:548px; width:420px; height:252px">
+          <h4>Calidad</h4>
+          <p>JUnit 5 · Mockito · Pact</p>
+          <p style="margin-top:10px"><span class="mono">mvn clean verify</span> en cada pipeline</p>
+        </div>
+        <div class="footer" id="bfooter">puertos y adaptadores: <b>el dominio no conoce la infraestructura</b></div>
+      </section>
+
+      <!-- ============ PIPE 72–90.6 ============ -->
+      <section id="pipe" class="clip" data-start="72" data-duration="18.6" data-hold>
+        <div class="head" data-layout-allow-overlap>
+          <h2>El pipeline, a fondo</h2>
+          <p>6 etapas · jobs modulares en <span style="font-family:'Noto Sans Mono',monospace">ci/</span> — cada push recorre todo</p>
+        </div>
+        <div class="pcol" style="left:72px; width:286px">
+          <div class="ph"><span class="n">1</span><span class="nm">build</span></div>
+          <div class="pj" data-layout-ignore><div class="jn">backend:build <span class="st ok">√</span></div><div class="jd">Maven · Temurin 21</div></div>
+          <div class="pj" data-layout-ignore><div class="jn">frontend:build <span class="st ok">√</span></div><div class="jd">Node 22 · production</div></div>
+        </div>
+        <div class="pcol" style="left:370px; width:286px">
+          <div class="ph"><span class="n">2</span><span class="nm">test</span></div>
+          <div class="pj" data-layout-ignore><div class="jn">backend:test <span class="st ok">√</span></div><div class="jd">Testcontainers · Docker-in-Docker</div></div>
+          <div class="pj" data-layout-ignore><div class="jn">frontend:test <span class="st warn">▲</span></div><div class="jd">Vitest · allow_failure</div></div>
+          <div class="pj" data-layout-ignore><div class="jn">test:e2e <span class="st ok">√</span></div><div class="jd">Playwright</div></div>
+        </div>
+        <div class="pcol" style="left:668px; width:286px">
+          <div class="ph"><span class="n">3</span><span class="nm">docker</span></div>
+          <div class="pj" data-layout-ignore><div class="jn">docker:backend <span class="st ok">√</span></div><div class="jd">buildx · push al registry</div></div>
+          <div class="pj" data-layout-ignore><div class="jn">docker:frontend <span class="st ok">√</span></div><div class="jd">buildx · push al registry</div></div>
+        </div>
+        <div class="pcol" style="left:966px; width:286px">
+          <div class="ph"><span class="n">4</span><span class="nm">integration</span></div>
+          <div class="pj" data-layout-ignore><div class="jn">frontend:publish-pact <span class="st warn">▲</span></div><div class="jd">pact-broker publish</div></div>
+          <div class="pj" data-layout-ignore><div class="jn">backend:verify-pact <span class="st ok">√</span></div><div class="jd">contratos consumer-driven</div></div>
+        </div>
+        <div class="pcol" style="left:1264px; width:286px">
+          <div class="ph"><span class="n">5</span><span class="nm">performance</span></div>
+          <div class="pj" data-layout-ignore><div class="jn">performance:smoke <span class="st ok">√</span></div><div class="jd">k6 en k3s · VUS 5 · 30 s</div></div>
+        </div>
+        <div class="pcol" style="left:1562px; width:286px">
+          <div class="ph"><span class="n">6</span><span class="nm">cleanup</span></div>
+          <div class="pj" data-layout-ignore><div class="jn">clean_all_database <span class="st ok">√</span></div><div class="jd">postgres:16-alpine</div></div>
+          <div class="pj" data-layout-ignore><div class="jn">clean_dead_pods <span class="st ok">√</span></div><div class="jd">kubectl · pods Finished</div></div>
+          <div class="pj" data-layout-ignore><div class="jn">clean_cache <span class="st ok">√</span></div><div class="jd">MinIO mc · bucket gitlab-cache</div></div>
+        </div>
+        <div class="run" id="prun">
+          <div class="rt">Pipeline real <span class="mono">#2846288214</span></div>
+          <div class="rd">18 jobs · 18m 25s · <b style="color:#e7a84e">▲ advertencia</b></div>
+          <div class="rd">runner k3s · caché S3 en MinIO (<b>bucket gitlab-cache</b>) · smoke k6 contra el backend del clúster</div>
+        </div>
+        <div class="footer" id="pfooter">de <b>git push</b> a imágenes publicadas: todo automatizado, todo reproducible</div>
+      </section>
+
+      <!-- ============ DOCS 104–114.6 ============ -->
+      <section id="docs" class="clip" data-start="104" data-duration="10.6" data-hold>
+        <div class="head" data-layout-allow-overlap>
+          <h2>Documentación y método</h2>
+          <p>62 archivos en <span style="font-family:'Noto Sans Mono',monospace">docs/</span> + spec OpenAPI — PRINCE2 adaptado</p>
+        </div>
+        <div class="dcard" id="dc1" style="left:96px; top:196px; width:414px; height:300px">
+          <div class="ct"><h3>docs-project</h3><span class="cn">21</span></div>
+          <p>Documentación del proyecto y seguimiento semanal, semana a semana.</p>
+        </div>
+        <div class="dcard" id="dc2" style="left:534px; top:196px; width:414px; height:300px">
+          <div class="ct"><h3>prince2</h3><span class="cn">18</span></div>
+          <p>Gestión PRINCE2 adaptada a proyecto unipersonal: inicios, cierres y riesgos.</p>
+        </div>
+        <div class="dcard" id="dc3" style="left:972px; top:196px; width:414px; height:300px">
+          <div class="ct"><h3>resources</h3><span class="cn">23</span></div>
+          <p>22 guías técnicas por área — backend, frontend, CI/CD, k3s, seguridad — más enlaces útiles.</p>
+        </div>
+        <div class="dcard" id="dc4" style="left:1410px; top:196px; width:414px; height:300px">
+          <div class="ct"><h3>api-taskboard</h3><span class="cn">2</span></div>
+          <p>OpenAPI 3.1 en JSON y documentación Markdown de la API REST.</p>
+        </div>
+        <div class="plan" id="dplan">
+          <div class="pt">Plan de estudio de <b>20 semanas</b> — 5 fases</div>
+          <div class="phases">
+            <div class="phase"><div class="fw">F1 · S1–4</div><div class="ft">Fundamentos y primera versión</div></div>
+            <div class="phase"><div class="fw">F2 · S5–8</div><div class="ft">Docker · hexagonal · CI/CD</div></div>
+            <div class="phase"><div class="fw">F3 · S9–12</div><div class="ft">k3s · GitOps</div></div>
+            <div class="phase"><div class="fw">F4 · S13–16</div><div class="ft">Seguridad · IaC · docs</div></div>
+            <div class="phase"><div class="fw">F5 · S17–20</div><div class="ft">Extensiones y cierre</div></div>
+          </div>
+        </div>
+        <div class="footer" id="dfooter">documentar es parte del desarrollo — <b>no después</b></div>
+      </section>
+
+      <!-- ============ ARCH 90–104.6 ============ -->
+      <section id="arch" class="clip" data-start="90" data-duration="14.6" data-hold data-layout-allow-occlusion>
+        <div id="archGrid"></div>
+        <svg id="wires" viewBox="0 0 1920 1080">
+          <line id="wire1" x1="480" y1="488" x2="795" y2="488" stroke="#3d5871" stroke-width="2.5" stroke-dasharray="315" stroke-dashoffset="315"/>
+          <line id="wire2" x1="1125" y1="488" x2="1440" y2="488" stroke="#3d5871" stroke-width="2.5" stroke-dasharray="315" stroke-dashoffset="315"/>
+          <line id="wiredot" x1="480" y1="488" x2="520" y2="488" stroke="#d96c2c" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 301" stroke-dashoffset="0" opacity="0"/>
+        </svg>
+        <div class="wlabel" id="wl1">REST · ETags</div>
+        <div class="wlabel" id="wl2">GitOps</div>
+
+        <div class="node" id="node1">
+          <div class="glyph"><svg width="24" height="24" viewBox="0 0 24 24" fill="#dd0031"><path d="M12 2 2 5.5 3.6 18.7 12 22l8.4-3.3L22 5.5 12 2zm0 3.2 5.2 11h-2.2l-1.1-2.7h-3.8L9 16.2H6.8L12 5.2zm1.7 6.6L12 7.6l-1.7 4.2h3.4z"/></svg></div>
+          <h3>Angular</h3><p>SPA en el navegador</p>
+        </div>
+        <div class="node" id="node2">
+          <div class="glyph"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6db33f" stroke-width="2"><path d="M6 3h12M12 3v8m0 0 7 7a3.5 3.5 0 1 1-5 0l-7-7"/><circle cx="8" cy="17" r="3.5"/></svg></div>
+          <h3>Spring Boot</h3><p>API REST hexagonal · PostgreSQL</p>
+        </div>
+        <div class="node" id="node3">
+          <div class="glyph"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5aa0d8" stroke-width="1.8"><circle cx="12" cy="4" r="1.8"/><circle cx="5" cy="17" r="1.8"/><circle cx="19" cy="17" r="1.8"/><circle cx="12" cy="12" r="2.4"/><path d="M12 5.8v3.8M10.2 13.6 6.4 15.9M13.8 13.6l3.8 2.3"/></svg></div>
+          <h3>k3s + Flux</h3><p>GitOps · Traefik · replicas: 3</p>
+        </div>
+        <div id="claim">Todo lo que tocaste, <em>ya corre</em> en producción.</div>
+
+        <div id="chipRow">
+          <div class="chip"><i style="background:#fc6d26"></i>GitLab CI/CD</div>
+          <div class="chip"><i style="background:#6db33f"></i>Kaniko → MinIO</div>
+          <div class="chip"><i style="background:#2496ed"></i>PostgreSQL</div>
+          <div class="chip"><i style="background:#5bd08a"></i>k6</div>
+          <div class="chip"><i style="background:#d96c2c"></i>Traefik</div>
+        </div>
+        <div id="deployed"><span class="dot"></span>DEPLOYED</div>
+      </section>
+
+      <!-- ============ END 114–123 ============ -->
+      <section id="end" class="clip" data-start="114" data-duration="9">
+        <div id="endInner">
+          <div id="endMark" data-layout-allow-overlap><span class="sq"></span><span>TaskBoard</span></div>
+          <div id="endTag">De la app al clúster — en cada commit.</div>
+          <div id="endChips">
+            <div class="chip">Angular</div><div class="chip">Spring Boot</div><div class="chip">PostgreSQL</div>
+            <div class="chip">k3s + Flux</div><div class="chip">k6</div><div class="chip">GitLab CI/CD</div>
+            <div class="chip">plan · 20 semanas</div>
+          </div>
+          <div id="endMeta">github.com/TapuLira-afk/Project-2026</div>
+        </div>
+      </section>
+    </div>
+    <script>
+      const T = window.gsap.timeline({ paused: true });
+      const Q = (s, r) => (r || document).querySelector(s);
+
+      /* ================= S0 · 0–3.5  hook ================= */
+      T.fromTo("#panelApp", { x: -620 }, { x: 0, duration: 0.95, ease: "power3.out" }, 0.05);
+      T.fromTo("#panelTerm", { x: 640 }, { x: 0, duration: 0.95, ease: "power3.out" }, 0.05);
+      T.fromTo("#divider", { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.7, ease: "power2.out" }, 0.5);
+      T.fromTo("#topChip", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 1.1);
+      T.to("#topChip", { opacity: 0, y: -14, duration: 0.5, ease: "power2.in" }, 3.0);
+      T.fromTo(".col", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.09, ease: "power2.out" }, 0.75);
+      T.fromTo(".tcard", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.07, ease: "power2.out" }, 1.0);
+      T.set("#termView", { scrollTop: 0 }, 0);
+
+      /* ---- terminal engine: prebuilt lines, seek-safe ---- */
+      const scrollEl = Q("#termScroll");
+      const viewEl = Q("#termView");
+      /* 36 lines x 30px = 1080px of content + 160px bottom padding inside a
+         1036px view; the spark chart (view-y ~906..1016) would cover the last
+         k6 lines, so at 41.0 the view lifts 190px, putting them above it. */
+      const SCROLL_T = [
+        { t: 41.0, from: 0, to: 190, d: 0.7 }
+      ];
+      function p2io(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+      function syncScroll(t) {
+        let y = 0;
+        for (let i = 0; i < SCROLL_T.length; i++) {
+          const s = SCROLL_T[i];
+          if (t < s.t) break;
+          const p = Math.min(1, (t - s.t) / s.d);
+          y = s.from + (s.to - s.from) * p2io(p);
+        }
+        viewEl.scrollTop = y;
+      }
+      T.eventCallback("onUpdate", function () { syncScroll(T.time()); });
+      function line(html, opts) {
+        opts = opts || {};
+        const el = document.createElement("div");
+        el.className = "tline" + (opts.cls ? " " + opts.cls : "");
+        el.innerHTML = html;
+        scrollEl.appendChild(el);
+        return el;
+      }
+      function cmd(text) {
+        const el = line('<span class="pr">$ </span><span class="body"></span>');
+        return { el: el, body: Q(".body", el) };
+      }
+      function out(text, cls) {
+        return line(text, { cls: cls });
+      }
+      function typeCmd(el, t, dur, text) {
+        T.set(el, { innerHTML: "" }, t);
+        for (let i = 1; i <= text.length; i++) {
+          const step = text.slice(0, i);
+          T.to(el, { duration: 0.001, innerHTML: step, immediateRender: false }, t + (dur * i) / text.length);
+        }
+      }
+      function revealLine(el, t, d) {
+        T.to(el, { opacity: 1, duration: d || 0.18, ease: "none" }, t);
+      }
+
+      /* S0 lines */
+      const s0 = cmd("kubectl get pods -n taskboard");
+      T.set(s0.el, { opacity: 1 }, 0.5);
+      typeCmd(s0.body, 0.55, 1.0, "kubectl get pods -n taskboard");
+      revealLine(out('<span class="d">NAME                              READY   STATUS    RESTARTS   AGE</span>'), 1.7);
+      revealLine(out('taskboard-backend-6d9f7c-x2vq4  1/1  <span class="g">Running</span>  0  4m12s'), 1.85);
+      revealLine(out('taskboard-backend-6d9f7c-k7p2m  1/1  <span class="g">Running</span>  0  4m12s'), 1.95);
+      revealLine(out('taskboard-backend-6d9f7c-q9rt5  1/1  <span class="g">Running</span>  0  4m11s'), 2.05);
+      revealLine(out('taskboard-frontend-77c4d9-mz3tp 1/1  <span class="g">Running</span>  0  4m09s'), 2.15);
+      revealLine(out('taskboard-frontend-77c4d9-b4wn8 1/1  <span class="g">Running</span>  0  4m09s'), 2.25);
+      revealLine(out('taskboard-frontend-77c4d9-j2hc6 1/1  <span class="g">Running</span>  0  4m08s'), 2.35);
+      revealLine(out('taskboard-db-5f8b6d-k1nq8       1/1  <span class="g">Running</span>  0  4m10s'), 2.45);
+
+      /* ================= S1 · 3.5–10  create ================= */
+      T.to("#ringDemo", { opacity: 0 }, 3.5);
+      T.to("#modalDim", { opacity: 1, duration: 0.35, ease: "power2.out" }, 4.0);
+      T.fromTo("#modal", { y: 46, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 4.05);
+      T.set("#caret", { opacity: 1 }, 4.9);
+      /* caret blink via sets */
+      for (let i = 0; i < 6; i++) T.set("#caret", { opacity: i % 2 ? 1 : 0.15 }, 5.0 + i * 0.4);
+      T.to("#fTitle", { borderColor: "#3e8e7e", boxShadow: "0 0 0 3px rgba(62,142,126,.18)", duration: 0.25 }, 4.9);
+      typeCmd(Q("#titleTxt"), 5.3, 1.5, "Preparar demo");
+      T.set("#caret", { opacity: 0 }, 6.9);
+      T.to("#btnSave", { backgroundColor: "#3e8e7e", duration: 0.3 }, 7.0);
+      /* click */
+      T.to("#btnSave", { scale: 0.94, duration: 0.08, ease: "power1.in" }, 7.2);
+      T.to("#btnSave", { scale: 1, duration: 0.14, ease: "power1.out" }, 7.28);
+      T.to("#modalDim", { opacity: 0, duration: 0.3 }, 7.45);
+      T.to("#modal", { y: 30, opacity: 0, duration: 0.3, ease: "power2.in" }, 7.45);
+      /* terminal: POST */
+      const s1 = cmd("curl -X POST api.local/api/tasks -d '{\"title\":\"Preparar demo\"}'");
+      T.set(s1.el, { opacity: 1 }, 5.4);
+      typeCmd(s1.body, 5.45, 1.3, "curl -X POST api.local/api/tasks -d '{\"title\":\"Preparar demo\"}'");
+      revealLine(out('<span class="d">&gt;</span> <span class="g">HTTP/1.1 201 Created</span>'), 7.35);
+      revealLine(out('<span class="d">{</span><span class="y">"id"</span>: 9, <span class="y">"title"</span>: <span class="g">"Preparar demo"</span>, <span class="y">"version"</span>: 0 <span class="d">}</span>'), 7.55);
+      /* card pops into To Do */
+      T.fromTo("#cardDemo", { y: 26, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 7.6);
+      /* counter 3 -> 4 (slide) */
+      T.to("#cntTodo .a", { y: -20, opacity: 0, duration: 0.3, ease: "power2.in" }, 7.7);
+      T.fromTo("#cntTodo .b", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }, 7.85);
+      T.to("#ringDemo", { opacity: 1, duration: 0.3 }, 8.3);
+      T.to("#ringDemo", { opacity: 0, duration: 0.5 }, 9.3);
+
+      /* ================= S2 · 10–17  drag ================= */
+      T.to("#ringDemo", { opacity: 0 }, 10);
+      T.to("#cardDemo", { boxShadow: "0 22px 44px rgba(0,0,0,.28)", duration: 0.25 }, 10.6);
+      T.to("#cardDemo", { scale: 1.04, rotate: 1.6, duration: 0.25, ease: "power2.out" }, 10.6);
+      /* ghost slot */
+      T.fromTo("#ghost", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 11.0);
+      T.to("#cardDemo", { x: 384, duration: 1.7, ease: "power2.inOut" }, 11.1);
+      T.to("#cardDemo", { y: -354, duration: 1.7, ease: "power3.inOut" }, 11.1);
+      T.to("#cardDemo", { scale: 1, rotate: 0, boxShadow: "0 2px 8px rgba(0,0,0,.07)", duration: 0.35, ease: "power2.in" }, 12.85);
+      T.to("#ghost", { opacity: 0, duration: 0.3 }, 13.1);
+      /* In Progress counter 1 -> 2 */
+      const s2 = cmd("curl -X PATCH api.local/api/tasks/9 -H 'If-Match: \"0\"'");
+      T.set(s2.el, { opacity: 1 }, 12.2);
+      typeCmd(s2.body, 12.25, 0.9, 'curl -X PATCH api.local/api/tasks/9 -H \'If-Match: "0"\'');
+      revealLine(out('<span class="g">HTTP/1.1 200 OK</span> · <span class="d">version 0 → 1</span>'), 13.35);
+      /* move other In-Progress card down */
+      T.to("#ipCard", { y: 118, duration: 0.5, ease: "power2.inOut" }, 13.4);
+      T.to("#cntProg .a", { y: -20, opacity: 0, duration: 0.3, ease: "power2.in" }, 13.4);
+      T.fromTo("#cntProg .b", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }, 13.55);
+      /* hover beat: la tarjeta reacciona antes del conflicto */
+      T.to("#cardDemo", { y: -5, boxShadow: "0 14px 30px rgba(0,0,0,.16)", duration: 0.3, ease: "power2.out" }, 14.9);
+      T.to("#cardDemo", { y: 0, boxShadow: "0 2px 8px rgba(0,0,0,.07)", duration: 0.35, ease: "power2.inOut" }, 16.2);
+
+      /* ================= S3 · 17–24  conflict ================= */
+      T.to("#cardDemo", { borderColor: "#a82f3b", duration: 0.2 }, 17.6);
+      T.fromTo("#toast", { y: 30, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 18.0);
+      T.to("#ringErr", { opacity: 1, duration: 0.3 }, 18.1);
+      T.fromTo("#cardDemo", { x: 384 }, { x: 380, duration: 0.07, repeat: 5, yoyo: true, ease: "none", immediateRender: false }, 18.0);
+      const s3 = cmd("curl -X PUT api.local/api/tasks/9 -H 'If-Match: \"0\"'");
+      T.set(s3.el, { opacity: 1 }, 19.4);
+      typeCmd(s3.body, 19.45, 1.1, 'curl -X PUT api.local/api/tasks/9 -H \'If-Match: "0"\'');
+      revealLine(out('<span class="r">HTTP/1.1 412 Precondition Failed</span>'), 20.9);
+      revealLine(out('<span class="d">{"error":"Conflicto de versión. Esperada 1, actual 2."}</span>'), 21.1);
+      T.to("#toast", { y: 24, opacity: 0, duration: 0.4, ease: "power2.in" }, 22.6);
+      T.to("#ringErr", { opacity: 0, duration: 0.3 }, 22.6);
+      T.to("#cardDemo", { borderColor: "#ece8e0", duration: 0.3 }, 22.8);
+
+      /* ================= S4 · 24–31  deploy (git push → GitLab CI/CD real) ================= */
+      T.to("#divider", { opacity: 0.25, duration: 0.4 }, 24.0);
+      T.to("#topChip", { opacity: 0, duration: 0.01 }, 24.0);
+      const s4a = cmd("git add -A && git commit -m 'feat: board drag' && git push");
+      T.set(s4a.el, { opacity: 1 }, 24.3);
+      typeCmd(s4a.body, 24.35, 1.0, "git add -A && git commit -m 'feat: board drag' && git push");
+      revealLine(out('<span class="d">→ origin/main · 00b8aab6</span>'), 25.3);
+      const s4b = line('<span class="y">[CI]</span> GitLab · pipeline #2846288214 · 18 jobs · 18m 25s');
+      T.set(s4b, { opacity: 1 }, 25.6);
+      const stages = [
+        ['<span class="y">stages:</span> build · test · docker · integration · performance', 26.0],
+        ['<span class="g">√</span> backend:build · frontend:build', 26.5],
+        ['<span class="g">√</span> backend:test · frontend:test · test:e2e', 26.9],
+        ['<span class="g">√</span> docker:backend · docker:frontend · kaniko', 27.3],
+        ['<span class="g">√</span> backend:verify-pact · frontend:publish-pact', 27.7],
+        ['<span class="g">√</span> performance:smoke · k6', 28.1],
+      ];
+      stages.forEach(function (st) {
+        revealLine(out(st[0]), st[1], 0.22);
+      });
+      revealLine(out('<span class="y">▲ estado: advertencia</span>'), 28.6);
+      revealLine(out('<span class="g">√</span> imágenes al registry · Flux detecta el cambio'), 29.0);
+
+      /* ================= S5 · 31–38  gitops ================= */
+      const s5 = cmd("flux reconcile source git taskboard && flux get ks");
+      T.set(s5.el, { opacity: 1 }, 31.4);
+      typeCmd(s5.body, 31.45, 1.0, "flux reconcile source git taskboard && flux get ks");
+      revealLine(out('kustomization/taskboard   <span class="g">True</span>   Applied revision 00b8aab6'), 32.8);
+      const s5b = cmd("kubectl rollout status deploy/taskboard-backend -n taskboard");
+      T.set(s5b.el, { opacity: 1 }, 33.4);
+      typeCmd(s5b.body, 33.45, 1.1, "kubectl rollout status deploy/taskboard-backend -n taskboard");
+      revealLine(out('deployment "taskboard-backend" successfully rolled out'), 34.9, 0.3);
+      /* app side: pods ping */
+      T.fromTo("#chipApp1", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 33.6);
+      T.fromTo("#chipApp2", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 33.9);
+
+      /* ================= S6 · 38–45  perf ================= */
+      const s6 = cmd("k6 run tests/smoke.js");
+      T.set(s6.el, { opacity: 1 }, 38.3);
+      typeCmd(s6.body, 38.35, 0.7, "k6 run tests/smoke.js");
+      revealLine(out('<span class="d">checks: 100.00%  ·  http_req_duration p95=</span><span class="g">41ms</span>'), 39.4);
+      const s6b = cmd("k6 run tests/load.js --vus 50 --duration 45s");
+      T.set(s6b.el, { opacity: 1 }, 40.0);
+      typeCmd(s6b.body, 40.05, 0.9, "k6 run tests/load.js --vus 50 --duration 45s");
+      T.fromTo("#spark", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 41.2);
+      const sparkPath = Q("#sparkPath");
+      const sparkLen = 400;
+      sparkPath.style.strokeDasharray = sparkLen;
+      sparkPath.style.strokeDashoffset = sparkLen;
+      T.to(sparkPath, { strokeDashoffset: 0, duration: 2.6, ease: "none" }, 41.4);
+      revealLine(out('<span class="d">iterations: 2.214 · p95=</span><span class="g">63ms</span> · <span class="g">p99=121ms</span>'), 43.4);
+
+      /* ================= S7 · 45–50  collapse ================= */
+      T.to("#panelApp", { x: -700, opacity: 0, duration: 0.9, ease: "power3.in" }, 45.3);
+      T.to("#panelTerm", { x: 720, opacity: 0, duration: 0.9, ease: "power3.in" }, 45.3);
+      T.to("#divider", { opacity: 0, duration: 0.4 }, 45.3);
+
+      /* ================= FEAT 46–54.6 ================= */
+      const F = 46;
+      T.fromTo("#feat .head", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, F + 0.3);
+      T.fromTo("#feat .colLabel", { opacity: 0 }, { opacity: 1, duration: 0.4 }, F + 0.6);
+      T.fromTo("#feat .fcard", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.12, ease: "power2.out" }, F + 0.7);
+      T.fromTo("#feat .fchip", { x: 26, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, stagger: 0.1, ease: "power2.out" }, F + 1.2);
+      T.fromTo("#fside", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" }, F + 1.8);
+      T.fromTo("#ffooter", { opacity: 0 }, { opacity: 1, duration: 0.5 }, F + 2.3);
+      /* beat: la primera tarjeta se "suelta" como en un drag real */
+      T.to("#fc1", { y: -6, boxShadow: "0 18px 34px rgba(33,37,41,.16)", duration: 0.3, ease: "power2.out" }, F + 3.4);
+      T.to("#fc1", { y: 0, boxShadow: "0 8px 22px rgba(33,37,41,.08)", duration: 0.35, ease: "power2.inOut" }, F + 4.1);
+
+      /* ================= BACK 54.2–72.6 ================= */
+      const B = 54.2;
+      T.fromTo("#back .head", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, B + 0.3);
+      T.fromTo("#back .hcard", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.18, ease: "power3.out" }, B + 0.7);
+      T.fromTo("#back .acard", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.15, ease: "power2.out" }, B + 3.3);
+      T.fromTo("#bfooter", { opacity: 0 }, { opacity: 1, duration: 0.5 }, B + 14.3);
+      /* beat: el dominio se ilumina — el centro de la hexagonal */
+      T.to("#hcard1", { boxShadow: "0 0 0 2px rgba(217,108,44,.65), 0 18px 40px rgba(0,0,0,.35)", duration: 0.5, ease: "power2.out" }, B + 7.6);
+      T.to("#hcard1", { boxShadow: "0 0 0 0 rgba(217,108,44,0), 0 18px 40px rgba(0,0,0,.35)", duration: 0.6, ease: "power2.inOut" }, B + 10.6);
+
+      /* ================= PIPE 72–90.6 ================= */
+      const P = 72;
+      T.fromTo("#pipe .head", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, P + 0.3);
+      T.fromTo("#pipe .pcol", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.14, ease: "power2.out" }, P + 0.7);
+      T.fromTo("#prun", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power2.out" }, P + 4.5);
+      T.fromTo("#pfooter", { opacity: 0 }, { opacity: 1, duration: 0.5 }, P + 14.3);
+      /* sweep: las seis etapas se iluminan en orden */
+      T.to("#pipe .pcol", { borderColor: "#3e8e7e", duration: 0.35, stagger: 0.5, ease: "power1.inOut" }, P + 7.0);
+      T.to("#pipe .pcol", { borderColor: "#22314d", duration: 0.4, stagger: 0.5, ease: "power1.inOut" }, P + 10.4);
+
+      /* ================= DOCS 104–114.6 ================= */
+      const D = 104;
+      T.fromTo("#docs .head", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, D + 0.3);
+      T.fromTo("#docs .dcard", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.13, ease: "power2.out" }, D + 0.7);
+      T.fromTo("#dplan .pt", { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, D + 2.3);
+      T.fromTo("#docs .phase", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.1, ease: "power2.out" }, D + 2.7);
+      T.fromTo("#dfooter", { opacity: 0 }, { opacity: 1, duration: 0.5 }, D + 6.3);
+
+      /* ================= ARCH TIMELINE (section starts at 90) ================= */
+      const A = 90;
+      T.fromTo("#archGrid", { opacity: 0 }, { opacity: 0.5, duration: 1.0 }, A);
+      T.fromTo("#node1", { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, A + 0.5);
+      T.fromTo("#node2", { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, A + 0.8);
+      T.fromTo("#node3", { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, A + 1.1);
+      T.to("#wire1", { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut" }, A + 1.5);
+      T.to("#wl1", { opacity: 1, duration: 0.4 }, A + 1.9);
+      T.to("#wire2", { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut" }, A + 2.0);
+      T.to("#wl2", { opacity: 1, duration: 0.4 }, A + 2.4);
+      T.set("#wiredot", { opacity: 1 }, A + 2.6);
+      T.fromTo("#wiredot", { attr: { x1: 480, x2: 520 } }, { attr: { x1: 1400, x2: 1440 }, duration: 1.6, ease: "power1.inOut", immediateRender: false }, A + 2.6);
+      T.to("#wiredot", { opacity: 0, duration: 0.3 }, A + 4.3);
+      T.fromTo("#chipRow .chip", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.12, ease: "power2.out" }, A + 4.6);
+      T.fromTo("#deployed", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, A + 6.4);
+      /* claim 96.8-103.8 */
+      T.fromTo("#claim", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" }, 96.8);
+      T.to("#claim", { opacity: 0, y: -18, duration: 0.6, ease: "power2.in" }, 103.2);
+
+      /* ================= END 114–123 ================= */
+      T.fromTo("#endMark", { y: 40, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: "power3.out" }, 114.4);
+      T.fromTo("#endTag", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power2.out" }, 115.2);
+      T.fromTo("#endChips .chip", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.08, ease: "power2.out" }, 115.9);
+      T.fromTo("#endMeta", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 117.5);
+      T.to("#endInner", { scale: 1.03, duration: 5.0, ease: "sine.inOut" }, 118.0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = T;
+    </script>
+  </body>
+</html>
