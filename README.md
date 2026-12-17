@@ -1,7 +1,7 @@
 # TaskBoard
 
 ![Status](https://img.shields.io/badge/status-proyecto%20finalizado-brightgreen)
-![Angular](https://img.shields.io/badge/Angular-22-dd0031?logo=angular)
+![Angular](https://img.shields.io/badge/Angular-21-dd0031?logo=angular)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.0-brightgreen?logo=springboot)
 ![Java](https://img.shields.io/badge/Java-21-orange)
 ![SASS](https://img.shields.io/badge/SASS-customized-CC6699?logo=sass)
@@ -34,7 +34,7 @@ TaskBoard es un proyecto de aprendizaje que integra un stack tecnológico con un
 
 | Capa                              | Tecnología                                                                                                                                                                                                                                               |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Frontend**                      | [Angular 22](https://angular.io), [Bootstrap 5](https://getbootstrap.com), [Bootstrap Icons](https://icons.getbootstrap.com), [SASS](https://sass-lang.com), [Chart.js](https://www.chartjs.org/) + [ng2-charts](https://valor-software.com/ng2-charts/) |
+| **Frontend**                      | [Angular 21](https://angular.io), [Bootstrap 5](https://getbootstrap.com), [Bootstrap Icons](https://icons.getbootstrap.com), [SASS](https://sass-lang.com), [Chart.js](https://www.chartjs.org/) + [ng2-charts](https://valor-software.com/ng2-charts/) |
 | **Backend**                       | [Spring Boot 4.1.0](https://spring.io/projects/spring-boot), Java 21, Spring Data JPA, MapStruct, Lombok                                                                                                                                                 |
 | **Documentación API**             | [OpenAPI 3.1](https://swagger.io/specification/), [SpringDoc OpenAPI](https://springdoc.org/), [Scalar](https://scalar.com/)                                                                                                                             |
 | **Base de datos**                 | [PostgreSQL 16](https://www.postgresql.org)                                                                                                                                                                                                              |
@@ -58,7 +58,7 @@ La API REST del backend está completamente documentada con **OpenAPI 3.1** usan
 
 ### Acceso a la documentación
 
-- **Interfaz interactiva (Scalar)**: `http://localhost:8080/swagger-ui.html`
+- **Interfaz interactiva (Scalar)**: `http://localhost:8080/scalar`
 - **Especificación OpenAPI (JSON)**: `http://localhost:8080/api-docs`
 
 ### Documentación estática
@@ -994,6 +994,7 @@ k6-tests/
 ├── tests/
 │   └── test.js            # Script único de pruebas CRUD
 ├── package.json
+├── results.json           # Resultado de la última ejecución (generado)
 └── README.md
 ```
 
@@ -1023,10 +1024,10 @@ npm run test:all
 
 ```bash
 # Clonar el repositorio
-git clone https://github.com/TapuLira-afk/taskboard.git
-cd taskboard
+git clone https://github.com/TapuLira-afk/Project-2026.git
+cd Project-2026
 
-# Exortar variables necesarias
+# Exportar variables necesarias
 export POSTGRES_PASSWORD=12345678
 
 # Levantar el stack
@@ -1038,6 +1039,12 @@ El `docker-compose.yml` incluye:
 - **database**: PostgreSQL 16 con volumen `pgdata` y script `init.sql`.
 - **frontend**: Angular servido con Nginx en puerto `4201`.
 - **playwright**: contenedor con Playwright para pruebas E2E (`BASE_URL=http://frontend:80`, `API_URL=http://backend:8080`).
+
+Con el stack levantado:
+
+- **Frontend**: `http://localhost:4201`
+- **API REST**: `http://localhost:8080/api/tasks`
+- **Documentación de la API (Scalar)**: `http://localhost:8080/scalar`
 
 ### Kubernetes
 
@@ -1054,7 +1061,7 @@ Acceso en `http://taskboard.local` (requiere configurar `/etc/hosts`).
 ## 📁 Estructura del proyecto
 
 ```
-TaskBoard/
+Project-2026/
 ├── api-taskboard/                                # Documentación de la API
 │   ├── api-taskboard.json
 │   └── documentacion-api-taskboard.md
@@ -1072,7 +1079,7 @@ TaskBoard/
 │           │   │   ├── domain/
 │           │   │   │   ├── models/               # Task, Tag, History, TaskSnapshot, TaskStatus
 │           │   │   │   └── valueobject/          # HistoryActionType
-│           │   │   └── infrastructure/
+│           │   │   └── infraestructure/
 │           │   │       ├── adaptaters/in/        # DTOs + Mappers (MapStruct)
 │           │   │       ├── controllers/          # TaskController, TagController, HistoryController, TaskExportController
 │           │   │       │   └── advice/           # GlobalExceptionHandler, ValidTaskStatus, TaskStatusValidator
@@ -1094,7 +1101,11 @@ TaskBoard/
 │   ├── public/favicon.ico
 │   ├── robots.txt
 │   ├── llms.txt
-│   ├── src/
+│   ├── pacts/                                    # Contratos Pact (consumer Angular)
+│   │   └── app-angular-api-spring-boot.json
+│   ├── e2e-tests/                                # Pruebas E2E (Playwright)
+│   ├── vite.config.mts
+│   └── src/
 │   │   ├── app/
 │   │   │   ├── app.config.ts / app.config.server.ts
 │   │   │   ├── app.routes.ts / app.routes.server.ts
@@ -1112,7 +1123,6 @@ TaskBoard/
 │   │   │       ├── constants/                    # TASK_STATUSES, HISTORY_ACTIONS, SEARCH_TYPE, etc.
 │   │   │       └── tokens/                       # Tokens de inyección
 │   │   ├── assets/index.png
-│   │   ├── e2e-tests/                            # Pruebas E2E
 │   │   ├── index.html
 │   │   ├── main.ts / main.server.ts / server.ts
 │   │   ├── styles/
@@ -1120,13 +1130,17 @@ TaskBoard/
 │   │   │   └── _variables-dark.scss
 │   │   ├── styles.scss
 │   │   └── test-setup.ts
-│   └── vite.config.mts
 ├── k6-tests/                                     # Pruebas de rendimiento
 ├── k8s/                                          # Manifiestos Kubernetes (Kustomize + Flux)
-├── pacts/                                        # Contratos Pact
+├── ci/                                           # Jobs modulares de GitLab CI
 ├── docs/
-│   ├── prince2/
+│   ├── docs-project/                             # Documentación del proyecto y seguimiento semanal
+│   ├── prince2/                                  # Gestión del proyecto (PRINCE2)
 │   └── resources/
+│       ├── guides/                               # Guías técnicas
+│       └── useful-links.md
+├── .github/workflows/ci.yml                      # GitHub Actions (build + test del backend)
+├── .gitlab-ci.yml                                # Pipeline GitLab CI (básico: build + test)
 ├── docker-compose.yml
 ├── README.md
 └── LICENSE
@@ -1136,7 +1150,7 @@ TaskBoard/
 
 ## 📅 Plan de aprendizaje
 
-El desarrollo sigue un [plan de estudio de 20 semanas](docs/docs-project/Documentacion del proyecto).
+El desarrollo sigue un [plan de estudio de 20 semanas](<docs/docs-project/Documentacion del proyecto.md>).
 
 **Fases del proyecto:**
 
@@ -1154,7 +1168,11 @@ El desarrollo sigue un [plan de estudio de 20 semanas](docs/docs-project/Documen
 
 ### Pipeline GitLab CI
 
-Stages: `build`, `test`, `integration`, `docker`, `performance`, `cleanup`.
+> ⚠️ **Estado actual**: el `.gitlab-ci.yml` de la raíz contiene un pipeline **básico** (stages `build` y `test`: compilación del backend y prueba/smoke contra PostgreSQL como servicio) y **no incluye** los archivos modulares de `ci/` descritos a continuación. Para activar el pipeline modular hay que añadir un bloque `include:` en el `.gitlab-ci.yml` con los ficheros de `ci/`.
+>
+> El repositorio incluye además un workflow de **GitHub Actions** (`.github/workflows/ci.yml`) que compila el backend (`build-backend`) y lo prueba contra un servicio PostgreSQL (`test-backend`) en pushes y PRs a `main`.
+
+Stages del pipeline modular: `build`, `test`, `integration`, `docker`, `performance`, `cleanup`.
 
 - Ejecuta en Merge Requests, rama `main`, schedules y disparos manuales.
 - **Workflow rules** para evitar ejecuciones innecesarias.
@@ -1181,7 +1199,7 @@ Organizadas por áreas funcionales:
 
 - Consumer Angular (`tasks-service.pact.spec.ts`) con `lastValueFrom` para respuestas 204.
 - Provider Spring Boot (`ContractVerificationTest`) con `@PactBroker` y `HttpTestTarget`.
-- Contratos en `pacts/app-angular-api-spring-boot.json`.
+- Contratos en `frontend/pacts/app-angular-api-spring-boot.json`.
 
 ### Cobertura de código
 
@@ -1191,7 +1209,7 @@ Organizadas por áreas funcionales:
 ---
 ## 🔷 CI/CD – Pipeline modular en GitLab
 
-El pipeline está **modularizado** en archivos dentro de `ci/`, importados desde el `.gitlab-ci.yml` principal mediante `include`.
+El pipeline está **modularizado** en archivos dentro de `ci/`, pensados para importarse desde el `.gitlab-ci.yml` principal mediante `include` (ver nota sobre el estado actual del `.gitlab-ci.yml` raíz).
 
 ```
 ci/
@@ -1415,7 +1433,7 @@ kubectl apply -f k8s/k6-smoke-test.yaml
 kubectl logs -n default job/k6-smoke-test -f
 ```
 
-> [Configuración del servidor k3s](docs/resources/guides/Configuracion Servidor K3s (Kubernetes))
+> [Configuración del servidor k3s](<docs/resources/guides/Configuracion Servidor K3s (Kubernetes).md>)
 
 ---
 ## 🎑 Flujo completo CI/CD
@@ -1531,7 +1549,7 @@ Página `/history` con:
 - **Credenciales**: Externalizadas mediante variables de entorno (`${POSTGRES_PASSWORD}`, `${PACT_BROKER_TOKEN}`, etc.).
 - **Sealed Secrets**: `sealed-postgres-secret.yaml`, `minio-sealed-secret.yaml`.
 - **Escaneo de dependencias**: `resolutions` en `package.json`.
-- **Documentación de API en producción**: Deshabilitar o proteger `/api-docs` y `/swagger-ui.html`.
+- **Documentación de API en producción**: Deshabilitar o proteger `/api-docs` y `/scalar`.
 
 ---
 
@@ -1545,24 +1563,24 @@ Toda la documentación está organizada en cuatro bloques: **PRINCE2** (gestión
 
 | Documento                             | Ubicación                                                                  |
 | ------------------------------------- | -------------------------------------------------------------------------- |
-| **Project Brief**                     | [project-brief.md](prince2/project-brief.md)                               |
-| **PID (Project Initiation Document)** | [PID.md](prince2/PID.md)                                                   |
-| **Business Case**                     | [business-case.md](prince2/business-case.md)                               |
-| **Product Breakdown Structure (PBS)** | [pbs.md](prince2/pbs.md)                                                   |
-| **Arquitectura**                      | [architecture.md](prince2/architecture.md)                                 |
-| **Diseño**                            | [design.md](prince2/design.md)                                             |
-| **Daily Log**                         | [daily-log.md](prince2/daily-log.md)                                       |
-| **Issue Register**                    | [issue-register.md](prince2/issue-register.md)                             |
-| **Lessons Log**                       | [lessons-log.md](prince2/lessons-log.md)                                   |
-| **Logs (hoja de cálculo)**            | [logs.xlsx](prince2/logs.xlsx)                                             |
-| **Informe fin de etapa 1**            | [end-stage-report-1.md](prince2/end-stage-report-1.md)                     |
-| **Informe fin de etapa 2**            | [end-stage-report-2.md](prince2/end-stage-report-2.md)                     |
-| **Informe fin de etapa 3**            | [end-stage-report-3.md](prince2/end-stage-report-3.md)                     |
-| **Informe fin de etapa 4**            | [end-stage-report-4.md](prince2/end-stage-report-4.md)                     |
-| **Plan de etapa 2**                   | [plan-stage-report-2.md](prince2/plan-stage-report-2.md)                   |
-| **Plan de etapa 3**                   | [plan-stage-report-3.md](prince2/plan-stage-report-3.md)                   |
-| **Informe final del proyecto**        | [end-proyect-report.md](prince2/end-proyect-report.md)                     |
-| **Notificación de cierre**            | [project-closure-notification.md](prince2/project-closure-notification.md) |
+| **Project Brief**                     | [project-brief.md](docs/prince2/project-brief.md)                               |
+| **PID (Project Initiation Document)** | [PID.md](docs/prince2/PID.md)                                                   |
+| **Business Case**                     | [business-case.md](docs/prince2/business-case.md)                               |
+| **Product Breakdown Structure (PBS)** | [pbs.md](docs/prince2/pbs.md)                                                   |
+| **Arquitectura**                      | [architecture.md](docs/prince2/architecture.md)                                 |
+| **Diseño**                            | [design.md](docs/prince2/design.md)                                             |
+| **Daily Log**                         | [daily-log.md](docs/prince2/daily-log.md)                                       |
+| **Issue Register**                    | [issue-register.md](docs/prince2/issue-register.md)                             |
+| **Lessons Log**                       | [lessons-log.md](docs/prince2/lessons-log.md)                                   |
+| **Logs (hoja de cálculo)**            | [logs.xlsx](docs/prince2/logs.xlsx)                                             |
+| **Informe fin de etapa 1**            | [end-stage-report-1.md](docs/prince2/end-stage-report-1.md)                     |
+| **Informe fin de etapa 2**            | [end-stage-report-2.md](docs/prince2/end-stage-report-2.md)                     |
+| **Informe fin de etapa 3**            | [end-stage-report-3.md](docs/prince2/end-stage-report-3.md)                     |
+| **Informe fin de etapa 4**            | [end-stage-report-4.md](docs/prince2/end-stage-report-4.md)                     |
+| **Plan de etapa 2**                   | [plan-stage-report-2.md](docs/prince2/plan-stage-report-2.md)                   |
+| **Plan de etapa 3**                   | [plan-stage-report-3.md](docs/prince2/plan-stage-report-3.md)                   |
+| **Informe final del proyecto**        | [end-proyect-report.md](docs/prince2/end-proyect-report.md)                     |
+| **Notificación de cierre**            | [project-closure-notification.md](docs/prince2/project-closure-notification.md) |
 
 ---
 
@@ -1570,26 +1588,26 @@ Toda la documentación está organizada en cuatro bloques: **PRINCE2** (gestión
 
 | Semana | Enlace |
 |--------|--------|
-| Semana 1 | [Semana 1.md](<docs-project/semanas/Semana 1.md>) |
-| Semana 2 | [Semana 2.md](<docs-project/semanas/Semana 2.md>) |
-| Semana 3 | [Semana 3.md](<docs-project/semanas/Semana 3.md>) |
-| Semana 4 | [Semana 4.md](<docs-project/semanas/Semana 4.md>) |
-| Semana 5 | [Semana 5.md](<docs-project/semanas/Semana 5.md>) |
-| Semana 6 | [Semana 6.md](<docs-project/semanas/Semana 6.md>) |
-| Semana 7 | [Semana 7.md](<docs-project/semanas/Semana 7.md>) |
-| Semana 8 | [Semana 8.md](<docs-project/semanas/Semana 8.md>) |
-| Semana 9 | [Semana 9.md](<docs-project/semanas/Semana 9.md>) |
-| Semana 10 | [Semana 10.md](<docs-project/semanas/Semana 10.md>) |
-| Semana 11 | [Semana 11 – Peticiones de cambio.md](<docs-project/semanas/Semana 11 – Peticiones de cambio.md>) |
-| Semana 12 | [Semana 12.md](<docs-project/semanas/Semana 12.md>) |
-| Semana 13 | [Semana 13.md](<docs-project/semanas/Semana 13.md>) |
-| Semana 14 | [Semana 14.md](<docs-project/semanas/Semana 14.md>) |
-| Semana 15 | [Semana 15.md](<docs-project/semanas/Semana 15.md>) |
-| Semana 16 | [Semana 16.md](<docs-project/semanas/Semana 16.md>) |
-| Semana 17 | [Semana 17.md](<docs-project/semanas/Semana 17.md>) |
-| Semana 18 | [Semana 18.md](<docs-project/semanas/Semana 18.md>) |
-| Semana 19 | [Semana 19 – Documentación técnica, demo y preparación para el cierre.md](<docs-project/semanas/Semana 19 – Documentación técnica, demo y preparación para el cierre.md>) |
-| Semana 20 | [Semana 20.md](<docs-project/semanas/Semana 20.md>) |
+| Semana 1 | [Semana 1.md](<docs/docs-project/semanas/Semana 1.md>) |
+| Semana 2 | [Semana 2.md](<docs/docs-project/semanas/Semana 2.md>) |
+| Semana 3 | [Semana 3.md](<docs/docs-project/semanas/Semana 3.md>) |
+| Semana 4 | [Semana 4.md](<docs/docs-project/semanas/Semana 4.md>) |
+| Semana 5 | [Semana 5.md](<docs/docs-project/semanas/Semana 5.md>) |
+| Semana 6 | [Semana 6.md](<docs/docs-project/semanas/Semana 6.md>) |
+| Semana 7 | [Semana 7.md](<docs/docs-project/semanas/Semana 7.md>) |
+| Semana 8 | [Semana 8.md](<docs/docs-project/semanas/Semana 8.md>) |
+| Semana 9 | [Semana 9.md](<docs/docs-project/semanas/Semana 9.md>) |
+| Semana 10 | [Semana 10.md](<docs/docs-project/semanas/Semana 10.md>) |
+| Semana 11 | [Semana 11 – Peticiones de cambio.md](<docs/docs-project/semanas/Semana 11 – Peticiones de cambio.md>) |
+| Semana 12 | [Semana 12.md](<docs/docs-project/semanas/Semana 12.md>) |
+| Semana 13 | [Semana 13.md](<docs/docs-project/semanas/Semana 13.md>) |
+| Semana 14 | [Semana 14.md](<docs/docs-project/semanas/Semana 14.md>) |
+| Semana 15 | [Semana 15.md](<docs/docs-project/semanas/Semana 15.md>) |
+| Semana 16 | [Semana 16.md](<docs/docs-project/semanas/Semana 16.md>) |
+| Semana 17 | [Semana 17.md](<docs/docs-project/semanas/Semana 17.md>) |
+| Semana 18 | [Semana 18.md](<docs/docs-project/semanas/Semana 18.md>) |
+| Semana 19 | [Semana 19 – Documentación técnica, demo y preparación para el cierre.md](<docs/docs-project/semanas/Semana 19 – Documentación técnica, demo y preparación para el cierre.md>) |
+| Semana 20 | [Semana 20.md](<docs/docs-project/semanas/Semana 20.md>) |
 
 ---
 
@@ -1599,37 +1617,37 @@ Toda la documentación está organizada en cuatro bloques: **PRINCE2** (gestión
 
 | Guía | Enlace |
 |------|--------|
-| **Arquitectura Hexagonal** | [Arquitectura Hexagonal.md](<resources/guides/Arquitectura Hexagonal.md>) |
-| **Testing Spring Boot** | [Guia testing Spring Boot.md](<resources/guides/Guia testing Spring Boot.md>) |
-| **Testcontainers** | [Testcontainer uso y configuracion.md](<resources/guides/Testcontainer uso y configuracion.md>) |
-| **ETags en Spring Boot** | [Guia practica de implementacion de Etags en backend Spring boot.md](<resources/guides/Guia practica de implementacion de Etags en backend Spring boot.md>) |
-| **Principios SOLID** | [Implementar principios SOLID (Documentación en curso).md](<resources/guides/Implementar principios SOLID (Documentación en curso).md>) |
-| **PostgreSQL vía Docker** | [Instalacion postgres via docker.md](<resources/guides/Instalacion postgres via docker.md>) |
+| **Arquitectura Hexagonal** | [Arquitectura Hexagonal.md](<docs/resources/guides/Arquitectura Hexagonal.md>) |
+| **Testing Spring Boot** | [Guia testing Spring Boot.md](<docs/resources/guides/Guia testing Spring Boot.md>) |
+| **Testcontainers** | [Testcontainer uso y configuracion.md](<docs/resources/guides/Testcontainer uso y configuracion.md>) |
+| **ETags en Spring Boot** | [Guia practica de implementacion de Etags en backend Spring boot.md](<docs/resources/guides/Guia practica de implementacion de Etags en backend Spring boot.md>) |
+| **Principios SOLID** | [Implementar principios SOLID (Documentación en curso).md](<docs/resources/guides/Implementar principios SOLID (Documentación en curso).md>) |
+| **PostgreSQL vía Docker** | [Instalacion postgres via docker.md](<docs/resources/guides/Instalacion postgres via docker.md>) |
 
 ### Frontend
 
 | Guía | Enlace |
 |------|--------|
-| **Angular CDK** | [Apuntes angularcdk.md](<resources/guides/Apuntes angularcdk.md>) |
-| **Routing** | [Routing.md](<resources/guides/Routing.md>) |
-| **ng2-charts (gráficos)** | [Documentacion ng2-charts (Graficos Angular).md](<resources/guides/Documentacion ng2-charts (Graficos Angular).md>) |
-| **Bootstrap Icons** | [Instalar Bootstrap Icons.md](<resources/guides/Instalar Bootstrap Icons.md>) |
-| **Testing Angular** | [Guia Testing Angular.md](<resources/guides/Guia Testing Angular.md>) |
-| **Tests E2E con Playwright** | [Guia Implementacion y realizacion tests E2E.md](<resources/guides/Guia Implementacion y realizacion tests E2E.md>) |
-| **Accesibilidad WCAG 2.1 AA** | [Guía de Accesibilidad WCAG 2.1 AA – Proyecto Angular.md](<resources/guides/Guía de Accesibilidad WCAG 2.1 AA – Proyecto Angular.md>) |
-| **Cobertura de tests (Angular + Spring Boot)** | [Cobertura test para angular y spring boot configuración y uso.md](<resources/guides/Cobertura test para angular y spring boot configuración y uso.md>) |
-| **Dockerizar frontend Angular** | [Dockerizar frontend Angular.md](<resources/guides/Dockerizar frontend Angular.md>) |
-| **Task-list** | [Documentacion task-list.md](<resources/guides/Documentacion task-list.md>) |
+| **Angular CDK** | [Apuntes angularcdk.md](<docs/resources/guides/Apuntes angularcdk.md>) |
+| **Routing** | [Routing.md](<docs/resources/guides/Routing.md>) |
+| **ng2-charts (gráficos)** | [Documentacion ng2-charts (Graficos Angular).md](<docs/resources/guides/Documentacion ng2-charts (Graficos Angular).md>) |
+| **Bootstrap Icons** | [Instalar Bootstrap Icons.md](<docs/resources/guides/Instalar Bootstrap Icons.md>) |
+| **Testing Angular** | [Guia Testing Angular.md](<docs/resources/guides/Guia Testing Angular.md>) |
+| **Tests E2E con Playwright** | [Guia Implementacion y realizacion tests E2E.md](<docs/resources/guides/Guia Implementacion y realizacion tests E2E.md>) |
+| **Accesibilidad WCAG 2.1 AA** | [Guía de Accesibilidad WCAG 2.1 AA – Proyecto Angular.md](<docs/resources/guides/Guía de Accesibilidad WCAG 2.1 AA – Proyecto Angular.md>) |
+| **Cobertura de tests (Angular + Spring Boot)** | [Cobertura test para angular y spring boot configuración y uso.md](<docs/resources/guides/Cobertura test para angular y spring boot configuración y uso.md>) |
+| **Dockerizar frontend Angular** | [Dockerizar frontend Angular.md](<docs/resources/guides/Dockerizar frontend Angular.md>) |
+| **Task-list** | [Documentacion task-list.md](<docs/resources/guides/Documentacion task-list.md>) |
 
 ### Infraestructura y DevOps
 
 | Guía | Enlace |
 |------|--------|
-| **Instalación de k3s** | [Configuracion Servidor K3s (Kubernetes).md](<resources/guides/Configuracion Servidor K3s (Kubernetes).md>) |
-| **GitLab Runner** | [Configuración GitLab-Runner.md](<resources/guides/Configuración GitLab-Runner.md>) |
-| **Caché con MinIO** | [Crear almacenamiento cache en runner local configuracion e instalacion.md](<resources/guides/Crear almacenamiento cache en runner local configuracion e instalacion.md>) |
-| **Nginx como proxy** | [Proxy simple Nginx.md](<resources/guides/Proxy simple Nginx.md>) |
-| **Pruebas de rendimiento con k6** | [K6 configuracion e instalacion.md](<resources/guides/K6 configuracion e instalacion.md>) |
+| **Instalación de k3s** | [Configuracion Servidor K3s (Kubernetes).md](<docs/resources/guides/Configuracion Servidor K3s (Kubernetes).md>) |
+| **GitLab Runner** | [Configuración GitLab-Runner.md](<docs/resources/guides/Configuración GitLab-Runner.md>) |
+| **Caché con MinIO** | [Crear almacenamiento cache en runner local configuracion e instalacion.md](<docs/resources/guides/Crear almacenamiento cache en runner local configuracion e instalacion.md>) |
+| **Nginx como proxy** | [Proxy simple Nginx.md](<docs/resources/guides/Proxy simple Nginx.md>) |
+| **Pruebas de rendimiento con k6** | [K6 configuracion e instalacion.md](<docs/resources/guides/K6 configuracion e instalacion.md>) |
 
 ---
 
@@ -1637,9 +1655,9 @@ Toda la documentación está organizada en cuatro bloques: **PRINCE2** (gestión
 
 | Documento | Enlace |
 |-----------|--------|
-| **Documentación del proyecto** | [Documentacion del proyecto.md](<docs-project/Documentacion del proyecto.md>) |
-| **Documentación PRINCE2** | [Documentación PRINCE2.md](<resources/guides/Documentación PRINCE2.md>) |
-| **Enlaces útiles** | [useful-links.md](resources/useful-links.md) |
+| **Documentación del proyecto** | [Documentacion del proyecto.md](<docs/docs-project/Documentacion del proyecto.md>) |
+| **Documentación PRINCE2** | [Documentación PRINCE2.md](<docs/resources/guides/Documentación PRINCE2.md>) |
+| **Enlaces útiles** | [useful-links.md](docs/resources/useful-links.md) |
 
 ---
 
