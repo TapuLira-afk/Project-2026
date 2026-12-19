@@ -92,6 +92,7 @@ class GlobalExceptionHandlerTest {
                 TaskRequestDTO invalidDto = new TaskRequestDTO(null, "Description", null, List.of(), null);
 
                 mockMvc.perform(post("/api/tasks")
+                        .header("Origin", "https://tapulira-afk.github.io")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(invalidDto)))
                                 .andExpect(status().isBadRequest())
@@ -112,6 +113,7 @@ class GlobalExceptionHandlerTest {
                 String jsonRequest = objectMapper.writeValueAsString(validDto);
 
                 mockMvc.perform(put("/api/tasks/1")
+                        .header("Origin", "https://tapulira-afk.github.io")
                                 .header("If-Match", "\"1\"")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(jsonRequest))
@@ -133,6 +135,7 @@ class GlobalExceptionHandlerTest {
                 String jsonRequest = objectMapper.writeValueAsString(validDto);
 
                 mockMvc.perform(put("/api/tasks/999")
+                        .header("Origin", "https://tapulira-afk.github.io")
                                 .header("If-Match", "\"1\"")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(jsonRequest))
@@ -152,6 +155,7 @@ class GlobalExceptionHandlerTest {
                 String jsonRequest = objectMapper.writeValueAsString(validDto);
 
                 mockMvc.perform(put("/api/tasks/1")
+                        .header("Origin", "https://tapulira-afk.github.io")
                                 .header("If-Match", "\"1\"")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(jsonRequest))
@@ -168,7 +172,8 @@ class GlobalExceptionHandlerTest {
         void handleGenericException_shouldReturnInternalServerErrorWhenServiceFails() throws Exception {
                 when(taskService.getAllTasks()).thenThrow(new RuntimeException("Service failure"));
 
-                mockMvc.perform(get("/api/tasks"))
+                mockMvc.perform(get("/api/tasks")
+                        .header("Origin", "https://tapulira-afk.github.io"))
                                 .andExpect(status().isInternalServerError())
                                 .andExpect(jsonPath("$.status").value(500))
                                 .andExpect(jsonPath("$.error").value("Internal server error"))
@@ -183,6 +188,7 @@ class GlobalExceptionHandlerTest {
                                 .when(taskService).deleteTask(eq(999L), anyString());
 
                 mockMvc.perform(delete("/api/tasks/999")
+                        .header("Origin", "https://tapulira-afk.github.io")
                                 .header("If-Match", "\"1\""))
                                 .andExpect(status().isNotFound())
                                 .andExpect(jsonPath("$.status").value(404))
@@ -196,6 +202,7 @@ class GlobalExceptionHandlerTest {
                                 .when(taskService).deleteTask(eq(1L), eq("\"2\""));
 
                 mockMvc.perform(delete("/api/tasks/1")
+                        .header("Origin", "https://tapulira-afk.github.io")
                                 .header("If-Match", "\"2\""))
                                 .andExpect(status().isPreconditionFailed())
                                 .andExpect(jsonPath("$.status").value(412))
@@ -212,6 +219,7 @@ class GlobalExceptionHandlerTest {
                 String jsonRequest = objectMapper.writeValueAsString(validDto);
 
                 mockMvc.perform(put("/api/tasks/1")
+                        .header("Origin", "https://tapulira-afk.github.io")
                                 .header("If-Match", "\"1\"")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(jsonRequest))
