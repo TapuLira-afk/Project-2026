@@ -1,13 +1,15 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { TASK_EXPORT_URL } from '../../shared/constants/constants';
+import { environment } from './../../../environments/environment';
 import { TaskExportApi } from '../models/task-export-api';
 
 @Injectable({
     providedIn: 'root'
 })
 export class TaskExportService implements TaskExportApi {
+
+    private readonly backendUrl = `${environment.apiUrl}/api/tasks/export`;
 
     constructor(private http: HttpClient) { }
 
@@ -16,7 +18,7 @@ export class TaskExportService implements TaskExportApi {
      * @returns Observable que emite un Blob con el contenido del CSV.
      */
     exportAllTasks(): Observable<Blob> {
-        return this.http.get(TASK_EXPORT_URL[1], { responseType: 'blob' });
+        return this.http.get(`${this.backendUrl}/all`, { responseType: 'blob' });
     }
 
     /**
@@ -25,7 +27,7 @@ export class TaskExportService implements TaskExportApi {
      * @returns Observable que emite un Blob con el contenido del CSV.
      */
     exportTaskById(id: number): Observable<Blob> {
-        return this.http.get(TASK_EXPORT_URL[0], { responseType: 'blob' });
+        return this.http.get(`${this.backendUrl}/${id}`, { responseType: 'blob' });
     }
 
     /**
@@ -35,7 +37,7 @@ export class TaskExportService implements TaskExportApi {
      */
     exportTasksByStatus(status: string): Observable<Blob> {
         const params = new HttpParams().set('status', status);
-        return this.http.get(TASK_EXPORT_URL[2], { params, responseType: 'blob' });
+        return this.http.get(`${this.backendUrl}/status`, { params, responseType: 'blob' });
     }
 
     /**

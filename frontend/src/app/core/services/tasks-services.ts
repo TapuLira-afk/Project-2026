@@ -3,13 +3,14 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Task } from '../models/task';
 import { TasksApi } from '../models/tasks-api';
+import { environment } from './../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TasksServices implements TasksApi {
 
-  private readonly backendUrl = '/api/tasks';
+  private readonly backendUrl = `${environment.apiUrl}/api/tasks`;
   private readonly http = inject(HttpClient);
 
   getTasks(): Observable<Task[]> {
@@ -33,10 +34,8 @@ export class TasksServices implements TasksApi {
   }
 
   deleteTask(task: Task): Observable<Task> {
-    return this.http.delete<Task>(`${this.backendUrl}/${task.id}`, {
-      headers: {
-        'If-Match': `"${task.version}"`
-      }
-    });
+    const headers: any = {};
+    headers['If-Match'] = `"${task.version}"`;
+    return this.http.delete<Task>(`${this.backendUrl}/${task.id}`, { headers });
   }
 }

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { HistoryService } from './history-service';
-import { HISTORY_URL } from '../../shared/constants/constants';
+import { environment } from './../../../environments/environment';
 import { TaskHistory } from '../models/task-history';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
@@ -25,6 +25,8 @@ describe('HistoryService', () => {
     },
   };
 
+  const baseUrl = `${environment.apiUrl}/api/history`;
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -44,26 +46,26 @@ describe('HistoryService', () => {
   });
 
   describe('getAllHistory', () => {
-    it('should GET all histories from HISTORY_URL[0]', () => {
+    it('should GET all histories', () => {
       const response: TaskHistory[] = [mockHistory];
 
       service.getAllHistory().subscribe((res) => {
         expect(res).toEqual(response);
       });
 
-      const req = httpMock.expectOne(HISTORY_URL[0]);
+      const req = httpMock.expectOne(baseUrl);
       expect(req.request.method).toBe('GET');
       req.flush(response);
     });
   });
 
   describe('createHistory', () => {
-    it('should POST new history to HISTORY_URL[0]', () => {
+    it('should POST new history', () => {
       service.createHistory(mockHistory).subscribe((res) => {
         expect(res).toEqual(mockHistory);
       });
 
-      const req = httpMock.expectOne(HISTORY_URL[0]);
+      const req = httpMock.expectOne(baseUrl);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual(mockHistory);
       req.flush(mockHistory);
@@ -71,10 +73,10 @@ describe('HistoryService', () => {
   });
 
   describe('deleteAllHistory', () => {
-    it('should DELETE all histories from HISTORY_URL[0]', () => {
+    it('should DELETE all histories', () => {
       service.deleteAllHistory().subscribe();
 
-      const req = httpMock.expectOne(HISTORY_URL[0]);
+      const req = httpMock.expectOne(baseUrl);
       expect(req.request.method).toBe('DELETE');
       req.flush(null);
     });
@@ -86,7 +88,7 @@ describe('HistoryService', () => {
 
       service.deleteHistoryForTask(taskId).subscribe();
 
-      const req = httpMock.expectOne(`${HISTORY_URL[2]}/${taskId}`);
+      const req = httpMock.expectOne(`${baseUrl}/task/${taskId}`);
       expect(req.request.method).toBe('DELETE');
       req.flush(null);
     });
@@ -98,7 +100,7 @@ describe('HistoryService', () => {
 
       service.deleteHistory(id).subscribe();
 
-      const req = httpMock.expectOne(`${HISTORY_URL[0]}/${id}`);
+      const req = httpMock.expectOne(`${baseUrl}/${id}`);
       expect(req.request.method).toBe('DELETE');
       req.flush(null);
     });

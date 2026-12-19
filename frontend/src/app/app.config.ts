@@ -1,7 +1,7 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import {
   CHART_CONFIG_API,
   CSS_VARIABLE_API,
@@ -30,12 +30,13 @@ import { CssVariableService } from './core/services/css-variable-service';
 import { ChartConfigService } from './core/services/chart-config-service';
 import { HistoryService } from './core/services/history-service';
 import { TaskExportService } from './core/services/task-print-services';
+import { retryInterceptor } from './interceptors/retry.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(withFetch()),
+    provideHttpClient(withFetch(), withInterceptors([retryInterceptor])),
     { provide: REQUEST_TASK_DATA, useClass: RequestTaskDataModalService },
     { provide: TASK_API, useClass: TasksServices },
     { provide: TASK_MOVEMENT, useClass: TaskMovementService },

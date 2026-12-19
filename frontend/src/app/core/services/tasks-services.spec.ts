@@ -3,13 +3,14 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TasksServices } from './tasks-services';
 import { Task } from '../models/task';
+import { environment } from './../../../environments/environment';
 import { provideHttpClient } from '@angular/common/http';
 
 describe('TasksServices (Integración)', () => {
   let service: TasksServices;
   let httpMock: HttpTestingController;
 
-  const backendUrl = '/api/tasks';
+  const backendUrl = `${environment.apiUrl}/api/tasks`;
 
   beforeEach(() => {
     TestBed.configureTestingModule({

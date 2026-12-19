@@ -2,10 +2,7 @@ import { Task } from "../../core/models/task";
 
 export const TASK_STATUSES = ['To Do', 'In Progress', 'Done'] as const;
 export const MESSAGE_WARNING = ['Eliminar Tarea', '¿Estás seguro?', 'bi bi-exclamation-triangle-fill'] as const;
-export const TASK_URL = '/api/tasks' as const;
-export const TAG_URL = ['/api/tags', '/api/tags/get-or-create'] as const;
-export const HISTORY_URL = ['/api/history', '/api/history/with-tag', '/with-tag/task'] as const;
-export const TASK_EXPORT_URL = ['/api/tasks/export', '/api/tasks/export/all', '/api/tasks/export/status'] as const;
+
 export const COLUMN_HEADER_COLOR = ['--color-to-do', '--color-in-progress', '--color-done'] as const;
 export const SEARCH_TYPE = ['task', 'history'] as const;
 export const TOAST_MESSAGES = {

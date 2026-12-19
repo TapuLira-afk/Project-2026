@@ -4,9 +4,7 @@
   "cli": {
     "packageManager": "npm",
     "analytics": "baccbb76-0a97-4bff-ae62-09766d819b86",
-    "schematicCollections": [
-      "@schematics/angular"
-    ],
+    "schematicCollections": ["@schematics/angular"],
     "defaultCollection": "@schematics/angular"
   },
   "newProjectRoot": "projects",
@@ -38,22 +36,16 @@
               "src/robots.txt",
               "src/llms.txt"
             ],
-            "styles": [
-              "src/styles.scss",
-              "node_modules/bootstrap-icons/font/bootstrap-icons.css"
-            ],
-            "scripts": [
-              "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
-            ],
+            "styles": ["src/styles.scss", "node_modules/bootstrap-icons/font/bootstrap-icons.css"],
+            "scripts": ["node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"],
             "security": {
               "allowedHosts": []
             },
-            "polyfills": [
-              "@angular/localize/init"
-            ]
+            "polyfills": ["@angular/localize/init"]
           },
           "configurations": {
             "production": {
+              "baseHref": "/Project-2026/",
               "budgets": [
                 {
                   "type": "initial",
@@ -71,7 +63,13 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": false
+              "sourceMap": false,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.development.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -138,6 +136,9 @@
               "devServerTarget": "frontend:serve:production"
             }
           }
+        },
+        "deploy": {
+          "builder": "angular-cli-ghpages:deploy"
         }
       }
     }

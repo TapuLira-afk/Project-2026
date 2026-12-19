@@ -1,13 +1,15 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { TASK_EXPORT_URL } from '../../shared/constants/constants';
+import { environment } from './../../../environments/environment';
 import { TaskExportService } from './task-print-services'
 
 
 describe('TaskExportService', () => {
   let service: TaskExportService;
   let httpMock: HttpTestingController;
+
+  const baseUrl = `${environment.apiUrl}/api/tasks/export`;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -37,7 +39,7 @@ describe('TaskExportService', () => {
 
       service.exportAllTasks().subscribe((blob) => (response = blob));
 
-      const req = httpMock.expectOne(TASK_EXPORT_URL[1]);
+      const req = httpMock.expectOne(`${baseUrl}/all`);
       expect(req.request.method).toBe('GET');
       expect(req.request.responseType).toBe('blob');
 
@@ -55,7 +57,7 @@ describe('TaskExportService', () => {
 
       service.exportTaskById(taskId).subscribe((blob) => (response = blob));
 
-      const req = httpMock.expectOne(TASK_EXPORT_URL[0]);
+      const req = httpMock.expectOne(`${baseUrl}/${taskId}`);
       expect(req.request.method).toBe('GET');
       expect(req.request.responseType).toBe('blob');
 
@@ -74,7 +76,7 @@ describe('TaskExportService', () => {
       service.exportTasksByStatus(status).subscribe((blob) => (response = blob));
 
       const req = httpMock.expectOne((request) =>
-        request.url === TASK_EXPORT_URL[2] &&
+        request.url === `${baseUrl}/status` &&
         request.params.get('status') === status
       );
 

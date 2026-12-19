@@ -4,14 +4,14 @@ import { TagServices } from './tag-service';
 import { Tag } from '../models/tag';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { TAG_URL } from '../../shared/constants/constants';
+import { environment } from './../../../environments/environment';
 
 describe('TagServices (Integration)', () => {
   let service: TagServices;
   let httpMock: HttpTestingController;
 
-  const baseUrl = TAG_URL[0];
-  const getOrCreateUrl = TAG_URL[1];
+  const baseUrl = `${environment.apiUrl}/api/tags`;
+  const getOrCreateUrl = `${baseUrl}/get-or-create`;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
