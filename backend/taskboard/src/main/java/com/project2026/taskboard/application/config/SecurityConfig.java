@@ -17,20 +17,24 @@ public class SecurityConfig {
     @Autowired
     private CorsConfigurationSource corsConfigurationSource;
 
-    // API REST sin estado: no usa sesiones ni cookies (allowCredentials=false), por lo que
+    // API REST sin estado: no usa sesiones ni cookies (allowCredentials=false), por
+    // lo que
     // la protección CSRF no aplica.
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 // sonar.issue.ignore.start java:S5122
-                // sonar.issue.ignore.reason API REST sin estado y sin sesiones ni cookies (allowCredentials=false): la protección CSRF no aplica y se desactiva de forma explícita.
+                // sonar.issue.ignore.reason API REST sin estado y sin sesiones ni cookies
+                // (allowCredentials=false): la protección CSRF no aplica y se desactiva de
+                // forma explícita.
                 .csrf(csrf -> csrf.disable())
                 // sonar.issue.ignore.stop
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // PERMITE explícitamente todas las peticiones OPTIONS (preflight)
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/api/tasks/**", "/actuator/health", "/api-docs/**", "/swagger-ui/**")
+                        .permitAll()
                         .anyRequest().authenticated());
         return http.build();
     }
