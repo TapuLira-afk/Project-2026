@@ -5,6 +5,7 @@ import com.project2026.taskboard.domain.models.TaskSnapshot;
 import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.HistoryRequestDto;
 import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.HistoryResponseDTO;
 
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
@@ -115,7 +116,7 @@ class HistoryRestMapperTest {
         assertThat(values).containsEntry("version", 2);
         assertThat(values).containsEntry("status", "IN_PROGRESS");
         assertThat(values).containsEntry("dueDate", null);
-        assertThat(values.get("tags")).asList().containsExactlyInAnyOrder("importante");
+        assertThat(values.get("tags")).asInstanceOf(InstanceOfAssertFactories.LIST).containsExactlyInAnyOrder("importante");
     }
 
     @Test

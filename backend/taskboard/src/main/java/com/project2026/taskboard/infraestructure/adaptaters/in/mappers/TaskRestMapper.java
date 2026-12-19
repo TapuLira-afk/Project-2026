@@ -21,6 +21,7 @@ import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.TaskResponse
 public interface TaskRestMapper {
     @Mapping(source = "tag", target = "tags")
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "version", ignore = true)
     Task toDomain(TaskRequestDTO dto);
 
     @Mapping(target = "tag", source = "tags", qualifiedByName = "mapTagsToTagList")
@@ -30,6 +31,7 @@ public interface TaskRestMapper {
 
     @Mapping(source = "tag", target = "tags")
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "version", ignore = true)
     void updateEntityFromDto(TaskRequestDTO dto, @MappingTarget Task entity);
 
     @Named("mapTagsToTagList")

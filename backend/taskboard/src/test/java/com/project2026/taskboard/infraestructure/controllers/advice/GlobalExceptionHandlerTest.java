@@ -43,7 +43,10 @@ import static org.mockito.ArgumentMatchers.*;
 @ActiveProfiles("test")
 class GlobalExceptionHandlerTest {
 
+        // El ciclo de vida lo gestiona la extension @Testcontainers + @Container,
+        // por eso se suprime el falso positivo de resource leak del compilador JDT.
         @Container
+        @SuppressWarnings("resource")
         static final PostgreSQLContainer postgreSQLContainer = new PostgreSQLContainer("postgres:16.1-alpine")
                         .withDatabaseName("taskboard")
                         .withUsername("tapulira")

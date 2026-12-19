@@ -1,7 +1,6 @@
-import { Routes } from '@angular/router';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
-export const routes: Routes = [
+export const routes = [
     {
         path: '',
         loadComponent: () => import('./components/pages/tab/tab').then(m => m.Tab),

@@ -6,7 +6,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.HashSet;
-import java.util.concurrent.atomic.AtomicLong;
 
 import com.project2026.taskboard.domain.models.Tag;
 import com.project2026.taskboard.domain.models.Task;
@@ -36,9 +35,6 @@ public class TaskTestFactory {
     public static final Tag TAG_1 = new Tag(1L, "urgente");
     public static final Tag TAG_2 = new Tag(2L, "importante");
     public static final Tag TAG_3 = new Tag(3L, "backlog");
-
-    // Generador de IDs (opcional, no se usa directamente en createTask)
-    private static final AtomicLong idGenerator = new AtomicLong(1L);
 
     // ========== TAREAS CON ID ==========
 

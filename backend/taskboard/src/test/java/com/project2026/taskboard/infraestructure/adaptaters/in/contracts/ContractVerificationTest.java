@@ -3,7 +3,6 @@ package com.project2026.taskboard.infraestructure.adaptaters.in.contracts;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,7 +54,10 @@ public class ContractVerificationTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    // El ciclo de vida lo gestiona la extension @Testcontainers + @Container,
+    // por eso se suprime el falso positivo de resource leak del compilador JDT.
     @Container
+    @SuppressWarnings("resource")
     private static final PostgreSQLContainer postgreSQLContainer = new PostgreSQLContainer("postgres:16.1-alpine")
             .withDatabaseName("taskboard")
             .withUsername("tapulira")

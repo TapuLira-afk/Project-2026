@@ -23,6 +23,7 @@ public interface TagRestMapper {
 
     TagRequestDTO toRequestDTO(TagResponseDTO response);
 
+    @Mapping(target = "id", ignore = true)
     TagResponseDTO toResponseDTO(TagRequestDTO request);
 
     @Mapping(target = "id", ignore = true)

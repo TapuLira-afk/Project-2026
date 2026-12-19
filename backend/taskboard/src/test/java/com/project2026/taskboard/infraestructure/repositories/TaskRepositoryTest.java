@@ -27,6 +27,9 @@ import com.project2026.taskboard.domain.models.TaskStatus;
 // @TestPropertySource(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 class TaskRepositoryTest {
 
+    // Lifecycle is managed by @Testcontainers/@Container (JUnit 5 stops the container after the suite),
+    // so the resource-leak warning is a false positive for this static shared field.
+    @SuppressWarnings("resource")
     @Container
     static final PostgreSQLContainer postgreSQLContainer = new PostgreSQLContainer("postgres:16.1-alpine")
             .withDatabaseName("taskboard")

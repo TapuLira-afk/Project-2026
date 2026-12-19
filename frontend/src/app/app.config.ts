@@ -1,4 +1,4 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
@@ -32,7 +32,7 @@ import { HistoryService } from './core/services/history-service';
 import { TaskExportService } from './core/services/task-print-services';
 import { retryInterceptor } from './interceptors/retry.interceptor';
 
-export const appConfig: ApplicationConfig = {
+export const appConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),

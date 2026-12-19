@@ -4,8 +4,7 @@
   "cli": {
     "packageManager": "npm",
     "analytics": "baccbb76-0a97-4bff-ae62-09766d819b86",
-    "schematicCollections": ["@schematics/angular"],
-    "defaultCollection": "@schematics/angular"
+    "schematicCollections": ["@schematics/angular"]
   },
   "newProjectRoot": "projects",
   "projects": {

@@ -1,4 +1,20 @@
 {
     "java.compile.nullAnalysis.mode": "automatic",
-    "java.configuration.updateBuildConfiguration": "interactive"
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "cSpell.words": [
+        "Creada",
+        "Eliminada",
+        "Eliminadas",
+        "Eliminar",
+        "Estás",
+        "Tarea",
+        "Tareas",
+        "correctamente",
+        "creado",
+        "eliminado",
+        "eliminada",
+        "seguro",
+        "tarea",
+        "título"
+    ]
 }

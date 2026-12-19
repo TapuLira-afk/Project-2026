@@ -24,7 +24,6 @@ class TaskRestMapperTest {
 
     private final TaskRestMapper taskMapper = new TaskRestMapperImpl();
     private final List<Task> tasks = TaskTestFactory.getTasks();
-    private final List<TaskResponseDTO> taskDTOs = TaskTestFactory.getTasksDto();
 
     // ========== TESTS EXISTENTES (adaptados) ==========
 
