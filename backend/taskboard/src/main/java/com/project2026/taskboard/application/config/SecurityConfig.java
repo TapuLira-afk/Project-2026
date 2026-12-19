@@ -33,7 +33,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/tasks/**", "/actuator/health", "/api-docs/**", "/swagger-ui/**")
+                        .requestMatchers("/api/tasks/**", "/api/history/**", "/actuator/health", "/api-docs/**",
+                                "/swagger-ui/**")
                         .permitAll()
                         .anyRequest().authenticated());
         return http.build();
