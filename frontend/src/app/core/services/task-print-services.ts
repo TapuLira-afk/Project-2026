@@ -11,7 +11,7 @@ export class TaskExportService implements TaskExportApi {
 
     private readonly backendUrl = `${environment.apiUrl}/api/tasks/export`;
 
-    constructor(private http: HttpClient) { }
+    constructor(private readonly http: HttpClient) { }
 
     /**
      * Exporta todas las tareas a un archivo CSV.
@@ -52,7 +52,7 @@ export class TaskExportService implements TaskExportApi {
         anchor.download = filename;
         document.body.appendChild(anchor);
         anchor.click();
-        document.body.removeChild(anchor);
+        anchor.remove();
         window.URL.revokeObjectURL(url);
     }
 }

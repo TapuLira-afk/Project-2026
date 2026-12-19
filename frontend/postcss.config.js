@@ -1,5 +1,5 @@
 // postcss.config.js
-module.exports = (ctx) => {
+module.exports = function postcssConfig(ctx) {
     // Solo ejecutar en producción
     if (ctx.env !== 'production') {
         return {};

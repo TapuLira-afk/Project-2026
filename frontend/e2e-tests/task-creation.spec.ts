@@ -65,7 +65,7 @@ test.describe.serial('Task Creation', () => {
 
         test('Close modal with the close button (X)', async ({ page }) => {
             await openModal(page);
-            await page.getByLabel('Cerrar modal').click({ force: true });
+            await page.getByLabel('Cerrar modal').click();
             await expect(page.getByRole('dialog', { name: 'Crear nueva tarea' })).toBeHidden({ timeout: 10000 });
         });
 
@@ -73,11 +73,11 @@ test.describe.serial('Task Creation', () => {
             await openModal(page);
             const backdrop = page.locator('.modal-backdrop');
             if (await backdrop.isVisible()) {
-                await backdrop.click({ force: true });
-                await page.waitForTimeout(500);
+                await backdrop.click();
                 await expect(page.getByRole('dialog', { name: 'Crear nueva tarea' })).toBeVisible();
             } else {
-                test.skip(true, 'No hay backdrop, test no aplicable');
+                // La modal no siempre renderiza un backdrop visible; si no existe, la prueba no aplica.
+                test.skip(true, 'No hay backdrop visible, test no aplicable');
             }
         });
 

@@ -16,7 +16,7 @@
         const theme = localStorage.getItem('app-theme');
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const themeToApply = theme || (prefersDark ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-bs-theme', themeToApply);
+        document.documentElement.dataset.bsTheme = themeToApply;
         document.documentElement.classList.add(themeToApply + '-theme');
         const meta = document.createElement('meta');
         meta.name = 'color-scheme';

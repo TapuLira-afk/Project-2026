@@ -1,9 +1,9 @@
-import { Component, computed, HostListener, inject, OnDestroy, OnInit, QueryList, signal, ViewChildren } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HistoryManagementService } from '../../services/history-management-service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { TASK_STATUSES } from '../../../shared/constants/constants';
-import { NgbPopover, NgbPopoverModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbPopoverModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 
 
 @Component({

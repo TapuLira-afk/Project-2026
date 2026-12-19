@@ -58,7 +58,7 @@ test.describe('Sidebar', () => {
 
         // Limpiar tareas terminadas
         await sidebar.getByRole('button', { name: 'Limpiar tareas terminadas' }).click();
-        await page.getByRole('button', { name: 'Sí, limpiar' }).click({ force: true });
+        await page.getByRole('button', { name: 'Sí, limpiar' }).click();
         await expect(page.getByRole('button', { name: 'Sí, limpiar' })).toBeHidden({ timeout: 5000 });
         await expect(count).toHaveText(/\s*0\s*/);
     });

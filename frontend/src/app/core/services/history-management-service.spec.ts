@@ -112,14 +112,14 @@ describe('HistoryManagementService', () => {
       service.addHistory(newHistory);
 
       expect(service.isHistories()[0]).toEqual(newHistory);
-      expect(service.isHistories().length).toBe(3);
+      expect(service.isHistories()).toHaveLength(3);
     });
 
     it('should handle error when creating history fails', () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => { });
       mockHistoryApi.createHistory.mockReturnValue(throwError(() => new Error('fail')));
       service.addHistory({} as TaskHistory);
-      expect(service.isHistories().length).toBe(0);
+      expect(service.isHistories()).toHaveLength(0);
       consoleSpy.mockRestore();
     });
   });
@@ -132,14 +132,14 @@ describe('HistoryManagementService', () => {
       service.deleteHistory(1);
 
       expect(service.isHistories().find(h => h.id === 1)).toBeUndefined();
-      expect(service.isHistories().length).toBe(1);
+      expect(service.isHistories()).toHaveLength(1);
     });
 
     it('should handle error when deleting fails', () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => { });
       mockHistoryApi.deleteHistory.mockReturnValue(throwError(() => new Error('fail')));
       service.deleteHistory(999);
-      expect(service.isHistories().length).toBe(0);
+      expect(service.isHistories()).toHaveLength(0);
       consoleSpy.mockRestore();
     });
   });
@@ -152,14 +152,14 @@ describe('HistoryManagementService', () => {
       service.deleteHistoryForTask(101);
 
       expect(service.isHistories().find(h => h.taskId === 101)).toBeUndefined();
-      expect(service.isHistories().length).toBe(1);
+      expect(service.isHistories()).toHaveLength(1);
     });
 
     it('should handle error when deleting for task fails', () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => { });
       mockHistoryApi.deleteHistoryForTask.mockReturnValue(throwError(() => new Error('fail')));
       service.deleteHistoryForTask(101);
-      expect(service.isHistories().length).toBe(0);
+      expect(service.isHistories()).toHaveLength(0);
       consoleSpy.mockRestore();
     });
   });
@@ -175,7 +175,7 @@ describe('HistoryManagementService', () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => { });
       mockHistoryApi.deleteAllHistory.mockReturnValue(throwError(() => new Error('fail')));
       service.clearAll();
-      expect(service.isHistories().length).toBe(0);
+      expect(service.isHistories()).toHaveLength(0);
       consoleSpy.mockRestore();
     });
   });
@@ -273,61 +273,61 @@ describe('HistoryManagementService', () => {
 
     it('should filter by taskId', () => {
       service.searchTerm.set('101');
-      expect(service.filteredHistories().length).toBe(1);
+      expect(service.filteredHistories()).toHaveLength(1);
       expect(service.filteredHistories()[0].taskId).toBe(101);
     });
 
     it('should filter by action (case insensitive)', () => {
       service.searchTerm.set('created');
-      expect(service.filteredHistories().length).toBe(1);
+      expect(service.filteredHistories()).toHaveLength(1);
       expect(service.filteredHistories()[0].action).toContain('Created');
     });
 
     it('should filter by title from values', () => {
       service.searchTerm.set('task 2');
-      expect(service.filteredHistories().length).toBe(1);
+      expect(service.filteredHistories()).toHaveLength(1);
       expect(service.filteredHistories()[0].values.title).toBe('Task 2');
     });
 
     it('should filter by tag', () => {
       service.searchTerm.set('backend');
-      expect(service.filteredHistories().length).toBe(1);
+      expect(service.filteredHistories()).toHaveLength(1);
       expect(service.filteredHistories()[0].values.tags).toContain('backend');
     });
 
     it('should filter by snapshot.id', () => {
       service.searchTerm.set('302'); // id único del snapshot de la segunda historia
       const filtered = service.filteredHistories();
-      expect(filtered.length).toBe(1);
+      expect(filtered).toHaveLength(1);
       expect(filtered[0].values.id).toBe(302);
     });
 
     it('should filter by version', () => {
       service.searchTerm.set('7'); // versión única de la primera historia
       const filtered = service.filteredHistories();
-      expect(filtered.length).toBe(1);
+      expect(filtered).toHaveLength(1);
       expect(filtered[0].values.version).toBe(7);
     });
 
     it('should filter by dueDate', () => {
       service.searchTerm.set('1999-01-05');
-      expect(service.filteredHistories().length).toBe(1);
+      expect(service.filteredHistories()).toHaveLength(1);
       expect(service.filteredHistories()[0].values.title).toBe('Task 1');
     });
 
     it('should be reactive to changes in searchTerm', () => {
       service.searchTerm.set('done');
-      expect(service.filteredHistories().length).toBe(1);
+      expect(service.filteredHistories()).toHaveLength(1);
       service.searchTerm.set('to do');
-      expect(service.filteredHistories().length).toBe(1);
+      expect(service.filteredHistories()).toHaveLength(1);
       service.searchTerm.set('nonexistent');
-      expect(service.filteredHistories().length).toBe(0);
+      expect(service.filteredHistories()).toHaveLength(0);
     });
 
     it('should handle null values gracefully', () => {
       service.searchTerm.set('desc');
       const filtered = service.filteredHistories();
-      expect(filtered.length).toBe(1);
+      expect(filtered).toHaveLength(1);
       expect(filtered[0].values.title).toBe('Task 1');
     });
   });

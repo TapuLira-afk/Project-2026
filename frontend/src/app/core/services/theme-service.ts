@@ -7,18 +7,18 @@ import { Theme, ThemeApi } from '../models/theme-api';
 })
 export class ThemeService implements ThemeApi {
     // Estado interno
-    private themeSignal = signal<Theme>('light');
+    private readonly themeSignal = signal<Theme>('light');
 
     // Exposición pública (solo lectura)
-    public currentTheme = this.themeSignal.asReadonly();
+    public readonly currentTheme = this.themeSignal.asReadonly();
 
     // effectiveTheme: en este caso es igual que currentTheme,
     // pero podrías extenderlo para soportar "system" en el futuro.
-    public effectiveTheme = computed(() => this.themeSignal());
+    public readonly effectiveTheme = computed(() => this.themeSignal());
 
-    private renderer = inject(RendererFactory2).createRenderer(null, null);
-    private document = inject(DOCUMENT);
-    private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+    private readonly renderer = inject(RendererFactory2).createRenderer(null, null);
+    private readonly document = inject(DOCUMENT);
+    private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
     constructor() {
         // Inicializar el tema al arrancar

@@ -28,7 +28,7 @@ describe('retryInterceptor', () => {
   it('should retry after 5s on 5xx errors and succeed', async () => {
     let result: string | undefined;
 
-    http.get('/api/test').subscribe((res) => (result = res));
+    http.get<string>('/api/test').subscribe((res) => (result = res));
 
     const first = httpMock.expectOne('/api/test');
     expect(first.request.method).toBe('GET');
@@ -43,13 +43,17 @@ describe('retryInterceptor', () => {
   });
 
   it('should retry on network errors (status 0)', async () => {
-    http.get('/api/test').subscribe();
+    let result: string | undefined;
+
+    http.get<string>('/api/test').subscribe((res) => (result = res));
 
     httpMock.expectOne('/api/test').flush('Network Error', { status: 0, statusText: 'Unknown Error' });
 
     await vi.advanceTimersByTimeAsync(5000);
 
     httpMock.expectOne('/api/test').flush('ok');
+
+    expect(result).toBe('ok');
   });
 
   it('should not retry on 4xx errors', () => {

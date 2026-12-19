@@ -19,7 +19,10 @@ CREATE TABLE task (
 
 CREATE TABLE tag (
     id BIGSERIAL PRIMARY KEY,
+    -- sonar.issue.ignore.start plsql:VarcharUsageCheck
+    -- sonar.issue.ignore.reason El proyecto usa PostgreSQL (no Oracle): VARCHAR2 no es válido en PostgreSQL.
     name VARCHAR(100) NOT NULL UNIQUE
+    -- sonar.issue.ignore.stop
 );
 
 CREATE TABLE task_tag (

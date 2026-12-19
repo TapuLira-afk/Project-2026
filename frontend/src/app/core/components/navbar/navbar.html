@@ -39,7 +39,7 @@
             <button #filterButton class="btn btn-outline-light position-relative nav-item-equal" type="button"
                 [ngbPopover]="filterPopover" triggers="click" autoClose="outside" placement="bottom"
                 [attr.aria-expanded]="filterOpen ? 'true' : 'false'" (shown)="filterOpen = true"
-                (hidden)="filterOpen = false" aria-label="Abrir filtros de etiquetas" container="body"
+                (hidden)="filterOpen = false" container="body"
                 [popoverClass]="'custom-filter-popover'">
                 <i class="bi bi-funnel fs-6 fs-md-5" aria-hidden="true"></i>
                 @if (selectedTags().length) {
@@ -59,7 +59,7 @@
 </nav>
 
 <ng-template #filterPopover>
-    <div class="filter-popover shadow-sm rounded-3" role="dialog" aria-label="Filtro por etiquetas">
+    <div class="filter-popover shadow-sm rounded-3">
         <!-- Encabezado -->
         <header class="bg-primary text-white p-3 d-flex align-items-center justify-content-between rounded-top-3">
             <span class="fw-semibold d-inline-flex align-items-center">
@@ -79,7 +79,7 @@
                 <span>No hay etiquetas disponibles</span>
             </div>
             } @else {
-            <div class="tag-filter-container" role="group" aria-label="Seleccionar etiquetas">
+            <fieldset class="tag-filter-container" aria-label="Seleccionar etiquetas">
                 @for (tag of filters(); track tag) {
                 <button class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-1 flex-grow-1"
                     [class.btn-primary]="selectedTags().includes(tag)"
@@ -92,14 +92,14 @@
                     }
                 </button>
                 }
-            </div>
+            </fieldset>
             }
         </div>
 
         <!-- Pie -->
         <footer class="border-top p-2 bg-light rounded-bottom-3">
             <button class="btn btn-sm btn-outline-danger w-100" (click)="clearFilters()" type="button"
-                [disabled]="selectedTags().length === 0" aria-label="Limpiar todos los filtros seleccionados">
+                [disabled]="selectedTags().length === 0">
                 <i class="bi bi-x-circle me-1" aria-hidden="true"></i> Limpiar filtros
             </button>
         </footer>

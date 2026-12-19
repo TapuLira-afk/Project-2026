@@ -1,4 +1,4 @@
-import { Component, computed, inject, Input } from '@angular/core';
+import { Component, computed, inject, Input, OnInit } from '@angular/core';
 import { TaskManagementService } from '../../services/task-management-service';
 import { Task } from '../../models/task';
 
@@ -9,7 +9,7 @@ import { Task } from '../../models/task';
   styleUrl: './tagged-task-counter.scss',
   standalone: true
 })
-export class TaggedTaskCounter {
+export class TaggedTaskCounter implements OnInit {
   private readonly taskMS = inject(TaskManagementService);
 
   @Input() task!: Task;

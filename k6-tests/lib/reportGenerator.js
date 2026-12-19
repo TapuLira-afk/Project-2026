@@ -1,6 +1,12 @@
 import { API_URL, TEST_TYPE } from '../config/config.js';
 
 export class ReportGenerator {
+    static formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
     /**
      * Genera un informe en formato Markdown.
      */
@@ -21,11 +27,7 @@ export class ReportGenerator {
         const dataSent = m.data_sent?.values?.count || 0;
         const vusMax = m.vus_max?.values?.value || 0;
 
-        const formatBytes = (bytes) => {
-            if (bytes < 1024) return `${bytes} B`;
-            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`;
-            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-        };
+        const formatBytes = ReportGenerator.formatBytes;
 
         const testDurationSec = data.state?.testRunDurationMs
             ? (data.state.testRunDurationMs / 1000).toFixed(2) + 's'
@@ -139,11 +141,7 @@ export class ReportGenerator {
         const vusMax = m.vus_max?.values?.value || 0;
         const testDuration = data.state?.testRunDurationMs || 0;
 
-        const formatBytes = (bytes) => {
-            if (bytes < 1024) return `${bytes} B`;
-            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`;
-            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-        };
+        const formatBytes = ReportGenerator.formatBytes;
 
         const thresholdsRows = Object.entries(m)
             .filter(([, v]) => v.thresholds)

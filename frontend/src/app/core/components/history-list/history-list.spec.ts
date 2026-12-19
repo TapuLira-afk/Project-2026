@@ -97,19 +97,19 @@ describe('HistoryList', () => {
 
   describe('filteredHistories', () => {
     it('should return all histories when no filters set', () => {
-      expect(component.filteredHistories().length).toBe(3);
+      expect(component.filteredHistories()).toHaveLength(3);
     });
 
     it('should filter by id (partial match)', () => {
       component.filterId.set('1');
       fixture.detectChanges();
       const result = component.filteredHistories();
-      expect(result.length).toBe(1);
+      expect(result).toHaveLength(1);
       expect(result[0].id).toBe(1);
 
       component.filterId.set('2');
       fixture.detectChanges();
-      expect(component.filteredHistories().length).toBe(1);
+      expect(component.filteredHistories()).toHaveLength(1);
       expect(component.filteredHistories()[0].id).toBe(2);
     });
 
@@ -117,7 +117,7 @@ describe('HistoryList', () => {
       component.filterTaskId.set('102');
       fixture.detectChanges();
       const result = component.filteredHistories();
-      expect(result.length).toBe(1);
+      expect(result).toHaveLength(1);
       expect(result[0].taskId).toBe(102);
     });
 
@@ -125,7 +125,7 @@ describe('HistoryList', () => {
       component.filterAction.set('Created');
       fixture.detectChanges();
       const result = component.filteredHistories();
-      expect(result.length).toBe(1);
+      expect(result).toHaveLength(1);
       expect(result[0].action).toBe('Created Task');
     });
 
@@ -133,7 +133,7 @@ describe('HistoryList', () => {
       component.filterActionDate.set('2025-02-15T14:30');
       fixture.detectChanges();
       const result = component.filteredHistories();
-      expect(result.length).toBe(1);
+      expect(result).toHaveLength(1);
       expect(result[0].id).toBe(2);
     });
 
@@ -141,7 +141,7 @@ describe('HistoryList', () => {
       component.filterTitle.set('comprar');
       fixture.detectChanges();
       const result = component.filteredHistories();
-      expect(result.length).toBe(1);
+      expect(result).toHaveLength(1);
       expect(result[0].id).toBe(1);
     });
 
@@ -149,35 +149,35 @@ describe('HistoryList', () => {
       component.filterDescription.set('panadería');
       fixture.detectChanges();
       const result = component.filteredHistories();
-      expect(result.length).toBe(1);
+      expect(result).toHaveLength(1);
       expect(result[0].id).toBe(1);
     });
 
     it('should handle null description without error', () => {
       component.filterDescription.set('cualquier');
       fixture.detectChanges();
-      expect(component.filteredHistories().length).toBe(0);
+      expect(component.filteredHistories()).toHaveLength(0);
     });
 
     it('should filter by dueDate (YYYY-MM-DD) only for non-null dueDate', () => {
       component.filterDueDate.set('2025-01-05');
       fixture.detectChanges();
       const result = component.filteredHistories();
-      expect(result.length).toBe(1);
+      expect(result).toHaveLength(1);
       expect(result[0].id).toBe(1);
     });
 
     it('should handle null dueDate without matching dueDate filter', () => {
       component.filterDueDate.set('2025-03-01');
       fixture.detectChanges();
-      expect(component.filteredHistories().length).toBe(0);
+      expect(component.filteredHistories()).toHaveLength(0);
     });
 
     it('should filter by status exact', () => {
       component.filterStatus.set('To Do');
       fixture.detectChanges();
       const result = component.filteredHistories();
-      expect(result.length).toBe(1);
+      expect(result).toHaveLength(1);
       expect(result[0].id).toBe(1);
     });
 
@@ -185,14 +185,14 @@ describe('HistoryList', () => {
       component.filterTags.set('angular');
       fixture.detectChanges();
       const result = component.filteredHistories();
-      expect(result.length).toBe(1);
+      expect(result).toHaveLength(1);
       expect(result[0].id).toBe(2);
     });
 
     it('should handle undefined tags in filter by tags', () => {
       component.filterTags.set('sin etiquetas');
       fixture.detectChanges();
-      expect(component.filteredHistories().length).toBe(0);
+      expect(component.filteredHistories()).toHaveLength(0);
     });
 
     it('should combine multiple filters', () => {
@@ -200,7 +200,7 @@ describe('HistoryList', () => {
       component.filterTags.set('angular');
       fixture.detectChanges();
       const result = component.filteredHistories();
-      expect(result.length).toBe(1);
+      expect(result).toHaveLength(1);
       expect(result[0].id).toBe(2);
     });
 
@@ -292,7 +292,7 @@ describe('HistoryList', () => {
   describe('template rendering', () => {
     it('should display table with rows for each history', () => {
       const rows = fixture.nativeElement.querySelectorAll('tbody tr');
-      expect(rows.length).toBe(3);
+      expect(rows).toHaveLength(3);
     });
 
     it('should show empty message when no filtered histories', () => {

@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, OnInit, AfterViewInit, ViewChild } from '@angular/core';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { MESSAGE_WARNING, TASK_STATUSES, COLUMN_HEADER_COLOR } from '../../../shared/constants/constants';
 import { TaskManagementService } from '../../services/task-management-service';
@@ -31,7 +31,7 @@ import { DateUtilsService } from '../../services/date-utils-service';
   styleUrl: './board.scss',
   standalone: true
 })
-export class Board implements OnInit {
+export class Board implements OnInit, AfterViewInit {
   private readonly requestTask = inject(REQUEST_TASK_DATA);
   readonly taskMs = inject(TaskManagementService);
   private readonly taskMove = inject(TASK_MOVEMENT);

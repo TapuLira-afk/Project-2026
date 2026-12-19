@@ -114,7 +114,7 @@
                     @for (task of col.tasks; track task.id; let taskIndex = $index) {
                     <li cdkDrag
                         class="task-card shadow-sm p-3 bg-body rounded-3 border list-group-item position-relative"
-                        [id]="task.id" [attr.aria-label]="'Tarea: ' + task.title" role="button" tabindex="0"
+                        [id]="task.id" [attr.aria-label]="'Tarea: ' + task.title" tabindex="0"
                         (keydown)="onKeydown($event, task, colIndex, taskIndex)">
 
                         <!-- Botón eliminar -->
@@ -173,13 +173,13 @@
                                     {{ task.dueDate | date:'dd/MM/yyyy' }}
                                 </span>
                                 }
-                                <div class="drag-handle text-end text-muted" cdkDragHandle role="button" tabindex="0"
+                                <button type="button" class="drag-handle text-end text-muted border-0 bg-transparent p-0" cdkDragHandle
                                     (keydown)="onDragHandleKeydown($event, task, colIndex, taskIndex)"
                                     [attr.aria-label]="'Arrastrar tarea ' + task.title"
                                     [ngbTooltip]="'↕️ Arrastrar para reordenar ' + task.title" container="body"
                                     triggers="hover focus">
                                     <i class="bi bi-grip-vertical" aria-hidden="true"></i>
-                                </div>
+                                </button>
                             </div>
                         </div>
 

@@ -24,7 +24,7 @@ spec:
         - name: regcred
       containers:
       - name: frontend
-        image: registry.gitlab.com/tapulira-afk/project-2026/frontend:latest
+        image: registry.gitlab.com/tapulira-afk/project-2026/frontend:1.0.0
         imagePullPolicy: Always
         ports:
         - containerPort: 80

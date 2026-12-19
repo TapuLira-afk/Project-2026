@@ -114,7 +114,7 @@ export class HistoryManagementService {
         if (snapshot.version.toString().includes(termLower)) return true;
         if (snapshot.status.toLowerCase().includes(termLower)) return true;
         if (snapshot.dueDate?.toLowerCase().includes(termLower)) return true;
-        if (snapshot.tags && snapshot.tags.some(tag => tag.toLowerCase().includes(termLower))) return true;
+        if (snapshot.tags?.some(tag => tag.toLowerCase().includes(termLower))) return true;
 
         return false;
     }

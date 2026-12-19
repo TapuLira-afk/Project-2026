@@ -110,7 +110,7 @@
     &:hover {
         background-color: $btn-trash-bg-color;
         transform: scale(1.05);
-        transition: all 0.2s ease;
+        transition: background-color 0.2s ease, transform 0.2s ease;
     }
 }
 

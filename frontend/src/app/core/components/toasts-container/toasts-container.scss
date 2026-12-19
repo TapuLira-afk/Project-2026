@@ -24,3 +24,13 @@
         transform: translateX(0);
     }
 }
+@media (prefers-reduced-motion: reduce) {
+    .toast-container .ngb-toast {
+        animation: none;
+    }
+
+    .toast-container .ngb-toast:hover {
+        transform: none;
+        transition: none;
+    }
+}

@@ -71,7 +71,7 @@ export class TestUtils {
      * Devuelve `null` si el body no existe o no es JSON válido.
      */
     static safeJson(r) {
-        if (!r || !r.body) return null;
+        if (!r?.body) return null;
         try {
             return r.json();
         } catch (_) {

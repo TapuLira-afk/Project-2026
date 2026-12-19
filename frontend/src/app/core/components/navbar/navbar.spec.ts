@@ -115,29 +115,16 @@ describe('Navbar (Integration)', () => {
       expect(mockHistoryMS.searchTasks).not.toHaveBeenCalled();
     });
 
-    it('should call taskMs.searchTasks with empty string when term is empty', () => {
-      component.search.setValue('');
-      component.onSubmit();
-      expect(mockTaskMs.searchTasks).toHaveBeenCalledTimes(1);
-      expect(mockTaskMs.searchTasks).toHaveBeenCalledWith('');
-      expect(mockHistoryMS.searchTasks).not.toHaveBeenCalled();
-    });
-
-    it('should call taskMs.searchTasks with empty string when term contains only whitespace', () => {
-      component.search.setValue('   ');
-      component.onSubmit();
-      expect(mockTaskMs.searchTasks).toHaveBeenCalledTimes(1);
-      expect(mockTaskMs.searchTasks).toHaveBeenCalledWith('');
-      expect(mockHistoryMS.searchTasks).not.toHaveBeenCalled();
-    });
-
-    it('should call taskMs.searchTasks with empty string when term is null', () => {
-      component.search.setValue(null);
-      component.onSubmit();
-      expect(mockTaskMs.searchTasks).toHaveBeenCalledTimes(1);
-      expect(mockTaskMs.searchTasks).toHaveBeenCalledWith('');
-      expect(mockHistoryMS.searchTasks).not.toHaveBeenCalled();
-    });
+    it.each(['', '   ', null])(
+      'should call taskMs.searchTasks with empty string when term is %s',
+      (term) => {
+        component.search.setValue(term);
+        component.onSubmit();
+        expect(mockTaskMs.searchTasks).toHaveBeenCalledTimes(1);
+        expect(mockTaskMs.searchTasks).toHaveBeenCalledWith('');
+        expect(mockHistoryMS.searchTasks).not.toHaveBeenCalled();
+      }
+    );
 
     it('should call historyMS.searchTasks when whatSearch is history', () => {
       component.whatSearch = SEARCH_TYPE[1];

@@ -81,6 +81,6 @@ describe('RequestTaskDataModalService', () => {
 
     dismissedSubject.next(null);
 
-    expect(result).toBe(null);
+    expect(result).toBeNull();
   });
 });

@@ -50,7 +50,7 @@ export default function test() {
 
     // Leer id y version que el backend asignó (protegido con safeJson)
     const created = TestUtils.safeJson(postRes);
-    if (!created || created.id == null) {
+    if (created?.id == null) {
         console.warn(`POST no devolvió un recurso válido (status=${postRes.status}); se omite GET by id / PUT / DELETE`);
         sleep(sleepTimes[5] ?? 0.5);
         return;

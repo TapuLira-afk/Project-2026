@@ -8,7 +8,7 @@ import * as bootstrap from 'bootstrap';
     providedIn: 'root'
 })
 export class SidebarService implements SidebarApi {
-    private offcanvasAction = new Subject<'open' | 'close'>();
+    private readonly offcanvasAction = new Subject<'open' | 'close'>();
     private offcanvasInstance: bootstrap.Offcanvas | null = null;
     private subscription: Subscription = new Subscription();
     offcanvasAction$ = this.offcanvasAction.asObservable();

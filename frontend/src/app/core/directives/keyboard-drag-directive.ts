@@ -6,9 +6,9 @@ import { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
   standalone: true,
 })
 export class KeyboardDragDirective {
-  private drag = inject(CdkDrag);
-  private dropList = inject(CdkDropList, { optional: true });
-  private element = inject(ElementRef).nativeElement as HTMLElement;
+  private readonly drag = inject(CdkDrag);
+  private readonly dropList = inject(CdkDropList, { optional: true });
+  private readonly element = inject(ElementRef).nativeElement as HTMLElement;
 
   private isDragging = false;
   private originalIndex = -1;
@@ -40,7 +40,7 @@ export class KeyboardDragDirective {
 
       const items = Array.from(dropContainer.querySelectorAll('.cdk-drag')) as HTMLElement[];
       const currentIndex = items.indexOf(this.element);
-      let newIndex = currentIndex;
+      let newIndex: number;
 
       switch (key) {
         case 'ArrowUp':

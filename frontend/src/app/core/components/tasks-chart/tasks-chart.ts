@@ -1,4 +1,4 @@
-import { Component, Input, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { ChartData, ChartOptions, ChartType } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
 
@@ -8,7 +8,7 @@ import { BaseChartDirective } from 'ng2-charts';
   templateUrl: './tasks-chart.html',
   styleUrl: './tasks-chart.scss',
 })
-export class TasksChart {
+export class TasksChart implements OnChanges {
   // Referencia al gráfico para poder actualizarlo manualmente
   @ViewChild(BaseChartDirective) chart?: BaseChartDirective;
 
