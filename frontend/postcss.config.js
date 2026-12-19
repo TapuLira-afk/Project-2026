@@ -16,7 +16,7 @@ module.exports = (ctx) => {
                 ],
                 defaultExtractor: (content) => {
                     // Captura clases CSS, IDs, y selectores con : y /
-                    const matches = content.match(/[\w-/:]+(?<!:)/g) || [];
+                    const matches = content.match(/[\w-]+(?::[\w-]+)?/g) || [];
                     return matches;
                 },
                 safelist: {

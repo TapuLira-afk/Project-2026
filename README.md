@@ -975,7 +975,8 @@ Manifiestos en `k8s/` gestionados con **Kustomize** y sincronizados con **Flux**
 - `gitlab-helm-repository.yaml` y `gitlab-agent-helm-release.yaml`.
 - `gitlab-runner-role.yaml`, `gitlab-runner-rolebinding.yaml`, `role.yaml`, `role-binding.yaml`, `role-binding-agent.yaml`, `sa.yaml`.
 - `flux-system/gotk-components.yaml`, `gotk-sync.yaml`, `kustomization.yaml`.
-- `k6-smoke-test.yaml` para pruebas de rendimiento en el clúster.
+- `k6-smoke-test.yaml` para pruebas de rendimiento en el clúster (pod con `automountServiceAccountToken: false`, límites de CPU/memoria y `ephemeral-storage`).
+- Nota: los secretos de PostgreSQL **ya no se versionan** en texto plano; solo existen los `sealed-postgres-secret.yaml` / `minio-sealed-secret.yaml` cifrados con Sealed Secrets.
 - `values.yaml` para el GitLab Runner con executor Kubernetes y caché S3 (MinIO).
 
 ---
@@ -1170,7 +1171,9 @@ El desarrollo sigue un [plan de estudio de 20 semanas](<docs/docs-project/Docume
 
 > ⚠️ **Estado actual**: el `.gitlab-ci.yml` de la raíz contiene un pipeline **básico** (stages `build` y `test`: compilación del backend y prueba/smoke contra PostgreSQL como servicio) y **no incluye** los archivos modulares de `ci/` descritos a continuación. Para activar el pipeline modular hay que añadir un bloque `include:` en el `.gitlab-ci.yml` con los ficheros de `ci/`.
 >
-> El repositorio incluye además un workflow de **GitHub Actions** (`.github/workflows/ci.yml`) que compila el backend (`build-backend`) y lo prueba contra un servicio PostgreSQL (`test-backend`) en pushes y PRs a `main`.
+> El repositorio incluye además un workflow de **GitHub Actions** (`.github/workflows/ci.yml`) que compila el backend (`build-backend`) y lo prueba contra un servicio PostgreSQL (`test-backend`) en pushes y PRs a `main`. Las actions están pineadas a SHA completo (`actions/checkout`, `actions/setup-java`, `actions/setup-node`, `peaceiris/actions-gh-pages`) y `npm ci` se ejecuta con `--ignore-scripts`.
+>
+> El análisis estático en SonarCloud se rige por `sonar-project.properties` (exclusiones de archivos generados como `k8s/flux-system/gotk-components.yaml` y `playwright-report/`, así como `node_modules/`, `dist/`, `test-results/` y `e2e-tests/`).
 
 Stages del pipeline modular: `build`, `test`, `integration`, `docker`, `performance`, `cleanup`.
 

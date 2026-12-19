@@ -114,7 +114,7 @@
                     @for (task of col.tasks; track task.id; let taskIndex = $index) {
                     <li cdkDrag
                         class="task-card shadow-sm p-3 bg-body rounded-3 border list-group-item position-relative"
-                        [id]="task.id" [attr.aria-label]="'Tarea: ' + task.title" tabindex="0"
+                        [id]="task.id" [attr.aria-label]="'Tarea: ' + task.title" role="button" tabindex="0"
                         (keydown)="onKeydown($event, task, colIndex, taskIndex)">
 
                         <!-- Botón eliminar -->
