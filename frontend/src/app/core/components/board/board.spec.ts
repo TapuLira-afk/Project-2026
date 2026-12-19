@@ -421,6 +421,48 @@ describe('Board (Integration)', () => {
     });
   });
 
+  describe('onDragHandleKeydown', () => {
+    it('should delegate to onKeydown and update tasks when moved', () => {
+      mockTaskMovement.handleKeydown.mockReturnValue({
+        newTasks: [mockTasks[2], mockTasks[1], mockTasks[0]],
+        taskMoved: true,
+        movedTask: mockTasks[2],
+      });
+      const event = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true });
+      const setSpy = vi.spyOn(component.taskMs.istasks, 'set');
+
+      component.onDragHandleKeydown(event, mockTasks[2], 0, 0);
+
+      expect(mockTaskMovement.handleKeydown).toHaveBeenCalled();
+      expect(setSpy).toHaveBeenCalledWith([mockTasks[2], mockTasks[1], mockTasks[0]]);
+    });
+
+    it('should stop propagation to avoid double handling on the parent <li>', () => {
+      mockTaskMovement.handleKeydown.mockReturnValue({
+        newTasks: component.taskMs.istasks(),
+        taskMoved: false,
+      });
+      const event = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true });
+      const stopSpy = vi.spyOn(event, 'stopPropagation');
+
+      component.onDragHandleKeydown(event, mockTasks[2], 0, 0);
+
+      expect(stopSpy).toHaveBeenCalled();
+    });
+
+    it('should not update tasks if taskMoved is false', () => {
+      mockTaskMovement.handleKeydown.mockReturnValue({
+        newTasks: component.taskMs.istasks(),
+        taskMoved: false,
+      });
+      const setSpy = vi.spyOn(component.taskMs.istasks, 'set');
+
+      component.onDragHandleKeydown(new KeyboardEvent('keydown', { key: 'ArrowDown' }), mockTasks[2], 0, 0);
+
+      expect(setSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('Tag operations', () => {
     it('onTagPopoverShown should call tagMs.TagPopoverShown', () => {
       const task = mockTasks[0];

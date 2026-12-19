@@ -150,6 +150,14 @@ export class Board implements OnInit {
     }
   }
 
+  onDragHandleKeydown(event: KeyboardEvent, task: Task, colIndex: number, taskIndex: number): void {
+    // El asa reutiliza la misma lógica de reordenación por teclado del <li> contenedor.
+    this.onKeydown(event, task, colIndex, taskIndex);
+    // Detiene la propagación para que el evento no burbujee hasta el <li>
+    // y la tarea no se mueva dos veces con la misma pulsación.
+    event.stopPropagation();
+  }
+
   clearSearch() {
     this.taskMs.searchTasks('');
   }

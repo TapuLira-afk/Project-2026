@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import com.project2026.taskboard.application.usecases.TaskExportUseCase;
+import com.project2026.taskboard.domain.models.Tag;
 import com.project2026.taskboard.domain.models.Task;
 import com.project2026.taskboard.domain.models.TaskStatus;
 import com.project2026.taskboard.infraestructure.repositories.TaskRepository;
@@ -43,7 +44,7 @@ public class TaskExportService implements TaskExportUseCase {
 
         for (Task task : tasks) {
             String tags = task.getTags().stream()
-                    .map(tag -> tag.getName())
+                    .map(Tag::getName)
                     .collect(Collectors.joining("; "));
 
             String dueDate = (task.getDueDate() != null) ? task.getDueDate().toString() : "";

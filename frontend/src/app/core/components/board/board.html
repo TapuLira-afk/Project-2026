@@ -174,6 +174,7 @@
                                 </span>
                                 }
                                 <div class="drag-handle text-end text-muted" cdkDragHandle role="button" tabindex="0"
+                                    (keydown)="onDragHandleKeydown($event, task, colIndex, taskIndex)"
                                     [attr.aria-label]="'Arrastrar tarea ' + task.title"
                                     [ngbTooltip]="'↕️ Arrastrar para reordenar ' + task.title" container="body"
                                     triggers="hover focus">
