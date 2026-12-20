@@ -1169,11 +1169,6 @@ El desarrollo sigue un [plan de estudio de 20 semanas](<docs/docs-project/Docume
 
 ### Pipeline GitLab CI
 
-> ⚠️ **Estado actual**: el `.gitlab-ci.yml` de la raíz contiene un pipeline **básico** (stages `build` y `test`: compilación del backend y prueba/smoke contra PostgreSQL como servicio) y **no incluye** los archivos modulares de `ci/` descritos a continuación. Para activar el pipeline modular hay que añadir un bloque `include:` en el `.gitlab-ci.yml` con los ficheros de `ci/`.
->
-> El repositorio incluye además un workflow de **GitHub Actions** (`.github/workflows/ci.yml`) que compila el backend (`build-backend`) y lo prueba contra un servicio PostgreSQL (`test-backend`) en pushes y PRs a `main`. Las actions están pineadas a SHA completo (`actions/checkout`, `actions/setup-java`, `actions/setup-node`, `peaceiris/actions-gh-pages`) y `npm ci` se ejecuta con `--ignore-scripts`.
->
-> El análisis estático en SonarCloud se rige por `sonar-project.properties` (exclusiones de archivos generados como `k8s/flux-system/gotk-components.yaml` y `playwright-report/`, así como `node_modules/`, `dist/`, `test-results/` y `e2e-tests/`).
 
 Stages del pipeline modular: `build`, `test`, `integration`, `docker`, `performance`, `cleanup`.
 
