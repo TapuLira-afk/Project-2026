@@ -104,7 +104,7 @@ jobs:
 
       - name: Instalar dependencias
         working-directory: frontend
-        run: npm ci
+        run: npm install --ignore-scripts
 
       - name: Construir Angular
         working-directory: frontend

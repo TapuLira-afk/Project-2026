@@ -16,5 +16,9 @@
         "seguro",
         "tarea",
         "título"
-    ]
+    ],
+    "sonarlint.connectedMode.project": {
+        "connectionId": "tapulira-afk",
+        "projectKey": "TapuLira-afk_Project-2026"
+    }
 }
