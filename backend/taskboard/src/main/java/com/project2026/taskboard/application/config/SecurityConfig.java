@@ -10,26 +10,23 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfigurationSource;
 
+import lombok.RequiredArgsConstructor;
+
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
 
-    @Autowired
-    private CorsConfigurationSource corsConfigurationSource;
+    private final CorsConfigurationSource corsConfigurationSource;
 
-    // API REST sin estado: no usa sesiones ni cookies (allowCredentials=false), por
-    // lo que
-    // la protección CSRF no aplica.
+    @Autowired
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
-                // sonar.issue.ignore.start java:S5122
-                // sonar.issue.ignore.reason API REST sin estado y sin sesiones ni cookies
-                // (allowCredentials=false): la protección CSRF no aplica y se desactiva de
-                // forma explícita.
-                .csrf(csrf -> csrf.disable())
-                // sonar.issue.ignore.stop
+                // API REST sin estado y sin sesiones ni cookies (allowCredentials=false):
+                // la protección CSRF no aplica y se desactiva de forma explícita (java:S5122).
+                .csrf(csrf -> csrf.disable()) // NOSONAR
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
