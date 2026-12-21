@@ -39,3 +39,12 @@
 .offcanvas-body {
     background-color: rgba(var(--bs-secondary-rgb), 0.1);
 }
+@media (prefers-reduced-motion: reduce) {
+    .nav-link,
+    .hover-shadow {
+        transition: none;
+        &:hover {
+            transform: none;
+        }
+    }
+}
