@@ -1,8 +1,11 @@
 package com.project2026.taskboard.application.config;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -15,31 +18,38 @@ import jakarta.servlet.http.HttpServletResponse;
 @Component
 public class OriginValidationFilter extends OncePerRequestFilter {
 
-    // El origen es el dominio, sin la ruta del proyecto
-    private static final Set<String> ALLOWED_ORIGINS = Set.of(
-            "https://tapulira-afk.github.io");
+    private final Set<String> allowedOrigins;
+
+    private static final Set<String> EXCLUDED_PATHS = Set.of("/actuator/health");
+
+    public OriginValidationFilter(
+            @Value("${app.cors.allowed-origins}") List<String> origins) {
+        this.allowedOrigins = origins.stream()
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toUnmodifiableSet());
+    }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
-            throws ServletException, IOException {
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        // OPTIONS → lo gestiona CorsFilter; /actuator/health → sin Origin (k8s/LB)
+        return HttpMethod.OPTIONS.matches(request.getMethod())
+                || EXCLUDED_PATHS.contains(request.getRequestURI());
+    }
 
-        // 1. Las peticiones preflight (OPTIONS) deben pasar sin validación de Origin
-        if (HttpMethod.OPTIONS.matches(request.getMethod())) {
-            filterChain.doFilter(request, response);
-            return;
-        }
+    @Override
+    protected void doFilterInternal(HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain chain) throws ServletException, IOException {
 
-        // 2. Leer la cabecera Origin de la petición
-        String requestOrigin = request.getHeader("Origin");
+        String origin = request.getHeader("Origin");
 
-        // 3. Si el Origin no está en la lista blanca, bloquear con 403
-        if (requestOrigin == null || !ALLOWED_ORIGINS.contains(requestOrigin)) {
+        if (origin == null || !allowedOrigins.contains(origin)) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-            response.getWriter().write("Request origin is not allowed");
+            response.setContentType("application/json");
+            response.getWriter().write("{\"error\":\"origin_not_allowed\"}");
             return;
         }
-
-        // 4. Si es válido, continuar con la petición
-        filterChain.doFilter(request, response);
+        chain.doFilter(request, response);
     }
 }

@@ -2,6 +2,7 @@ package com.project2026.taskboard.application.config;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
@@ -12,19 +13,21 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class CorsConfig {
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins}") List<String> origins) {
+
+        // Trim + filter: protege contra "a.com, b.com" o "a.com,,b.com"
+        List<String> cleaned = origins.stream()
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toList();
+
         CorsConfiguration config = new CorsConfiguration();
-        // Origen de tu frontend en GitHub Pages (sin barra final)
-        config.setAllowedOrigins(List.of("https://tapulira-afk.github.io"));
-        // Métodos permitidos, incluyendo OPTIONS para el preflight
+        config.setAllowedOrigins(cleaned);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
-        // Cabeceras permitidas (content-type, if-match, etc.)
         config.setAllowedHeaders(List.of("*"));
-        // Cabeceras expuestas (si necesitas leer ETag desde Angular)
-        config.setExposedHeaders(List.of("ETag"));
-        // Si no usas cookies/sesiones, puedes dejarlo en false
-        config.setAllowCredentials(false);
-        // Tiempo de caché del preflight (1 hora)
+        config.setExposedHeaders(List.of("ETag")); // Angular puede leer ETag
+        config.setAllowCredentials(false); // API stateless, sin cookies
         config.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
