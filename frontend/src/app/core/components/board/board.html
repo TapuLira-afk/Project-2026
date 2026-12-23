@@ -47,6 +47,25 @@
     <!-- 3. TABLERO CON TAREAS FILTRADAS                        -->
     <!-- ======================================================= -->
     @else {
+    <!-- Ayuda de teclado (F15): descubribilidad del sistema de atajos -->
+    <div class="d-flex justify-content-end mb-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary" [ngbPopover]="shortcutsPopover"
+            triggers="click" container="body" [autoClose]="'outside'" aria-label="Atajos de teclado">
+            <i class="bi bi-keyboard me-1" aria-hidden="true"></i>Atajos
+        </button>
+    </div>
+    <ng-template #shortcutsPopover>
+        <div class="p-2" style="min-width: 280px;">
+            <p class="fw-semibold mb-2">
+                <i class="bi bi-keyboard me-1" aria-hidden="true"></i>Atajos de teclado
+            </p>
+            <ul class="list-unstyled small mb-0">
+                <li class="mb-1"><kbd>&uarr;</kbd> <kbd>&darr;</kbd> Reordenar dentro de la columna</li>
+                <li class="mb-1"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> Mover entre columnas</li>
+                <li><kbd>Tab</kbd> Navegar entre tarjetas</li>
+            </ul>
+        </div>
+    </ng-template>
     <div cdkDropListGroup class="row g-4 justify-content-center">
 
         <!-- Popover de columna -->
@@ -187,7 +206,7 @@
                                 <button type="button" class="drag-handle text-end text-muted border-0 bg-transparent p-0" cdkDragHandle
                                     (keydown)="onDragHandleKeydown($event, task, colIndex, taskIndex)"
                                     [attr.aria-label]="'Arrastrar tarea ' + task.title"
-                                    [ngbTooltip]="'↕️ Arrastrar para reordenar ' + task.title" container="body"
+                                    [ngbTooltip]="dragHandleTooltip(task)" container="body"
                                     triggers="hover focus">
                                     <i class="bi bi-grip-vertical" aria-hidden="true"></i>
                                 </button>

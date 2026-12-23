@@ -68,6 +68,10 @@ export class Board implements OnInit, AfterViewInit {
     return TASK_STATUS_LABELS[status] ?? status;
   }
 
+  dragHandleTooltip(task: Task): string {
+    return `↕️ Arrastra o usa ←→↑↓ para mover: ${task.title}`;
+  }
+
   ngAfterViewInit() {
     this.bgColor = this.cssServices.getColorBackground(this.cardTasks);
   }

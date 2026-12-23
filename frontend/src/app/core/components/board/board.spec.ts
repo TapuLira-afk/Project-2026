@@ -695,4 +695,31 @@ describe('Board (Integration)', () => {
       expect(labels).toContain('Tareas en Hecho');
     });
   });
+
+  describe('descubribilidad del teclado (F15)', () => {
+    it('should mention the arrow keys in the drag handle tooltip', () => {
+      const tooltip = component.dragHandleTooltip(mockTasks[0]);
+      expect(tooltip).toContain('←→↑↓');
+      expect(tooltip).toContain(mockTasks[0].title);
+    });
+
+    it('should expose an "Atajos" keyboard help popover with the real shortcuts', () => {
+      fixture.detectChanges();
+      const button = fixture.nativeElement.querySelector('button[aria-label="Atajos de teclado"]');
+      expect(button).toBeTruthy();
+      expect(button.textContent).toContain('Atajos');
+
+      button.click();
+      fixture.detectChanges();
+      const popover = document.body.querySelector('.popover');
+      expect(popover).toBeTruthy();
+      expect(popover?.textContent).toContain('Reordenar dentro de la columna');
+      expect(popover?.textContent).toContain('Mover entre columnas');
+      expect(popover?.textContent).toContain('Navegar entre tarjetas');
+
+      // Cerrar el popover para no contaminar otros tests (container="body")
+      button.click();
+      fixture.detectChanges();
+    });
+  });
 });
