@@ -45,7 +45,7 @@ describe('ChartConfigService (Integration)', () => {
 
       const chartData = service.getBarChartData(data);
 
-      expect(chartData.labels).toEqual(TASK_STATUSES.slice());
+      expect(chartData.labels).toEqual(['Por hacer', 'En progreso', 'Hecho']);
       expect(chartData.datasets).toHaveLength(1);
       expect(chartData.datasets[0].label).toBe('Tasks');
       expect(chartData.datasets[0].data).toEqual(data);

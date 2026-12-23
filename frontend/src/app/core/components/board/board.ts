@@ -1,6 +1,6 @@
 import { Component, computed, ElementRef, inject, OnInit, AfterViewInit, ViewChild } from '@angular/core';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
-import { MESSAGE_WARNING, TASK_STATUSES, COLUMN_HEADER_COLOR } from '../../../shared/constants/constants';
+import { MESSAGE_WARNING, TASK_STATUSES, TASK_STATUS_LABELS, COLUMN_HEADER_COLOR } from '../../../shared/constants/constants';
 import { TaskManagementService } from '../../services/task-management-service';
 import { CSS_VARIABLE_API, MESSAGE_MODAL_API, REQUEST_TASK_DATA, TAG_MANAGEMENT, TASK_MOVEMENT } from '../../../shared/tokens/tokens';
 import { Task } from '../../models/task';
@@ -64,6 +64,10 @@ export class Board implements OnInit, AfterViewInit {
     ];
   });
 
+  statusLabel(status: string): string {
+    return TASK_STATUS_LABELS[status] ?? status;
+  }
+
   ngAfterViewInit() {
     this.bgColor = this.cssServices.getColorBackground(this.cardTasks);
   }
@@ -95,9 +99,9 @@ export class Board implements OnInit, AfterViewInit {
 
   onDeleteTask(task: Task) {
     this.messageModal.openMessageModal(
-      MESSAGE_WARNING[1],
-      MESSAGE_WARNING[0],
-      MESSAGE_WARNING[2]
+      MESSAGE_WARNING.description(task.title),
+      MESSAGE_WARNING.title,
+      MESSAGE_WARNING.icon
     ).subscribe((request: boolean) => {
       if (request) {
         console.log('Eliminando...');

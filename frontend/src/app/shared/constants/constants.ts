@@ -1,7 +1,18 @@
 import { Task } from "../../core/models/task";
 
 export const TASK_STATUSES = ['To Do', 'In Progress', 'Done'];
-export const MESSAGE_WARNING = ['Eliminar Tarea', '¿Estás seguro?', 'bi bi-exclamation-triangle-fill'];
+// Etiquetas en español para mostrar al usuario; las claves EN se mantienen para el backend.
+export const TASK_STATUS_LABELS: Record<string, string> = {
+    'To Do': 'Por hacer',
+    'In Progress': 'En progreso',
+    'Done': 'Hecho'
+};
+export const MESSAGE_WARNING = {
+    title: 'Eliminar Tarea',
+    icon: 'bi bi-exclamation-triangle-fill',
+    description: (taskTitle: string) =>
+        `¿Estás seguro de que quieres eliminar la tarea "${taskTitle}"? Esta acción no se puede deshacer.`,
+};
 
 export const COLUMN_HEADER_COLOR = ['--color-to-do', '--color-in-progress', '--color-done'];
 export const SEARCH_TYPE = ['task', 'history'];
@@ -86,5 +97,13 @@ export const HISTORY_ACTIONS = {
     DELETED: 'Deleted',
     ADD_TAG: (tag: string) => `Add Tag: ${tag}`,
     DELETE_TAG: (tag: string) => `Delete Tag: ${tag}`
+};
+// Etiquetas en español para mostrar al usuario; los valores se persisten y filtran en EN.
+export const HISTORY_ACTION_LABELS: Record<string, string> = {
+    'Created Task': 'Tarea creada',
+    'Updated': 'Actualizada',
+    'Deleted': 'Eliminada',
+    'Add Tag': 'Etiqueta añadida',
+    'Delete Tag': 'Etiqueta eliminada'
 };
 export type SearchType = typeof SEARCH_TYPE[keyof typeof SEARCH_TYPE];

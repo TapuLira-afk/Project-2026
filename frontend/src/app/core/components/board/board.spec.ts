@@ -311,6 +311,16 @@ describe('Board (Integration)', () => {
       expect(deleteSpy).toHaveBeenCalledWith(mockTasks[2]);
     });
 
+    it('should build a title-specific description warning the action cannot be undone (F5)', () => {
+      component.onDeleteTask(mockTasks[2]);
+
+      const [description, title, icon] = mockMessageModalApi.openMessageModal.mock.calls[0];
+      expect(title).toBe('Eliminar Tarea');
+      expect(icon).toBe('bi bi-exclamation-triangle-fill');
+      expect(description).toContain('task3');
+      expect(description).toContain('no se puede deshacer');
+    });
+
     it('should not delete if modal returns false', () => {
       mockMessageModalApi.openMessageModal.mockReturnValue(of(false));
       const deleteSpy = vi.spyOn(component.taskMs, 'deleteTask');
@@ -663,6 +673,26 @@ describe('Board (Integration)', () => {
       items.forEach((li: Element) => {
         expect(li.getAttribute('aria-keyshortcuts')).toBe('ArrowUp ArrowDown ArrowLeft ArrowRight');
       });
+    });
+  });
+
+  describe('encabezados de columna en español (F7)', () => {
+    it('should render Spanish column headers', () => {
+      fixture.detectChanges();
+      const headers = fixture.nativeElement.querySelectorAll('h2.card-header');
+      expect(headers).toHaveLength(3);
+      expect(headers[0].textContent).toContain('Por hacer');
+      expect(headers[1].textContent).toContain('En progreso');
+      expect(headers[2].textContent).toContain('Hecho');
+    });
+
+    it('should use Spanish aria-labels on the task lists', () => {
+      fixture.detectChanges();
+      const labels = Array.from(fixture.nativeElement.querySelectorAll('ul[aria-label]'))
+        .map((ul: Element) => ul.getAttribute('aria-label'));
+      expect(labels).toContain('Tareas en Por hacer');
+      expect(labels).toContain('Tareas en En progreso');
+      expect(labels).toContain('Tareas en Hecho');
     });
   });
 });

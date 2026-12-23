@@ -103,12 +103,13 @@ describe('TaskStatusBreakdown (Integration)', () => {
   });
 
   describe('template rendering', () => {
-    it('should display statusTasks text', () => {
+    it('should display the statusTasks text localized to Spanish (F7)', () => {
       component.statusTasks = 'To Do';
       fixture.detectChanges();
 
       const compiled = fixture.nativeElement as HTMLElement;
-      expect(compiled.textContent).toContain('To Do');
+      expect(compiled.textContent).toContain('Por hacer');
+      expect(compiled.textContent).not.toContain('To Do');
     });
 
     it('should show correct count and visually-hidden text', () => {
@@ -120,7 +121,7 @@ describe('TaskStatusBreakdown (Integration)', () => {
       // El contador se muestra en la plantilla; verificamos que aparezca el número
       expect(compiled.textContent).toContain('4');
       // Texto accesible
-      expect(compiled.textContent).toContain('Total de tareas To Do');
+      expect(compiled.textContent).toContain('Total de tareas Por hacer');
     });
 
     it('should apply conditional class bg-wg-to-do when status is "To Do"', () => {

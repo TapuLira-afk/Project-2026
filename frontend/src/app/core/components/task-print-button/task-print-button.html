@@ -11,7 +11,7 @@
             <span> la tarea #{{ taskId }}</span>
             }
             @case ('onExportByStatus') {
-            <span> las tareas con estado {{ status }}</span>
+            <span> las tareas con estado {{ statusLabel() }}</span>
             }
             @default {
             <span> tareas</span>

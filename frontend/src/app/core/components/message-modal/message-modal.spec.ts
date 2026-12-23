@@ -100,4 +100,11 @@ describe('MessageModal (Integration)', () => {
 
     expect(cancelSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('should style the confirm button as danger (F5)', () => {
+    fixture.detectChanges();
+    const confirmBtn = fixture.debugElement.query(By.css('button[aria-label="Confirmar acción"]'));
+    expect(confirmBtn.nativeElement.classList).toContain('btn-danger');
+    expect(confirmBtn.nativeElement.classList).not.toContain('btn-primary');
+  });
 });

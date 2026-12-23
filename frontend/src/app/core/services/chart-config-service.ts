@@ -1,7 +1,7 @@
 import { inject, Injectable } from "@angular/core";
 import { ChartData, ChartOptions } from "chart.js";
 import { CSS_VARIABLE_API } from "../../shared/tokens/tokens";
-import { TASK_STATUSES } from "../../shared/constants/constants";
+import { TASK_STATUSES, TASK_STATUS_LABELS } from "../../shared/constants/constants";
 import { ChartConfigApi } from "../models/chart-config-api";
 
 @Injectable({
@@ -21,7 +21,7 @@ export class ChartConfigService implements ChartConfigApi {
             this.cssVS.getColorFromCSS('--col-color-done'),
         ];
         return {
-            labels: TASK_STATUSES.slice(),
+            labels: TASK_STATUSES.map((s) => TASK_STATUS_LABELS[s]),
             datasets: [{
                 label,
                 data,

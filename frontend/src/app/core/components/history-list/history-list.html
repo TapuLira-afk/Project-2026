@@ -137,13 +137,13 @@
                     <tr>
                         <th scope="row" class="px-4 py-3 text-center">{{ history.id }}</th>
                         <td class="text-center text-primary">{{ history.taskId }}</td>
-                        <td class="p-3 text-center text-primary">{{ history.action }}</td>
+                        <td class="p-3 text-center text-primary">{{ actionLabel(history.action) }}</td>
                         <td class="p-3 text-center text-primary">{{ history.actionDate | date: 'dd/MM/yyyy HH:mm' }}
                         </td>
                         <td class="p-3 text-center fw-semibold text-primary">{{ history.values.title }}</td>
                         <td class="p-3 text-center text-primary">{{ history.values.description }}</td>
                         <td class="p-3 text-center text-primary">{{ history.values.dueDate | date: 'dd/MM/yyyy' }}</td>
-                        <td class="p-3 text-center text-primary">{{ history.values.status }}</td>
+                        <td class="p-3 text-center text-primary">{{ statusLabel(history.values.status) }}</td>
                         <td class="p-3 text-center text-primary">
                             {{ history.values.tags?.join(', ') || '—' }}
                         </td>
@@ -169,18 +169,18 @@
                 <select class="form-select" [id]="'filter-' + type" [ngModel]="filterValue"
                     (ngModelChange)="updateFilter(type, $event)">
                     <option value="">Todas</option>
-                    <option value="Created Task">Created Task</option>
-                    <option value="Updated">Updated</option>
-                    <option value="Deleted">Deleted</option>
-                    <option value="Add Tag">Add Tag</option>
-                    <option value="Delete Tag">Delete Tag</option>
+                    <option value="Created Task">{{ HISTORY_ACTION_LABELS['Created Task'] }}</option>
+                    <option value="Updated">{{ HISTORY_ACTION_LABELS['Updated'] }}</option>
+                    <option value="Deleted">{{ HISTORY_ACTION_LABELS['Deleted'] }}</option>
+                    <option value="Add Tag">{{ HISTORY_ACTION_LABELS['Add Tag'] }}</option>
+                    <option value="Delete Tag">{{ HISTORY_ACTION_LABELS['Delete Tag'] }}</option>
                 </select>
                 } @else if (type === 'status') {
                 <select class="form-select" [id]="'filter-' + type" [ngModel]="filterValue"
                     (ngModelChange)="updateFilter(type, $event)">
                     <option value="">Todos</option>
                     @for (status of TASK_STATUSES; track status) {
-                    <option [value]="status">{{ status }}</option>
+                    <option [value]="status">{{ statusLabel(status) }}</option>
                     }
                 </select>
                 } @else if (type === 'actionDate') {

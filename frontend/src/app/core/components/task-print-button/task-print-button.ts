@@ -2,6 +2,7 @@ import { Component, HostBinding, inject, Input, ViewChild } from '@angular/core'
 import { NgbPopover, NgbPopoverModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { EXPORT_API } from '../../../shared/tokens/tokens';
 import { HttpErrorResponse } from '@angular/common/http';
+import { TASK_STATUS_LABELS } from '../../../shared/constants/constants';
 
 @Component({
   selector: 'app-task-print-button',
@@ -16,6 +17,10 @@ export class TaskPrintButton {
   @Input() typePrint: 'onExportAll' | 'onExportById' | 'onExportByStatus' = 'onExportAll';
   @Input() taskId?: number;
   @Input() status?: string;
+
+  statusLabel(): string {
+    return this.status ? (TASK_STATUS_LABELS[this.status] ?? this.status) : '';
+  }
   @HostBinding('style.--color')
   @Input() color?: string = '#000000';
 

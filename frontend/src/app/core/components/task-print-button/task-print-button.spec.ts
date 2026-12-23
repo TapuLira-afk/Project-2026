@@ -250,5 +250,14 @@ describe('TaskPrintButton', () => {
       const host = fixture.nativeElement as HTMLElement;
       expect(host.style.getPropertyValue('--color')).toBe('#ff0000');
     });
+
+    it('should map status keys to Spanish labels for display (F7)', () => {
+      component.status = 'To Do';
+      expect(component.statusLabel()).toBe('Por hacer');
+      component.status = 'In Progress';
+      expect(component.statusLabel()).toBe('En progreso');
+      component.status = 'Done';
+      expect(component.statusLabel()).toBe('Hecho');
+    });
   });
 });

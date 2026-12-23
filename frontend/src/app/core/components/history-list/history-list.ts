@@ -2,7 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HistoryManagementService } from '../../services/history-management-service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { TASK_STATUSES } from '../../../shared/constants/constants';
+import { TASK_STATUSES, TASK_STATUS_LABELS, HISTORY_ACTION_LABELS } from '../../../shared/constants/constants';
 import { NgbPopoverModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 
 
@@ -17,6 +17,21 @@ import { NgbPopoverModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 export class HistoryList implements OnInit {
   readonly historyMS = inject(HistoryManagementService);
   readonly TASK_STATUSES = TASK_STATUSES;
+  readonly HISTORY_ACTION_LABELS = HISTORY_ACTION_LABELS;
+
+  actionLabel(action: string): string {
+    if (action.startsWith('Add Tag: ')) {
+      return `${HISTORY_ACTION_LABELS['Add Tag']}: ${action.slice('Add Tag: '.length)}`;
+    }
+    if (action.startsWith('Delete Tag: ')) {
+      return `${HISTORY_ACTION_LABELS['Delete Tag']}: ${action.slice('Delete Tag: '.length)}`;
+    }
+    return HISTORY_ACTION_LABELS[action] ?? action;
+  }
+
+  statusLabel(status: string): string {
+    return TASK_STATUS_LABELS[status] ?? status;
+  }
 
   // Señales de filtro
   filterId = signal('');

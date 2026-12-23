@@ -1,10 +1,10 @@
 <span class="position-relative d-inline-block z-0">
-    <span>{{ statusTasks }}</span>
+    <span>{{ statusLabel() }}</span>
     <span class="total-tasks-counter fs-6 py-1 px-2 badge rounded-pill position-absolute z-n1"
         [class.bg-wg-to-do]="statusTasks === TASK_STATUSES[0]"
         [class.bg-wg-in-progress]="statusTasks === TASK_STATUSES[1]"
         [class.bg-wg-done]="statusTasks === TASK_STATUSES[2]">
         {{ countTaks() }}
-        <span class="visually-hidden">Total de tareas {{statusTasks}}</span>
+        <span class="visually-hidden">Total de tareas {{ statusLabel() }}</span>
     </span>
 </span>

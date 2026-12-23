@@ -309,5 +309,34 @@ describe('HistoryList', () => {
       button.click();
       expect(clearSpy).toHaveBeenCalled();
     });
+
+    it('should render action and status cells with Spanish labels (F7/F8)', () => {
+      fixture.detectChanges();
+      const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+      const cells = rows[0].querySelectorAll('td');
+      // Columna acción (td[1]) y columna estado (td[6])
+      expect(cells[1].textContent?.trim()).toBe('Tarea creada');
+      expect(cells[6].textContent?.trim()).toBe('Por hacer');
+    });
+
+    it('should map action keys to Spanish labels, preserving dynamic tag suffixes (F8)', () => {
+      expect(component.actionLabel('Created Task')).toBe('Tarea creada');
+      expect(component.actionLabel('Updated')).toBe('Actualizada');
+      expect(component.actionLabel('Deleted')).toBe('Eliminada');
+      expect(component.actionLabel('Add Tag: frontend')).toBe('Etiqueta añadida: frontend');
+      expect(component.actionLabel('Delete Tag: backend')).toBe('Etiqueta eliminada: backend');
+    });
+
+    it('should map status keys to Spanish labels for display (F7)', () => {
+      expect(component.statusLabel('In Progress')).toBe('En progreso');
+      expect(component.statusLabel('Done')).toBe('Hecho');
+    });
+
+    it('should still filter by English status keys while showing Spanish labels (F7/F8)', () => {
+      component.filterStatus.set('To Do');
+      fixture.detectChanges();
+      const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+      expect(rows).toHaveLength(1);
+    });
   });
 });
