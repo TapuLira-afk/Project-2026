@@ -81,7 +81,10 @@ export class Board implements OnInit, AfterViewInit {
   }
 
   onTaskChange(newtext: string, task: Task, property: string) {
-    if (newtext === task.title || newtext === task.description) return;
+    // Solo se compara contra el valor actual de la propiedad editada: que el
+    // nuevo texto coincida con la otra propiedad NO es un cambio nulo.
+    const currentValue = property === 'title' ? task.title : task.description;
+    if (newtext === currentValue) return;
     if (property === 'title') {
       task.title = newtext;
     } else {
@@ -106,7 +109,9 @@ export class Board implements OnInit, AfterViewInit {
   }
 
   dropTasks(event: CdkDragDrop<Task[]>) {
-    if (!this.taskMove.moveTask(event)) {
+    // El movimiento devuelve un plan de reordenación (ids, posiciones y estados).
+    const plan = this.taskMove.moveTask(event);
+    if (!plan || plan.length === 0) {
       return;
     }
     const movedTask = event.container.data[event.currentIndex];
@@ -115,7 +120,14 @@ export class Board implements OnInit, AfterViewInit {
       return;
     }
     movedTask.status = newStatus;
-    this.taskMs.updateTask(movedTask);
+    // El plan debe llevar el estado nuevo: el backend /reorder persiste
+    // posición y estado de cada tarea de una sola vez.
+    const planEntry = plan.find(i => i.id === movedTask.id);
+    if (planEntry) {
+      planEntry.status = newStatus;
+    }
+    // Se persiste el plan completo en una sola llamada (reordenación por lotes).
+    this.taskMs.reorderTasks(plan);
   }
 
   onTagPopoverShown(task: Task): void {
@@ -141,11 +153,13 @@ export class Board implements OnInit, AfterViewInit {
 
     if (result.taskMoved && result.newTasks !== currentTasks) {
       this.taskMs.istasks.set(result.newTasks);
+      // Se persiste el plan de reordenación; movedTask personaliza el toast.
+      this.taskMs.reorderTasks(result.plan, result.movedTask);
       if (result.movedTask) {
         setTimeout(() => {
           const el = document.getElementById(String(result.movedTask!.id));
           if (el) el.focus();
-        });
+        }, 0);
       }
     }
   }

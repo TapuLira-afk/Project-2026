@@ -14,6 +14,7 @@ import org.mapstruct.Named;
 import com.project2026.taskboard.domain.models.Tag;
 import com.project2026.taskboard.domain.models.Task;
 import com.project2026.taskboard.domain.models.TaskStatus;
+import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.ReorderItemDTO;
 import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.TaskRequestDTO;
 import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.TaskResponseDTO;
 
@@ -22,7 +23,15 @@ public interface TaskRestMapper {
     @Mapping(source = "tag", target = "tags")
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "version", ignore = true)
+    @Mapping(target = "position", ignore = true)
     Task toDomain(TaskRequestDTO dto);
+
+    @Mapping(target = "title", ignore = true)
+    @Mapping(target = "description", ignore = true)
+    @Mapping(target = "version", ignore = true)
+    @Mapping(target = "tags", ignore = true)
+    @Mapping(target = "dueDate", ignore = true)
+    Task toDomain(ReorderItemDTO dto);
 
     @Mapping(target = "tag", source = "tags", qualifiedByName = "mapTagsToTagList")
     TaskResponseDTO toDTO(Task task);
@@ -32,6 +41,7 @@ public interface TaskRestMapper {
     @Mapping(source = "tag", target = "tags")
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "version", ignore = true)
+    @Mapping(target = "position", ignore = true)
     void updateEntityFromDto(TaskRequestDTO dto, @MappingTarget Task entity);
 
     @Named("mapTagsToTagList")

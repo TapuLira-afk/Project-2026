@@ -150,6 +150,17 @@ public class ContractVerificationTest {
                 public void deleteTask(Long id, String ifMatchEtag) {
                     repository.deleteById(id);
                 }
+
+                @Override
+                public void reorder(List<Task> tasks) {
+                    tasks.forEach(item -> repository.findById(item.getId()).ifPresent(existing -> {
+                        existing.setPosition(item.getPosition());
+                        if (item.getStatus() != null) {
+                            existing.setStatus(item.getStatus());
+                        }
+                        repository.save(existing);
+                    }));
+                }
             };
         }
     }

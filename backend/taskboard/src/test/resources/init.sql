@@ -14,6 +14,7 @@ CREATE TABLE task (
     description TEXT,
     status status_task NOT NULL,
     version BIGINT,
+    position INTEGER,
     due_date DATE
 );
 

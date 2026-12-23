@@ -72,6 +72,7 @@ public class TaskTestFactory {
                         task.getDescription(),
                         task.getStatus(),
                         task.getVersion(),
+                        task.getPosition(),
                         task.getDueDate() != null ? task.getDueDate().toString() : null,
                         new ArrayList<>(task.getTags())))
                 .toList();
@@ -85,6 +86,7 @@ public class TaskTestFactory {
                         task.getTitle(),
                         task.getDescription(),
                         task.getStatus(),
+                        null,
                         null,
                         task.getDueDate() != null ? task.getDueDate().toString() : null,
                         new ArrayList<>(task.getTags())))

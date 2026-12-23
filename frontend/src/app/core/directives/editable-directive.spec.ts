@@ -104,7 +104,7 @@ describe('EditableDirective (Integration)', () => {
     });
   });
 
-  describe('onEnter', () => {
+  describe('onKeydown (F9: el teclado inicia la edición)', () => {
     it('should save edit when editing', () => {
       directive.appEditable = 'Original';
       directive.ngOnInit();
@@ -114,7 +114,7 @@ describe('EditableDirective (Integration)', () => {
 
       const event = new KeyboardEvent('keydown', { key: 'Enter' });
       vi.spyOn(event, 'preventDefault');
-      directive.onEnter(event);
+      directive.onKeydown(event);
 
       expect(event.preventDefault).toHaveBeenCalled();
       expect(hostElement.textContent).toBe('New value');
@@ -122,13 +122,55 @@ describe('EditableDirective (Integration)', () => {
       expect((directive as any).isSaving).toBe(false);
     });
 
-    it('should not call saveEdit when not editing', () => {
-      const spy = vi.spyOn(directive as any, 'saveEdit');
+    it('should start editing when not editing and Enter is pressed', () => {
+      directive.appEditable = 'Editable';
+      directive.ngOnInit();
+      const startSpy = vi.spyOn(directive as any, 'startEdit');
+
       const event = new KeyboardEvent('keydown', { key: 'Enter' });
       vi.spyOn(event, 'preventDefault');
-      directive.onEnter(event);
-      expect(event.preventDefault).not.toHaveBeenCalled();
-      expect(spy).not.toHaveBeenCalled();
+      directive.onKeydown(event);
+
+      expect(startSpy).toHaveBeenCalled();
+      expect((directive as any).isEditing).toBe(true);
+      expect(event.preventDefault).toHaveBeenCalled();
+    });
+
+    it('should start editing when F2 is pressed and not editing', () => {
+      directive.appEditable = 'Editable';
+      directive.ngOnInit();
+
+      const event = new KeyboardEvent('keydown', { key: 'F2' });
+      vi.spyOn(event, 'preventDefault');
+      directive.onKeydown(event);
+
+      expect((directive as any).isEditing).toBe(true);
+      expect(mockRenderer.createElement).toHaveBeenCalledWith('input');
+      expect(event.preventDefault).toHaveBeenCalled();
+    });
+
+    it('should save when F2 is pressed while editing', () => {
+      directive.appEditable = 'Original';
+      directive.ngOnInit();
+      directive.onClick();
+      const input = (directive as any).inputElement;
+      input.value = 'F2 saved';
+
+      directive.onKeydown(new KeyboardEvent('keydown', { key: 'F2' }));
+
+      expect(hostElement.textContent).toBe('F2 saved');
+      expect((directive as any).isEditing).toBe(false);
+    });
+
+    it('should ignore other keys', () => {
+      directive.appEditable = 'Original';
+      directive.ngOnInit();
+      const startSpy = vi.spyOn(directive as any, 'startEdit');
+
+      directive.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+
+      expect(startSpy).not.toHaveBeenCalled();
+      expect((directive as any).isEditing).toBe(false);
     });
 
     it('should save with original text if input is empty', () => {
@@ -138,10 +180,52 @@ describe('EditableDirective (Integration)', () => {
       const input = (directive as any).inputElement;
       input.value = '   '; // solo espacios
 
-      const event = new KeyboardEvent('keydown', { key: 'Enter' });
-      directive.onEnter(event);
+      directive.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
 
       expect(hostElement.textContent).toBe('Fallback');
+    });
+  });
+
+  describe('onKeydown Escape (F10: cancelar sin emitir)', () => {
+    it('should revert the text, exit edit mode and not emit textChange', () => {
+      directive.appEditable = 'Original';
+      directive.ngOnInit();
+      directive.onClick();
+      const input = (directive as any).inputElement;
+      input.value = 'Cambios que se descartan';
+      const spyEmit = vi.spyOn(directive.textChange, 'emit');
+
+      const event = new KeyboardEvent('keydown', { key: 'Escape' });
+      vi.spyOn(event, 'preventDefault');
+      directive.onKeydown(event);
+
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(hostElement.textContent).toBe('Original');
+      expect((directive as any).isEditing).toBe(false);
+      expect((directive as any).inputElement).toBeUndefined();
+      expect(spyEmit).not.toHaveBeenCalled();
+    });
+
+    it('should remove the input from the DOM when cancelling', () => {
+      directive.appEditable = 'Original';
+      directive.ngOnInit();
+      directive.onClick();
+      const input = (directive as any).inputElement;
+      expect(hostElement.contains(input)).toBe(true);
+
+      directive.onKeydown(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+      expect(hostElement.contains(input)).toBe(false);
+    });
+
+    it('should do nothing when Escape is pressed and not editing', () => {
+      directive.appEditable = 'Original';
+      directive.ngOnInit();
+      const spyEmit = vi.spyOn(directive.textChange, 'emit');
+
+      expect(() => directive.onKeydown(new KeyboardEvent('keydown', { key: 'Escape' }))).not.toThrow();
+      expect(spyEmit).not.toHaveBeenCalled();
+      expect((directive as any).isEditing).toBe(false);
     });
   });
 

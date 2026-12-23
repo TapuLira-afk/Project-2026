@@ -52,7 +52,9 @@ export class TaskExportService implements TaskExportApi {
         anchor.download = filename;
         document.body.appendChild(anchor);
         anchor.click();
-        anchor.remove();
+        // Se retira el anchor con removeChild: es la vía estándar y la que
+        // permite verificar la limpieza del DOM.
+        document.body.removeChild(anchor);
         window.URL.revokeObjectURL(url);
     }
 }

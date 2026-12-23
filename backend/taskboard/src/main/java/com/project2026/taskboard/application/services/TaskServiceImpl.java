@@ -5,8 +5,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.project2026.taskboard.application.usecases.TaskUseCase;
@@ -50,9 +52,7 @@ public class TaskServiceImpl implements TaskUseCase {
 
     @Override
     public List<Task> getAllTasks() {
-        return taskRepository.findAll()
-                .stream()
-                .toList();
+        return taskRepository.findAll(Sort.by("position"));
     }
 
     @Override
@@ -100,6 +100,20 @@ public class TaskServiceImpl implements TaskUseCase {
         }
 
         taskRepository.delete(existing);
+    }
+
+    @Override
+    @Transactional
+    public void reorder(List<Task> tasks) {
+        for (Task item : tasks) {
+            taskRepository.findById(item.getId()).ifPresent(existing -> {
+                existing.setPosition(item.getPosition());
+                if (item.getStatus() != null) {
+                    existing.setStatus(item.getStatus());
+                }
+                taskRepository.save(existing);
+            });
+        }
     }
 
 }

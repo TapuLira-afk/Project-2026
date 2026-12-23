@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Task } from '../models/task';
+import { Task, ReorderItem } from '../models/task';
 import { TasksApi } from '../models/tasks-api';
 import { environment } from './../../../environments/environment';
 
@@ -37,5 +37,9 @@ export class TasksServices implements TasksApi {
     const headers: any = {};
     headers['If-Match'] = `"${task.version}"`;
     return this.http.delete<Task>(`${this.backendUrl}/${task.id}`, { headers });
+  }
+
+  reorderTasks(items: ReorderItem[]): Observable<void> {
+    return this.http.post<void>(`${this.backendUrl}/reorder`, items);
   }
 }

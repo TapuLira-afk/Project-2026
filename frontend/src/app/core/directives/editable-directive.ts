@@ -37,11 +37,31 @@ export class EditableDirective implements OnInit {
     this.startEdit();
   }
 
-  @HostListener('keydown.enter', ['$event'])
-  onEnter(event: Event) {
-    if (this.isEditing) {
+  /**
+   * Teclado unificado (accesibilidad):
+   * - Enter / F2: guarda si se está editando; inicia la edición si no.
+   * - Escape: cancela la edición restaurando el texto original sin emitir
+   *   textChange.
+   * - Resto de teclas: se ignoran.
+   */
+  @HostListener('keydown', ['$event'])
+  onKeydown(event: KeyboardEvent) {
+    const key = event.key;
+
+    if (key === 'Enter' || key === 'F2') {
       event.preventDefault();
-      this.saveEdit();
+      if (this.isEditing) {
+        this.saveEdit();
+      } else {
+        this.startEdit();
+      }
+      return;
+    }
+
+    if (key === 'Escape') {
+      if (!this.isEditing) return;
+      event.preventDefault();
+      this.cancelEdit();
     }
   }
 
@@ -73,6 +93,22 @@ export class EditableDirective implements OnInit {
 
     this.inputElement?.focus();
     this.inputElement?.select();
+  }
+
+  /**
+   * Cancela la edición: restaura el texto original y elimina el input del
+   * DOM sin emitir textChange (F10: cancelar sin guardar).
+   */
+  private cancelEdit() {
+    if (!this.inputElement || !this.isEditing) return;
+
+    if (this.inputElement.parentNode) {
+      this.renderer.removeChild(this.el.nativeElement, this.inputElement);
+    }
+
+    this.el.nativeElement.textContent = this.originalText;
+    this.inputElement = undefined;
+    this.isEditing = false;
   }
 
   private saveEdit() {

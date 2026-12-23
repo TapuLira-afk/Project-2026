@@ -16,4 +16,6 @@ public interface TaskUseCase {
 
     public void deleteTask(Long id, String ifMatchEtag);
 
+    public void reorder(List<Task> tasks);
+
 }

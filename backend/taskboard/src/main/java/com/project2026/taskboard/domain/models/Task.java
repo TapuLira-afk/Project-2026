@@ -40,6 +40,9 @@ public class Task {
     @Version
     private Integer version;
 
+    @Column(name = "position")
+    private Integer position;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, columnDefinition = "status_task")
     @ColumnTransformer(write = "?::status_task")

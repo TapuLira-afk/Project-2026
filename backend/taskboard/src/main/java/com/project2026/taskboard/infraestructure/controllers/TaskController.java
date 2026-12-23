@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,9 +15,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.project2026.taskboard.application.usecases.TaskUseCase;
 import com.project2026.taskboard.domain.models.Task;
+import com.project2026.taskboard.domain.models.TaskStatus;
+import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.ReorderItemDTO;
 import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.TaskRequestDTO;
 import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.TaskResponseDTO;
 import com.project2026.taskboard.infraestructure.adaptaters.in.mappers.TaskRestMapper;
@@ -99,6 +103,22 @@ public class TaskController {
 
         taskService.deleteTask(id, ifMatch);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Reordenar tareas", description = "Actualiza la posición y el estado de varias tareas en una sola petición", operationId = "reorderTasks", tags = {
+            "Tareas" })
+    @PostMapping("/reorder")
+    public ResponseEntity<Void> reorderTasks(@RequestBody List<ReorderItemDTO> items) {
+        for (ReorderItemDTO item : items) {
+            if (item.status() != null && TaskStatus.fromValue(item.status()) == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Estado inválido: " + item.status());
+            }
+        }
+        List<Task> tasks = items.stream()
+                .map(mapper::toDomain)
+                .toList();
+        taskService.reorder(tasks);
+        return ResponseEntity.ok().build();
     }
 
 }

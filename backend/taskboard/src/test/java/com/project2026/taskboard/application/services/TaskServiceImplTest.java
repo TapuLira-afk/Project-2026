@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -45,18 +46,18 @@ class TaskServiceImplTest {
         @Test
         void findAll_ShouldReturnList() {
                 List<Task> listTasks = TaskTestFactory.getTasks();
-                when(taskRepository.findAll()).thenReturn(listTasks);
+                when(taskRepository.findAll(any(Sort.class))).thenReturn(listTasks);
                 List<Task> result = taskService.getAllTasks();
                 assertNotNull(result);
                 assertEquals(3, result.size());
-                verify(taskRepository, times(1)).findAll();
+                verify(taskRepository, times(1)).findAll(any(Sort.class));
         }
 
         @Test
         void findAll_ShouldThrowException_WhenRepositoryFails() {
-                when(taskRepository.findAll()).thenThrow(RuntimeException.class);
+                when(taskRepository.findAll(any(Sort.class))).thenThrow(RuntimeException.class);
                 assertThrows(RuntimeException.class, () -> taskService.getAllTasks());
-                verify(taskRepository, times(1)).findAll();
+                verify(taskRepository, times(1)).findAll(any(Sort.class));
         }
 
         @Test
@@ -471,5 +472,65 @@ class TaskServiceImplTest {
                 assertTrue(result.getTags().isEmpty()); // se asigna un set vacío
                 verify(tagService, never()).getOrCreateTag(anyString()); // no debe llamar a tagService
                 verify(taskRepository, times(1)).save(task);
+        }
+
+        // ========== TESTS REORDENACIÓN (F2) ==========
+
+        @Test
+        void reorder_ShouldUpdatePositionAndStatusForEachTask() {
+                Task item = new Task("Título", "Descripción", TaskStatus.DONE);
+                item.setId(1L);
+                item.setPosition(0);
+
+                Task existing = new Task("Old", "Old", TaskStatus.TODO);
+                existing.setId(1L);
+
+                when(taskRepository.findById(1L)).thenReturn(Optional.of(existing));
+                when(taskRepository.save(any(Task.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+                taskService.reorder(List.of(item));
+
+                assertEquals(Integer.valueOf(0), existing.getPosition());
+                assertEquals(TaskStatus.DONE, existing.getStatus());
+                verify(taskRepository, times(1)).save(existing);
+        }
+
+        @Test
+        void reorder_ShouldKeepStatus_WhenItemStatusIsNull() {
+                Task item = new Task();
+                item.setId(1L);
+                item.setPosition(2);
+
+                Task existing = new Task("Old", "Old", TaskStatus.IN_PROGRESS);
+                existing.setId(1L);
+
+                when(taskRepository.findById(1L)).thenReturn(Optional.of(existing));
+                when(taskRepository.save(any(Task.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+                taskService.reorder(List.of(item));
+
+                assertEquals(Integer.valueOf(2), existing.getPosition());
+                assertEquals(TaskStatus.IN_PROGRESS, existing.getStatus());
+                verify(taskRepository, times(1)).save(existing);
+        }
+
+        @Test
+        void reorder_ShouldSkipTask_WhenNotFound() {
+                Task item = new Task();
+                item.setId(99L);
+                item.setPosition(0);
+
+                when(taskRepository.findById(99L)).thenReturn(Optional.empty());
+
+                taskService.reorder(List.of(item));
+
+                verify(taskRepository, never()).save(any(Task.class));
+        }
+
+        @Test
+        void reorder_ShouldDoNothing_WhenListIsEmpty() {
+                taskService.reorder(List.of());
+
+                verifyNoInteractions(taskRepository);
         }
 }

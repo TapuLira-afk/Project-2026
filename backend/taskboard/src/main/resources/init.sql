@@ -12,8 +12,12 @@ CREATE TABLE IF NOT EXISTS task (
     description TEXT,
     status status_task NOT NULL,
     version BIGINT,
+    position INTEGER,
     due_date DATE
 );
+
+-- Migración idempotente para bases de datos ya existentes
+ALTER TABLE task ADD COLUMN IF NOT EXISTS position INTEGER;
 
 CREATE TABLE tag (
     id BIGSERIAL PRIMARY KEY,

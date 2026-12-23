@@ -1,5 +1,5 @@
 import { Observable } from "rxjs";
-import { Task } from "./task";
+import { Task, ReorderItem } from "./task";
 
 export interface TasksApi {
     getTasks(): Observable<Task[]>;
@@ -7,4 +7,5 @@ export interface TasksApi {
     createTask(task: Task): Observable<Task>;
     updateTask(task: Task): Observable<Task>;
     deleteTask(task: Task): Observable<Task>;
+    reorderTasks(items: ReorderItem[]): Observable<void>;
 }

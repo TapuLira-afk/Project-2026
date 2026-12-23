@@ -1,11 +1,12 @@
 // board.spec.ts
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal, CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 
-import { Task } from '../../models/task';
+import { ReorderItem, Task } from '../../models/task';
+import { ToastInfo } from '../../models/toast-info';
 import { TaskManagementService } from '../../services/task-management-service';
 import {
   TASK_API,
@@ -32,6 +33,7 @@ describe('Board (Integration)', () => {
     createTask: ReturnType<typeof vi.fn>;
     updateTask: ReturnType<typeof vi.fn>;
     deleteTask: ReturnType<typeof vi.fn>;
+    reorderTasks: ReturnType<typeof vi.fn>;
   };
   let mockRequestDataApi: { requestData: ReturnType<typeof vi.fn> };
   let mockTaskMovement: {
@@ -78,6 +80,7 @@ describe('Board (Integration)', () => {
       createTask: vi.fn().mockImplementation((task: Task) => of(task)),
       updateTask: vi.fn().mockImplementation((task: Task) => of(task)),
       deleteTask: vi.fn().mockImplementation((task: Task) => of(task)),
+      reorderTasks: vi.fn().mockReturnValue(of(void 0)),
     };
 
     mockRequestDataApi = {
@@ -278,6 +281,25 @@ describe('Board (Integration)', () => {
 
       expect(updateSpy).not.toHaveBeenCalled();
     });
+
+    it('should update description even when the new value equals the current title', () => {
+      const task = { ...mockTasks[2], title: 'Mismo texto', description: 'Otro texto' };
+      const updateSpy = vi.spyOn(component.taskMs, 'updateTask');
+
+      component.onTaskChange('Mismo texto', task, 'description');
+
+      expect(task.description).toBe('Mismo texto');
+      expect(updateSpy).toHaveBeenCalledWith(task);
+    });
+
+    it('should not call updateTask if description is unchanged', () => {
+      const task = { ...mockTasks[2] };
+      const updateSpy = vi.spyOn(component.taskMs, 'updateTask');
+
+      component.onTaskChange(task.description!, task, 'description');
+
+      expect(updateSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('onDeleteTask', () => {
@@ -314,60 +336,93 @@ describe('Board (Integration)', () => {
       } as any;
     }
 
-    it('should do nothing if moveTask returns false', () => {
-      mockTaskMovement.moveTask.mockReturnValue(false);
-      const updateSpy = vi.spyOn(component.taskMs, 'updateTask');
+    it('should do nothing if moveTask returns an empty plan', () => {
+      mockTaskMovement.moveTask.mockReturnValue([]);
+      const reorderSpy = vi.spyOn(component.taskMs, 'reorderTasks');
 
       component.dropTasks(createDragEvent([mockTasks[0]]));
 
-      expect(updateSpy).not.toHaveBeenCalled();
+      expect(reorderSpy).not.toHaveBeenCalled();
     });
 
-    it('should update status and call updateTask when moveTask true and status found', () => {
-      mockTaskMovement.moveTask.mockReturnValue(true);
+    it('should persist the new order with a single bulk reorderTasks call, not updateTask', () => {
+      const plan: ReorderItem[] = [
+        { id: 1, position: 0, status: 'Done' },
+        { id: 2, position: 1, status: 'In Progress' },
+      ];
+      mockTaskMovement.moveTask.mockReturnValue(plan);
       mockTaskMovement.getNewStatusTask.mockReturnValue('In Progress');
 
       const movedTask = { ...mockTasks[0], status: 'Done' };
       const event = createDragEvent([movedTask], [mockTasks[1]], 0, 0);
+      const reorderSpy = vi.spyOn(component.taskMs, 'reorderTasks');
       const updateSpy = vi.spyOn(component.taskMs, 'updateTask');
 
       component.dropTasks(event);
 
       expect(movedTask.status).toBe('In Progress');
-      expect(updateSpy).toHaveBeenCalledWith(movedTask);
+      expect(reorderSpy).toHaveBeenCalledTimes(1);
+      expect(reorderSpy).toHaveBeenCalledWith(plan);
+      expect(updateSpy).not.toHaveBeenCalled();
     });
 
-    it('should not call updateTask if getNewStatusTask returns undefined', () => {
-      mockTaskMovement.moveTask.mockReturnValue(true);
+    it('should not reorder if getNewStatusTask returns undefined', () => {
+      mockTaskMovement.moveTask.mockReturnValue([{ id: 1, position: 0, status: 'Done' }]);
       mockTaskMovement.getNewStatusTask.mockReturnValue(undefined);
-      const updateSpy = vi.spyOn(component.taskMs, 'updateTask');
+      const reorderSpy = vi.spyOn(component.taskMs, 'reorderTasks');
 
       component.dropTasks(createDragEvent([mockTasks[0]]));
 
-      expect(updateSpy).not.toHaveBeenCalled();
+      expect(reorderSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('onKeydown', () => {
-    it('should call handleKeydown and update tasks if moved', () => {
+    it('should call handleKeydown, update tasks and persist the reorder plan', () => {
+      const plan: ReorderItem[] = [
+        { id: 3, position: 0, status: 'To Do' },
+        { id: 2, position: 1, status: 'In Progress' },
+        { id: 1, position: 2, status: 'Done' },
+      ];
       mockTaskMovement.handleKeydown.mockReturnValue({
         newTasks: [mockTasks[2], mockTasks[1], mockTasks[0]],
         taskMoved: true,
         movedTask: mockTasks[2],
+        plan,
       });
       const event = new KeyboardEvent('keydown', { key: 'ArrowDown' });
       const setSpy = vi.spyOn(component.taskMs.istasks, 'set');
+      const reorderSpy = vi.spyOn(component.taskMs, 'reorderTasks');
 
       component.onKeydown(event, mockTasks[2], 0, 0);
 
       expect(mockTaskMovement.handleKeydown).toHaveBeenCalled();
       expect(setSpy).toHaveBeenCalledWith([mockTasks[2], mockTasks[1], mockTasks[0]]);
+      expect(reorderSpy).toHaveBeenCalledWith(plan, mockTasks[2]);
+    });
+
+    it('should show an error toast when persisting the reorder fails', () => {
+      mockTaskMovement.handleKeydown.mockReturnValue({
+        newTasks: [mockTasks[2], mockTasks[1], mockTasks[0]],
+        taskMoved: true,
+        movedTask: mockTasks[2],
+        plan: [{ id: 3, position: 0, status: 'To Do' }],
+      });
+      mockTaskApi.reorderTasks.mockReturnValue(throwError(() => new Error('Fail')));
+
+      component.onKeydown(new KeyboardEvent('keydown'), mockTasks[2], 0, 0);
+
+      expect(mockToastApi.show).toHaveBeenCalledTimes(1);
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+      expect(toastArg.classname).toContain('bg-danger');
+      expect(toastArg.body).toContain('mover las tareas');
     });
 
     it('should not update tasks if taskMoved false', () => {
       mockTaskMovement.handleKeydown.mockReturnValue({
         newTasks: component.taskMs.istasks(),
         taskMoved: false,
+        plan: [],
       });
       const setSpy = vi.spyOn(component.taskMs.istasks, 'set');
 
@@ -382,6 +437,7 @@ describe('Board (Integration)', () => {
         newTasks: [mockTasks[2], mockTasks[1], mockTasks[0]],
         taskMoved: true,
         movedTask: mockTasks[2],
+        plan: [{ id: 3, position: 0, status: 'To Do' }],
       });
       const focusSpy = vi.fn();
       const mockEl = { focus: focusSpy } as any;
@@ -401,6 +457,7 @@ describe('Board (Integration)', () => {
         newTasks: [mockTasks[2], mockTasks[1], mockTasks[0]],
         taskMoved: true,
         movedTask: mockTasks[2],
+        plan: [{ id: 3, position: 0, status: 'To Do' }],
       });
       vi.spyOn(document, 'getElementById').mockReturnValue(null);
 
@@ -416,6 +473,7 @@ describe('Board (Integration)', () => {
         newTasks: [mockTasks[2], mockTasks[1], mockTasks[0]],
         taskMoved: true,
         movedTask: null,
+        plan: [{ id: 3, position: 0, status: 'To Do' }],
       });
       expect(() => component.onKeydown(new KeyboardEvent('keydown'), mockTasks[2], 0, 0)).not.toThrow();
     });
@@ -427,6 +485,7 @@ describe('Board (Integration)', () => {
         newTasks: [mockTasks[2], mockTasks[1], mockTasks[0]],
         taskMoved: true,
         movedTask: mockTasks[2],
+        plan: [{ id: 3, position: 0, status: 'To Do' }],
       });
       const event = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true });
       const setSpy = vi.spyOn(component.taskMs.istasks, 'set');
@@ -441,6 +500,7 @@ describe('Board (Integration)', () => {
       mockTaskMovement.handleKeydown.mockReturnValue({
         newTasks: component.taskMs.istasks(),
         taskMoved: false,
+        plan: [],
       });
       const event = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true });
       const stopSpy = vi.spyOn(event, 'stopPropagation');
@@ -454,6 +514,7 @@ describe('Board (Integration)', () => {
       mockTaskMovement.handleKeydown.mockReturnValue({
         newTasks: component.taskMs.istasks(),
         taskMoved: false,
+        plan: [],
       });
       const setSpy = vi.spyOn(component.taskMs.istasks, 'set');
 
@@ -516,6 +577,24 @@ describe('Board (Integration)', () => {
       const task = { ...mockTasks[0], dueDate: '2025-01-01' };
       mockDateUtils.isOverdue.mockReturnValue(false);
       expect(component.isOverdue(task)).toBe(false);
+    });
+  });
+
+  describe('accesibilidad por teclado (F9)', () => {
+    it('should render every task item with tabindex="0" so it is keyboard focusable', () => {
+      const items = fixture.nativeElement.querySelectorAll('li[role="button"]');
+      expect(items.length).toBe(3);
+      items.forEach((li: Element) => {
+        expect(li.getAttribute('tabindex')).toBe('0');
+      });
+    });
+
+    it('should render each task item with an accessible label', () => {
+      const items = fixture.nativeElement.querySelectorAll('li[role="button"]');
+      const labels = Array.from(items).map(li => li.getAttribute('aria-label'));
+      expect(labels).toContain('Tarea: task1');
+      expect(labels).toContain('Tarea: task2');
+      expect(labels).toContain('Tarea: task3');
     });
   });
 });

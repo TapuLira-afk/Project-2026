@@ -4,6 +4,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -30,6 +32,7 @@ import com.project2026.taskboard.domain.models.Task;
 import com.project2026.taskboard.domain.models.TaskStatus;
 import com.project2026.taskboard.helper.TaskTestFactory;
 import com.project2026.taskboard.helper.TestConstants;
+import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.ReorderItemDTO;
 import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.TaskRequestDTO;
 import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.TaskResponseDTO;
 import com.project2026.taskboard.infraestructure.adaptaters.in.mappers.TaskRestMapper;
@@ -98,6 +101,7 @@ class TaskControllerTest {
                                 "Desc",
                                 TaskStatus.TODO,
                                 1,
+                                task.getPosition(),
                                 task.getDueDate() != null ? task.getDueDate().toString() : null,
                                 List.of());
 
@@ -149,6 +153,7 @@ class TaskControllerTest {
                                 taskEntity.getDescription(),
                                 taskEntity.getStatus(),
                                 taskEntity.getVersion(),
+                                taskEntity.getPosition(),
                                 dueDate.toString(),
                                 List.of());
 
@@ -251,6 +256,7 @@ class TaskControllerTest {
                                 taskEntity.getDescription(),
                                 taskEntity.getStatus(),
                                 taskEntity.getVersion(),
+                                taskEntity.getPosition(),
                                 dueDate.toString(),
                                 List.of());
 
@@ -332,5 +338,40 @@ class TaskControllerTest {
                                 .andExpect(status().isNotFound())
                                 .andExpect(jsonPath("$.status").value(404))
                                 .andExpect(jsonPath("$.error").value("Resource not found"));
+        }
+
+        // ---------- REORDER ----------
+        @Test
+        void reorderTasks_WhenValid_ShouldReturn200() throws Exception {
+                String requestJson = """
+                                [
+                                    { "id": 1, "position": 0, "status": "In Progress" },
+                                    { "id": 2, "position": 1, "status": "Done" }
+                                ]
+                                """;
+
+                mockMvc.perform(post(TestConstants.PATH_HTTP_TASK_REORDER)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(requestJson))
+                                .andExpect(status().isOk());
+
+                verify(taskMapper, times(2)).toDomain(any(ReorderItemDTO.class));
+                verify(taskService).reorder(anyList());
+        }
+
+        @Test
+        void reorderTasks_WhenInvalidStatus_ShouldReturn400() throws Exception {
+                String requestJson = """
+                                [
+                                    { "id": 1, "position": 0, "status": "NOPE" }
+                                ]
+                                """;
+
+                mockMvc.perform(post(TestConstants.PATH_HTTP_TASK_REORDER)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(requestJson))
+                                .andExpect(status().isBadRequest());
+
+                verify(taskService, never()).reorder(anyList());
         }
 }

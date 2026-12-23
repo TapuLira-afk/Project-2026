@@ -17,6 +17,7 @@ import com.project2026.taskboard.domain.models.Task;
 import com.project2026.taskboard.domain.models.TaskStatus;
 import com.project2026.taskboard.helper.TaskTestFactory;
 import com.project2026.taskboard.helper.TestConstants;
+import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.ReorderItemDTO;
 import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.TaskRequestDTO;
 import com.project2026.taskboard.infraestructure.adaptaters.in.dtos.TaskResponseDTO;
 
@@ -35,6 +36,7 @@ class TaskRestMapperTest {
         assertThat(taskTest.title()).isEqualTo(tasks.get(0).getTitle());
         assertThat(taskTest.description()).isEqualTo(tasks.get(0).getDescription());
         assertThat(taskTest.status()).isEqualTo(tasks.get(0).getStatus());
+        assertThat(taskTest.position()).isEqualTo(tasks.get(0).getPosition());
         assertThat(taskTest.dueDate())
                 .isEqualTo(tasks.get(0).getDueDate() != null ? tasks.get(0).getDueDate().toString() : null);
         assertThat(taskTest.tag()).containsExactlyInAnyOrderElementsOf(tasks.get(0).getTags());
@@ -49,6 +51,7 @@ class TaskRestMapperTest {
             assertThat(taskTest.get(i).title()).isEqualTo(tasks.get(i).getTitle());
             assertThat(taskTest.get(i).description()).isEqualTo(tasks.get(i).getDescription());
             assertThat(taskTest.get(i).status()).isEqualTo(tasks.get(i).getStatus());
+            assertThat(taskTest.get(i).position()).isEqualTo(tasks.get(i).getPosition());
             assertThat(taskTest.get(i).dueDate())
                     .isEqualTo(tasks.get(i).getDueDate() != null ? tasks.get(i).getDueDate().toString() : null);
             assertThat(taskTest.get(i).tag()).containsExactlyInAnyOrderElementsOf(tasks.get(i).getTags());
@@ -170,7 +173,7 @@ class TaskRestMapperTest {
 
     @Test
     void toDomain_shouldReturnNull_whenDtoIsNull() {
-        Task task = taskMapper.toDomain(null);
+        Task task = taskMapper.toDomain((TaskRequestDTO) null);
         assertThat(task).isNull();
     }
 
@@ -319,5 +322,43 @@ class TaskRestMapperTest {
                 "t", "d", TestConstants.STATUS_TODO, List.of(), date);
         Task task = taskMapper.toDomain(dto);
         assertThat(task.getDueDate()).isEqualTo(date);
+    }
+
+    // ========== TESTS REORDENACIÓN (F2) ==========
+
+    @Test
+    void toDTO_shouldMapPosition() {
+        Task task = new Task("t", "d", TaskStatus.TODO);
+        task.setPosition(3);
+        TaskResponseDTO dto = taskMapper.toDTO(task);
+        assertThat(dto.position()).isEqualTo(3);
+    }
+
+    @Test
+    void toDomain_WhenReorderItem_ShouldMapIdPositionAndStatus() {
+        ReorderItemDTO dto = new ReorderItemDTO(1L, 0, TestConstants.STATUS_IN_PROGRESS);
+
+        Task task = taskMapper.toDomain(dto);
+
+        assertNotNull(task);
+        assertThat(task.getId()).isEqualTo(1L);
+        assertThat(task.getPosition()).isEqualTo(0);
+        assertThat(task.getStatus()).isEqualTo(TaskStatus.IN_PROGRESS);
+    }
+
+    @Test
+    void toDomain_WhenReorderItemHasNullStatus_ShouldMapNullStatus() {
+        ReorderItemDTO dto = new ReorderItemDTO(2L, 1, null);
+
+        Task task = taskMapper.toDomain(dto);
+
+        assertThat(task.getId()).isEqualTo(2L);
+        assertThat(task.getPosition()).isEqualTo(1);
+        assertThat(task.getStatus()).isNull();
+    }
+
+    @Test
+    void toDomain_WhenReorderItemIsNull_ShouldReturnNull() {
+        assertThat(taskMapper.toDomain((ReorderItemDTO) null)).isNull();
     }
 }

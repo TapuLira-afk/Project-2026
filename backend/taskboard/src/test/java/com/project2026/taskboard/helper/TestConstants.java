@@ -8,6 +8,7 @@ public final class TestConstants {
     // Paths
     public static final String PATH_HTTP_TASK = "/api/tasks";
     public static final String PATH_HTTP_TASK_BAR = "/api/tasks/";
+    public static final String PATH_HTTP_TASK_REORDER = "/api/tasks/reorder";
 
 
     // Valid states

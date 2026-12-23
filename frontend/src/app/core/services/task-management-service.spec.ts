@@ -13,6 +13,7 @@ describe('TaskManagementService (Integration)', () => {
     updateTask: ReturnType<typeof vi.fn>;
     deleteTask: ReturnType<typeof vi.fn>;
     getTasks: ReturnType<typeof vi.fn>;
+    reorderTasks: ReturnType<typeof vi.fn>;
   };
   let mockToastApi: {
     show: ReturnType<typeof vi.fn>;
@@ -29,6 +30,7 @@ describe('TaskManagementService (Integration)', () => {
       updateTask: vi.fn(),
       deleteTask: vi.fn(),
       getTasks: vi.fn(),
+      reorderTasks: vi.fn(),
     };
 
     mockToastApi = {
@@ -97,14 +99,17 @@ describe('TaskManagementService (Integration)', () => {
       expect(added.tag).toEqual([]);
     });
 
-    it('should not modify the signal or show toast if creation fails', () => {
+    it('should not modify the signal and should show an error toast if creation fails', () => {
       const newTask = { ...task1 };
       mockTaskApi.createTask.mockReturnValue(throwError(() => new Error('Fail')));
 
       service.createTask(newTask);
 
       expect(service.istasks()).toEqual([]);
-      expect(mockToastApi.show).not.toHaveBeenCalled();
+      expect(mockToastApi.show).toHaveBeenCalledTimes(1);
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+      expect(toastArg.classname).toContain('bg-danger');
+      expect(toastArg.body).toContain('crear la tarea');
     });
   });
 
@@ -124,7 +129,9 @@ describe('TaskManagementService (Integration)', () => {
       expect(tasks).toHaveLength(3);
       const found = tasks.find(t => t.id === task1.id);
       expect(found?.title).toBe('Updated Title');
-      expect(mockToastApi.show).not.toHaveBeenCalled();
+      expect(mockToastApi.show).toHaveBeenCalledTimes(1);
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+      expect(toastArg.header).toBe('Tarea Actualizada');
     });
 
     it('should normalize the updated task before storing', () => {
@@ -146,13 +153,70 @@ describe('TaskManagementService (Integration)', () => {
       expect(service.istasks()).toEqual(initialTasks);
     });
 
-    it('should not modify the signal if update fails', () => {
+    it('should not modify the signal and should show an error toast if update fails', () => {
       const updatedTask = { ...task1, title: 'Fail' };
       mockTaskApi.updateTask.mockReturnValue(throwError(() => new Error('Error')));
 
       service.updateTask(updatedTask);
 
       expect(service.istasks()).toEqual(initialTasks);
+      expect(mockToastApi.show).toHaveBeenCalledTimes(1);
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+      expect(toastArg.classname).toContain('bg-danger');
+      expect(toastArg.body).toContain('actualizar la tarea');
+    });
+  });
+
+  // ─────────────── reorderTasks ───────────────
+  describe('reorderTasks', () => {
+    beforeEach(() => {
+      service.istasks.set([...initialTasks]);
+    });
+
+    it('should persist the order via the API and show a success toast', () => {
+      const items = [
+        { id: 1, position: 0, status: 'To Do' },
+        { id: 2, position: 1, status: 'To Do' },
+      ];
+      mockTaskApi.reorderTasks.mockReturnValue(of(void 0));
+      const movedTask: Task = { ...task1, position: 0 };
+
+      service.reorderTasks(items, movedTask);
+
+      expect(mockTaskApi.reorderTasks).toHaveBeenCalledWith(items);
+      expect(mockToastApi.show).toHaveBeenCalledTimes(1);
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+      expect(toastArg.header).toBe('Tarea Movida');
+    });
+
+    it('should apply the new position and status to the local signal', () => {
+      const items = [{ id: 2, position: 0, status: 'Done' }];
+      mockTaskApi.reorderTasks.mockReturnValue(of(void 0));
+
+      service.reorderTasks(items);
+
+      const found = service.istasks().find(t => t.id === 2);
+      expect(found?.position).toBe(0);
+      expect(found?.status).toBe('Done');
+    });
+
+    it('should not call the API when the list of changes is empty', () => {
+      service.reorderTasks([]);
+
+      expect(mockTaskApi.reorderTasks).not.toHaveBeenCalled();
+    });
+
+    it('should not modify the signal and should show an error toast if reordering fails', () => {
+      const items = [{ id: 1, position: 5, status: 'Done' }];
+      mockTaskApi.reorderTasks.mockReturnValue(throwError(() => new Error('Error')));
+
+      service.reorderTasks(items);
+
+      expect(service.istasks()).toEqual(initialTasks);
+      expect(mockToastApi.show).toHaveBeenCalledTimes(1);
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+      expect(toastArg.classname).toContain('bg-danger');
+      expect(toastArg.body).toContain('mover las tareas');
     });
   });
 
@@ -175,13 +239,16 @@ describe('TaskManagementService (Integration)', () => {
       expect(toastArg.body).toContain(task1.title);
     });
 
-    it('should not modify the signal or show toast if deletion fails', () => {
+    it('should not modify the signal and should show an error toast if deletion fails', () => {
       mockTaskApi.deleteTask.mockReturnValue(throwError(() => new Error('Error')));
 
       service.deleteTask(task1);
 
       expect(service.istasks()).toEqual(initialTasks);
-      expect(mockToastApi.show).not.toHaveBeenCalled();
+      expect(mockToastApi.show).toHaveBeenCalledTimes(1);
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+      expect(toastArg.classname).toContain('bg-danger');
+      expect(toastArg.body).toContain('eliminar la tarea');
     });
   });
 
@@ -315,6 +382,10 @@ describe('TaskManagementService (Integration)', () => {
       service.loadTasks();
 
       expect(service.istasks()).toEqual(previousTasks);
+      expect(mockToastApi.show).toHaveBeenCalledTimes(1);
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+      expect(toastArg.classname).toContain('bg-danger');
+      expect(toastArg.body).toContain('cargar las tareas');
     });
   });
 

@@ -20,6 +20,8 @@ public record TaskResponseDTO(
 
         @Schema(description = "Versión de la tarea (usada para ETag)", example = "3") Integer version,
 
+        @Schema(description = "Posición de la tarea en el tablero", example = "2") Integer position,
+
         @Schema(description = "Fecha de vencimiento", example = "2026-10-01") String dueDate,
 
         @Schema(description = "Etiquetas asociadas") List<Tag> tag) {

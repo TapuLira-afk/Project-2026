@@ -8,4 +8,11 @@ export interface Task {
     version?: number,
     tag?: Tag[],
     dueDate?: string;
+    position?: number;
+}
+
+export interface ReorderItem {
+    id: number,
+    position: number,
+    status: string
 }
