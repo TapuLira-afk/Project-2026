@@ -114,7 +114,9 @@
                     @for (task of col.tasks; track task.id; let taskIndex = $index) {
                     <li cdkDrag
                         class="task-card shadow-sm p-3 bg-body rounded-3 border list-group-item position-relative"
-                        [id]="task.id" [attr.aria-label]="'Tarea: ' + task.title" role="button" tabindex="0"
+                        [id]="task.id"
+                        [attr.aria-label]="'Tarea: ' + task.title + (isOverdue(task) ? ', tarea vencida' : '')"
+                        tabindex="0" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
                         (keydown)="onKeydown($event, task, colIndex, taskIndex)">
 
                         <!-- Botón eliminar -->
@@ -141,9 +143,10 @@
                         <div class="mt-2 d-flex flex-wrap gap-1">
                             @for (tag of task.tag; track $index) {
                             @if (tag) {
-                            <span class="badge badge-black bg-secondary d-inline-flex align-items-center gap-1">
+                            <span class="badge badge-black tag-badge d-inline-flex align-items-center gap-1">
                                 {{ tag.name }}
-                                <button type="button" class="btn btn-sm p-0 border-0 bg-transparent text-white"
+                                <button type="button"
+                                    class="btn btn-sm p-0 border-0 bg-transparent text-white tag-remove"
                                     (click)="removeTagFromTask(task, tag)"
                                     [attr.aria-label]="'Eliminar etiqueta ' + tag.name">
                                     <i class="bi bi-x" aria-hidden="true"></i>
@@ -169,8 +172,16 @@
                                 <span class="badge text-white" [ngbPopover]="dueDatePopover"
                                     [popoverContext]="{ task: task }" triggers="hover focus" container="body"
                                     [class.bg-danger]="isOverdue(task)" [class.bg-success]="!isOverdue(task)">
+                                    @if (isOverdue(task)) {
+                                    <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
+                                    } @else {
                                     <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
+                                    }
                                     {{ task.dueDate | date:'dd/MM/yyyy' }}
+                                    @if (isOverdue(task)) {
+                                    <span class="ms-1">(Tarea Vencida)</span>
+                                    <span class="visually-hidden">, tarea vencida</span>
+                                    }
                                 </span>
                                 }
                                 <button type="button" class="drag-handle text-end text-muted border-0 bg-transparent p-0" cdkDragHandle

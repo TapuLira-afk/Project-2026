@@ -56,9 +56,17 @@
             <div class="col-10 mb-3">
                 <label for="dueDate" class="form-label">Fecha limite:</label>
                 <input class="form-control" id="dueDate" type="Date" formControlName="dueDate" [min]="minToday"
-                    aria-describedby="dateHelp" />
-                @if (formCreateTask.get('dueDate')?.hasError('minDate')) {
-                La fecha no puede ser anterior a hoy.
+                    [attr.aria-invalid]="formCreateTask.get('dueDate')?.invalid && (formCreateTask.get('dueDate')?.dirty || formCreateTask.get('dueDate')?.touched)"
+                    aria-describedby="dateHelp dateError"
+                    [class.is-invalid]="formCreateTask.get('dueDate')?.invalid && (formCreateTask.get('dueDate')?.dirty || formCreateTask.get('dueDate')?.touched)" />
+                <div id="dateHelp" class="form-text visually-hidden">
+                    Indica la fecha límite de la tarea. No puede ser anterior a hoy.
+                </div>
+                @if (formCreateTask.get('dueDate')?.hasError('minDate') &&
+                (formCreateTask.get('dueDate')?.dirty || formCreateTask.get('dueDate')?.touched)) {
+                <div id="dateError" class="invalid-feedback d-block" role="alert">
+                    La fecha no puede ser anterior a hoy.
+                </div>
                 }
             </div>
         </div>

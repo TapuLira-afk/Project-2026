@@ -29,3 +29,26 @@
     font-size: 0.8rem;
     cursor: pointer;
 }
+
+// F14: relleno de la badge de etiqueta oscurecido para cumplir AA con
+// texto blanco ($badge-color). Sin !important: en modo oscuro gana
+// [data-bs-theme="dark"] .badge-black (styles.scss).
+.tag-badge {
+    background-color: $color3-700;
+}
+
+// F16: área táctil ≥24px del botón quitar etiqueta vía overlay ::after,
+// sin alterar el layout de la badge.
+.tag-remove {
+    position: relative;
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 24px;
+        height: 24px;
+    }
+}

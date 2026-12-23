@@ -216,6 +216,36 @@ describe('CreateTask (Integration)', () => {
     expect(body).toContain('La fecha no puede ser anterior a hoy.');
   });
 
+  it('should wire the minDate error like the title error (F13)', () => {
+    component.statTask = 'To Do';
+    fixture.detectChanges();
+
+    const dueDateControl = component.formCreateTask.get('dueDate');
+    dueDateControl?.setValue('2000-01-01');
+    dueDateControl?.markAsTouched();
+    fixture.detectChanges();
+
+    // El input refleja el estado inválido y describe ayuda + error
+    const input = fixture.debugElement.query(By.css('#dueDate'));
+    expect(input.nativeElement.getAttribute('aria-invalid')).toBe('true');
+    expect(input.nativeElement.classList.contains('is-invalid')).toBe(true);
+    const describedBy = input.nativeElement.getAttribute('aria-describedby') ?? '';
+    expect(describedBy).toContain('dateHelp');
+    expect(describedBy).toContain('dateError');
+
+    // La referencia de ayuda existe (no queda colgando)
+    const help = fixture.debugElement.query(By.css('#dateHelp'));
+    expect(help).toBeTruthy();
+
+    // El error sigue el patrón del título: role="alert" + invalid-feedback d-block + id
+    const error = fixture.debugElement.query(By.css('#dateError'));
+    expect(error).toBeTruthy();
+    expect(error.nativeElement.getAttribute('role')).toBe('alert');
+    expect(error.nativeElement.classList.contains('invalid-feedback')).toBe(true);
+    expect(error.nativeElement.classList.contains('d-block')).toBe(true);
+    expect(error.nativeElement.textContent).toContain('La fecha no puede ser anterior a hoy');
+  });
+
   // Prueba unitaria del validador minToday
   describe('minToday validator', () => {
     it('should return null if control has no value', () => {

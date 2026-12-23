@@ -580,9 +580,59 @@ describe('Board (Integration)', () => {
     });
   });
 
+  describe('señal persistente de tarea vencida (F6)', () => {
+    const overdueTask: Task = {
+      id: 9,
+      description: 'revisar',
+      title: 'tareaVencida',
+      status: 'To Do',
+      tag: [],
+      dueDate: '2025-01-01',
+    };
+
+    it('should render a warning icon and visible "(Tarea Vencida)" text on an overdue badge', () => {
+      mockDateUtils.isOverdue.mockReturnValue(true);
+      component.taskMs.istasks.set([...mockTasks, overdueTask]);
+      fixture.detectChanges();
+
+      const li = fixture.nativeElement.querySelector('[id="9"]');
+      const badge = li.querySelector('span.badge.bg-danger');
+      expect(badge).toBeTruthy();
+
+      // Señal no-color persistente: icono de aviso + texto visible
+      const icon = badge.querySelector('i');
+      expect(icon.classList.contains('bi-exclamation-triangle-fill')).toBe(true);
+      expect(icon.classList.contains('bi-calendar-event')).toBe(false);
+      expect(badge.textContent).toContain('(Tarea Vencida)');
+    });
+
+    it('should render the calendar icon and no overdue text when the task is not overdue', () => {
+      component.taskMs.istasks.set([...mockTasks, overdueTask]);
+      fixture.detectChanges();
+
+      const li = fixture.nativeElement.querySelector('[id="9"]');
+      const badge = li.querySelector('span.badge.bg-success');
+      expect(badge).toBeTruthy();
+
+      const icon = badge.querySelector('i');
+      expect(icon.classList.contains('bi-calendar-event')).toBe(true);
+      expect(icon.classList.contains('bi-exclamation-triangle-fill')).toBe(false);
+      expect(badge.textContent).not.toContain('Tarea Vencida');
+    });
+
+    it('should extend the task label with ", tarea vencida" only when overdue', () => {
+      mockDateUtils.isOverdue.mockReturnValue(true);
+      component.taskMs.istasks.set([...mockTasks, overdueTask]);
+      fixture.detectChanges();
+
+      const li = fixture.nativeElement.querySelector('[id="9"]');
+      expect(li.getAttribute('aria-label')).toBe('Tarea: tareaVencida, tarea vencida');
+    });
+  });
+
   describe('accesibilidad por teclado (F9)', () => {
     it('should render every task item with tabindex="0" so it is keyboard focusable', () => {
-      const items = fixture.nativeElement.querySelectorAll('li[role="button"]');
+      const items = fixture.nativeElement.querySelectorAll('li.task-card');
       expect(items.length).toBe(3);
       items.forEach((li: Element) => {
         expect(li.getAttribute('tabindex')).toBe('0');
@@ -590,11 +640,29 @@ describe('Board (Integration)', () => {
     });
 
     it('should render each task item with an accessible label', () => {
-      const items = fixture.nativeElement.querySelectorAll('li[role="button"]');
+      const items = fixture.nativeElement.querySelectorAll('li.task-card');
       const labels = Array.from(items).map(li => li.getAttribute('aria-label'));
       expect(labels).toContain('Tarea: task1');
       expect(labels).toContain('Tarea: task2');
       expect(labels).toContain('Tarea: task3');
+    });
+  });
+
+  describe('semántica ARIA de la tarjeta de tarea (F11)', () => {
+    it('should not use role="button" on task items (they nest interactive controls)', () => {
+      const items = fixture.nativeElement.querySelectorAll('li.task-card');
+      expect(items.length).toBe(3);
+      items.forEach((li: Element) => {
+        expect(li.hasAttribute('role')).toBe(false);
+      });
+    });
+
+    it('should declare the handled arrow keys with aria-keyshortcuts', () => {
+      const items = fixture.nativeElement.querySelectorAll('li.task-card');
+      expect(items.length).toBe(3);
+      items.forEach((li: Element) => {
+        expect(li.getAttribute('aria-keyshortcuts')).toBe('ArrowUp ArrowDown ArrowLeft ArrowRight');
+      });
     });
   });
 });
