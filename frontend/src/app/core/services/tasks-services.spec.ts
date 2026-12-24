@@ -142,4 +142,18 @@ describe('TasksServices (Integración)', () => {
     expect(errorResponse.status).toBe(404);
     expect(errorResponse.statusText).toBe('Not Found');
   });
+
+  // ─── POST /tasks/:id/restore (F1: deshacer borrado) ─────────────────────────────
+  it('should restore a deleted task via POST /tasks/:id/restore', () => {
+    const restored: Task = { id: 1, title: 'Task', description: 'desc', status: 'Done', version: 2 };
+    let result: Task | undefined;
+
+    service.restoreTask(1).subscribe(data => result = data);
+
+    const req = httpMock.expectOne(`${backendUrl}/1/restore`);
+    expect(req.request.method).toBe('POST');
+    req.flush(restored);
+
+    expect(result).toEqual(restored);
+  });
 });

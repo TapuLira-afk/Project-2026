@@ -7,5 +7,6 @@ export interface TasksApi {
     createTask(task: Task): Observable<Task>;
     updateTask(task: Task): Observable<Task>;
     deleteTask(task: Task): Observable<Task>;
+    restoreTask(id: number): Observable<Task>;
     reorderTasks(items: ReorderItem[]): Observable<Task[]>;
 }

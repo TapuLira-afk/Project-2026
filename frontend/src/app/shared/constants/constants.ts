@@ -11,7 +11,7 @@ export const MESSAGE_WARNING = {
     title: 'Eliminar Tarea',
     icon: 'bi bi-exclamation-triangle-fill',
     description: (taskTitle: string) =>
-        `¿Estás seguro de que quieres eliminar la tarea "${taskTitle}"? Esta acción no se puede deshacer.`,
+        `¿Estás seguro de que quieres eliminar la tarea "${taskTitle}"? Podrás deshacerlo desde el aviso.`,
 };
 
 export const COLUMN_HEADER_COLOR = ['--color-to-do', '--color-in-progress', '--color-done'];
@@ -35,9 +35,23 @@ export const TOAST_MESSAGES = {
     DELETE_TASK: {
         header: 'Tarea Eliminada',
         bodyTemplate: (task: Task) => `La tarea con título ${task?.title} se ha eliminado.`,
-        delay: 3000,
+        delay: 8000, // ventana para «Deshacer» (F1)
         classname: 'bg-danger bg-gradient text-white',
         icon: 'bi bi-x-octagon'
+    },
+    RESTORE_TASK: {
+        header: 'Tarea Restaurada',
+        bodyTemplate: (task: Task) => `La tarea con título ${task?.title} se ha restaurado.`,
+        delay: 3000,
+        classname: 'bg-success bg-gradient text-white',
+        icon: 'bi bi-arrow-counterclockwise'
+    },
+    RESTORE_TASK_ERROR: {
+        header: 'Error',
+        bodyTemplate: () => 'No se ha podido restaurar la tarea. Inténtalo de nuevo.',
+        delay: 3000,
+        classname: 'bg-danger bg-gradient text-white',
+        icon: 'bi bi-exclamation-triangle'
     },
     UPDATE_TASK: {
         header: 'Tarea Actualizada',
@@ -95,6 +109,7 @@ export const HISTORY_ACTIONS = {
     CREATED: 'Created Task',
     UPDATED: 'Updated',
     DELETED: 'Deleted',
+    RESTORED: 'Restored',
     ADD_TAG: (tag: string) => `Add Tag: ${tag}`,
     DELETE_TAG: (tag: string) => `Delete Tag: ${tag}`
 };
@@ -103,6 +118,7 @@ export const HISTORY_ACTION_LABELS: Record<string, string> = {
     'Created Task': 'Tarea creada',
     'Updated': 'Actualizada',
     'Deleted': 'Eliminada',
+    'Restored': 'Restaurada',
     'Add Tag': 'Etiqueta añadida',
     'Delete Tag': 'Etiqueta eliminada'
 };

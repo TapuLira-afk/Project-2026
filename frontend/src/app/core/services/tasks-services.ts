@@ -39,6 +39,10 @@ export class TasksServices implements TasksApi {
     return this.http.delete<Task>(`${this.backendUrl}/${task.id}`, { headers });
   }
 
+  restoreTask(id: number): Observable<Task> {
+    return this.http.post<Task>(`${this.backendUrl}/${id}/restore`, {});
+  }
+
   reorderTasks(items: ReorderItem[]): Observable<Task[]> {
     return this.http.post<Task[]>(`${this.backendUrl}/reorder`, items);
   }

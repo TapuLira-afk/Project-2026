@@ -94,7 +94,7 @@ public class TaskController {
                 .body(response);
     }
 
-    @Operation(summary = "Eliminar una tarea", description = "Elimina una tarea por su identificador", operationId = "deleteTask", tags = {
+    @Operation(summary = "Eliminar una tarea", description = "Elimina una tarea por su identificador (borrado suave: la tarea queda oculta y puede restaurarse)", operationId = "deleteTask", tags = {
             "Tareas" })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(
@@ -103,6 +103,14 @@ public class TaskController {
 
         taskService.deleteTask(id, ifMatch);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Restaurar una tarea borrada", description = "Restaura una tarea eliminada previamente (borrado suave) y la devuelve con su versión actualizada", operationId = "restoreTask", tags = {
+            "Tareas" })
+    @PostMapping("/{id}/restore")
+    public ResponseEntity<TaskResponseDTO> restoreTask(@PathVariable Long id) {
+        Task restored = taskService.restoreTask(id);
+        return ResponseEntity.ok(mapper.toDTO(restored));
     }
 
     @Operation(summary = "Reordenar tareas", description = "Actualiza la posición y el estado de varias tareas en una sola petición; devuelve las tareas guardadas con su versión actualizada", operationId = "reorderTasks", tags = {

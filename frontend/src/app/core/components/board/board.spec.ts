@@ -311,14 +311,14 @@ describe('Board (Integration)', () => {
       expect(deleteSpy).toHaveBeenCalledWith(mockTasks[2]);
     });
 
-    it('should build a title-specific description warning the action cannot be undone (F5)', () => {
+    it('should build a title-specific description mentioning the undo option (F5/F1)', () => {
       component.onDeleteTask(mockTasks[2]);
 
       const [description, title, icon] = mockMessageModalApi.openMessageModal.mock.calls[0];
       expect(title).toBe('Eliminar Tarea');
       expect(icon).toBe('bi bi-exclamation-triangle-fill');
       expect(description).toContain('task3');
-      expect(description).toContain('no se puede deshacer');
+      expect(description).toContain('Podrás deshacerlo');
     });
 
     it('should not delete if modal returns false', () => {

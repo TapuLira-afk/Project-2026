@@ -56,7 +56,7 @@ class TaskExportServiceTest {
     @Test
     void exportAllTasks_ShouldReturnCsvWithAllTasks() {
         // Arrange
-        when(taskRepository.findAll()).thenReturn(List.of(task1, task2));
+        when(taskRepository.findAllByDeletedFalse()).thenReturn(List.of(task1, task2));
 
         // Act
         byte[] result = taskExportService.exportAllTasks();
@@ -68,7 +68,7 @@ class TaskExportServiceTest {
         // La descripción con coma debe escaparse
         assertThat(csv).contains("2,Tarea 2,\"Descripción, con coma\",IN_PROGRESS,importante,");
 
-        verify(taskRepository).findAll();
+        verify(taskRepository).findAllByDeletedFalse();
     }
 
     @Test
@@ -99,6 +99,20 @@ class TaskExportServiceTest {
     }
 
     @Test
+    void exportTaskById_WhenDeleted_ShouldThrowRuntimeException() {
+        // Arrange
+        Task deleted = new Task("Borrada", "Descripción", TaskStatus.TODO);
+        deleted.setId(7L);
+        deleted.setDeleted(true);
+        when(taskRepository.findById(7L)).thenReturn(java.util.Optional.of(deleted));
+
+        // Act & Assert
+        assertThatThrownBy(() -> taskExportService.exportTaskById(7L))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessage("Tarea no encontrada con ID: 7");
+    }
+
+    @Test
     void exportTasksByStatus_ShouldReturnCsvWithFilteredTasks() {
         // Arrange
         when(taskRepository.findByStatusNative(TaskStatus.TODO.name()))
@@ -121,7 +135,7 @@ class TaskExportServiceTest {
         taskConEspeciales.setTags(new HashSet<>());
         taskConEspeciales.setDueDate(LocalDate.of(2024, 1, 15));
 
-        when(taskRepository.findAll()).thenReturn(List.of(taskConEspeciales));
+        when(taskRepository.findAllByDeletedFalse()).thenReturn(List.of(taskConEspeciales));
 
         // Act
         byte[] result = taskExportService.exportAllTasks();
@@ -139,7 +153,7 @@ class TaskExportServiceTest {
         taskConNulos.setTags(new HashSet<>());
         taskConNulos.setDueDate(LocalDate.of(2024, 2, 28));
 
-        when(taskRepository.findAll()).thenReturn(List.of(taskConNulos));
+        when(taskRepository.findAllByDeletedFalse()).thenReturn(List.of(taskConNulos));
 
         // Act
         byte[] result = taskExportService.exportAllTasks();
@@ -158,7 +172,7 @@ class TaskExportServiceTest {
         tareaSimple.setTags(new HashSet<>());
         tareaSimple.setDueDate(LocalDate.of(2024, 3, 1));
 
-        when(taskRepository.findAll()).thenReturn(List.of(tareaSimple));
+        when(taskRepository.findAllByDeletedFalse()).thenReturn(List.of(tareaSimple));
 
         // Act
         byte[] result = taskExportService.exportAllTasks();

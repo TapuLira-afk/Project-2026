@@ -15,6 +15,7 @@ CREATE TABLE task (
     status status_task NOT NULL,
     version BIGINT,
     position INTEGER,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE,
     due_date DATE
 );
 

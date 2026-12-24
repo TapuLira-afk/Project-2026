@@ -22,12 +22,13 @@ public class TaskExportService implements TaskExportUseCase {
     }
 
     public byte[] exportAllTasks() {
-        List<Task> tasks = taskRepository.findAll();
+        List<Task> tasks = taskRepository.findAllByDeletedFalse();
         return generateCsv(tasks);
     }
 
     public byte[] exportTaskById(Long id) {
         Task task = taskRepository.findById(id)
+                .filter(candidate -> !candidate.isDeleted())
                 .orElseThrow(() -> new RuntimeException("Tarea no encontrada con ID: " + id));
         return generateCsv(List.of(task));
     }

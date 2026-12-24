@@ -15,11 +15,19 @@ describe('TaskManagementService (Integration)', () => {
     createTask: ReturnType<typeof vi.fn>;
     updateTask: ReturnType<typeof vi.fn>;
     deleteTask: ReturnType<typeof vi.fn>;
+    restoreTask: ReturnType<typeof vi.fn>;
     getTasks: ReturnType<typeof vi.fn>;
     reorderTasks: ReturnType<typeof vi.fn>;
   };
   let mockToastApi: {
     show: ReturnType<typeof vi.fn>;
+  };
+  let mockHistoryApi: {
+    getAllHistory: ReturnType<typeof vi.fn>;
+    createHistory: ReturnType<typeof vi.fn>;
+    deleteHistory: ReturnType<typeof vi.fn>;
+    deleteHistoryForTask: ReturnType<typeof vi.fn>;
+    deleteAllHistory: ReturnType<typeof vi.fn>;
   };
 
   const task1: Task = { id: 1, title: 'Task 1', description: 'Desc 1', status: 'To Do' };
@@ -32,6 +40,7 @@ describe('TaskManagementService (Integration)', () => {
       createTask: vi.fn(),
       updateTask: vi.fn(),
       deleteTask: vi.fn(),
+      restoreTask: vi.fn(),
       getTasks: vi.fn(),
       reorderTasks: vi.fn(),
     };
@@ -40,20 +49,20 @@ describe('TaskManagementService (Integration)', () => {
       show: vi.fn(),
     };
 
+    mockHistoryApi = {
+      getAllHistory: vi.fn().mockReturnValue(of([])),
+      createHistory: vi.fn().mockReturnValue(of({})),
+      deleteHistory: vi.fn().mockReturnValue(of(null)),
+      deleteHistoryForTask: vi.fn().mockReturnValue(of(null)),
+      deleteAllHistory: vi.fn().mockReturnValue(of(null)),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         TaskManagementService,
         { provide: TASK_API, useValue: mockTaskApi },
         { provide: TOAST_API, useValue: mockToastApi },
-        {
-          provide: HISTORY_API, useValue: {
-            getAllHistory: vi.fn().mockReturnValue(of([])),
-            createHistory: vi.fn().mockReturnValue(of({})),
-            deleteHistory: vi.fn().mockReturnValue(of(null)),
-            deleteHistoryForTask: vi.fn().mockReturnValue(of(null)),
-            deleteAllHistory: vi.fn().mockReturnValue(of(null)),
-          }
-        }
+        { provide: HISTORY_API, useValue: mockHistoryApi },
       ],
     });
 
@@ -303,6 +312,39 @@ describe('TaskManagementService (Integration)', () => {
       const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
       expect(toastArg.classname).toContain('bg-danger');
       expect(toastArg.body).toContain('eliminar la tarea');
+    });
+
+    // ─── F1: deshacer borrado ───
+    it('should offer an undo action in the delete toast (F1)', () => {
+      mockTaskApi.deleteTask.mockReturnValue(of(void 0));
+
+      service.deleteTask(task1);
+
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+      expect(toastArg.action).toBeDefined();
+      expect(toastArg.action?.label).toBe('Deshacer');
+      expect(toastArg.delay).toBe(8000);
+    });
+
+    it('should restore the task and record history when the undo action runs (F1)', () => {
+      mockTaskApi.deleteTask.mockReturnValue(of(void 0));
+      const restored: Task = { ...task1, tag: [], version: 1 };
+      mockTaskApi.restoreTask.mockReturnValue(of(restored));
+
+      service.deleteTask(task1);
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+
+      toastArg.action?.run();
+
+      expect(mockTaskApi.restoreTask).toHaveBeenCalledWith(task1.id);
+      expect(service.istasks()).toHaveLength(3);
+      expect(service.istasks()).toContainEqual(expect.objectContaining({ id: task1.id }));
+
+      const restoredCall = mockHistoryApi.createHistory.mock.calls
+        .map(call => call[0] as TaskHistory)
+        .find(history => history.action === HISTORY_ACTIONS.RESTORED);
+      expect(restoredCall).toBeDefined();
+      expect(restoredCall?.values.id).toBe(task1.id);
     });
   });
 

@@ -13,11 +13,13 @@ CREATE TABLE IF NOT EXISTS task (
     status status_task NOT NULL,
     version BIGINT,
     position INTEGER,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE,
     due_date DATE
 );
 
 -- Migración idempotente para bases de datos ya existentes
 ALTER TABLE task ADD COLUMN IF NOT EXISTS position INTEGER;
+ALTER TABLE task ADD COLUMN IF NOT EXISTS deleted BOOLEAN NOT NULL DEFAULT FALSE;
 
 CREATE TABLE tag (
     id BIGSERIAL PRIMARY KEY,

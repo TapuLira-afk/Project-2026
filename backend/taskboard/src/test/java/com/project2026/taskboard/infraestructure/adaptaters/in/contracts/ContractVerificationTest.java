@@ -152,6 +152,13 @@ public class ContractVerificationTest {
                 }
 
                 @Override
+                public Task restoreTask(Long id) {
+                    Task existing = repository.findById(id).orElseThrow();
+                    existing.setDeleted(false);
+                    return repository.save(existing);
+                }
+
+                @Override
                 public List<Task> reorder(List<Task> tasks) {
                     List<Task> saved = new java.util.ArrayList<>();
                     tasks.forEach(item -> repository.findById(item.getId()).ifPresent(existing -> {

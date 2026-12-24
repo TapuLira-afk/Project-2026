@@ -55,6 +55,14 @@ public class Task {
     @Column(name = "due_date", columnDefinition = "DATE")
     private LocalDate dueDate;
 
+    /**
+     * Borrado suave: la tarea se conserva en la BD (con su id, versión e
+     * historial) pero queda oculta de todas las lecturas hasta que se
+     * restaura (POST /api/tasks/{id}/restore).
+     */
+    @Column(name = "deleted", nullable = false)
+    private boolean deleted = false;
+
     public Task(String title, String description, TaskStatus status) {
         this.title = title;
         this.description = description;

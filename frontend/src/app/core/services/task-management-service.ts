@@ -200,8 +200,8 @@ export class TaskManagementService {
 
   deleteTask(task: Task) {
     this.taskService.deleteTask(task).subscribe({
-      next: (response) => {
-        console.log('Tarea eliminada del backend', response);
+      next: () => {
+        console.log('Tarea eliminada del backend (borrado suave)');
         this.istasks.update(tasks => tasks.filter(t => t.id !== task.id));
 
         const msg = TOAST_MESSAGES.DELETE_TASK;
@@ -210,17 +210,57 @@ export class TaskManagementService {
           body: msg.bodyTemplate(task),
           delay: msg.delay,
           classname: msg.classname,
-          icon: msg.icon
+          icon: msg.icon,
+          action: {
+            label: 'Deshacer',
+            run: () => this.restoreDeletedTask(task),
+          },
         };
         this.toastService.show(toast_msg);
 
-        const history = this.historyMS.historyBuilder(response, HISTORY_ACTIONS.DELETED);
+        // El borrado suave devuelve 204 sin cuerpo: el historial se construye
+        // con la tarea local para no perder la entrada «Deleted».
+        const history = this.historyMS.historyBuilder(task, HISTORY_ACTIONS.DELETED);
 
         this.historyMS.addHistory(history);
       },
       error: err => {
         console.error('Error al eliminar tarea', err);
         this.showErrorToast(TOAST_MESSAGES.DELETE_TASK_ERROR);
+      }
+    });
+  }
+
+  restoreDeletedTask(task: Task) {
+    this.taskService.restoreTask(task.id!).subscribe({
+      next: (response) => {
+        const normalized = this.normalizeTasks([response])[0];
+        console.log('Tarea restaurada', normalized);
+
+        this.istasks.update(tasks => {
+          if (tasks.some(t => t.id === normalized.id)) {
+            return tasks; // ya presente: no duplicar
+          }
+          return [...tasks, normalized].sort(
+            (a, b) => (a.position ?? 0) - (b.position ?? 0)
+          );
+        });
+
+        const history = this.historyMS.historyBuilder(normalized, HISTORY_ACTIONS.RESTORED);
+        this.historyMS.addHistory(history);
+
+        const msg = TOAST_MESSAGES.RESTORE_TASK;
+        this.toastService.show({
+          header: msg.header,
+          body: msg.bodyTemplate(normalized),
+          delay: msg.delay,
+          classname: msg.classname,
+          icon: msg.icon,
+        });
+      },
+      error: err => {
+        console.error('Error al restaurar tarea', err);
+        this.showErrorToast(TOAST_MESSAGES.RESTORE_TASK_ERROR);
       }
     });
   }

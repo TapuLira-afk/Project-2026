@@ -340,6 +340,43 @@ class TaskControllerTest {
                                 .andExpect(jsonPath("$.error").value("Resource not found"));
         }
 
+        // ---------- RESTORE (F1: deshacer borrado) ----------
+        @Test
+        void restoreTask_WhenExists_ShouldReturn200WithTask() throws Exception {
+                Long taskId = 1L;
+                Task task = new Task("Title", "Desc", TaskStatus.TODO);
+                task.setId(taskId);
+                task.setVersion(2);
+                TaskResponseDTO responseDTO = TaskTestFactory.getTasksDto().get(0);
+
+                when(taskService.restoreTask(taskId)).thenReturn(task);
+                when(taskMapper.toDTO(task)).thenReturn(responseDTO);
+
+                String expectedJson = objectMapper.writeValueAsString(responseDTO);
+
+                mockMvc.perform(post(TestConstants.PATH_HTTP_TASK_BAR + taskId + "/restore"))
+                                .andExpect(status().isOk())
+                                .andExpect(content().json(expectedJson));
+
+                verify(taskService).restoreTask(taskId);
+                verify(taskMapper).toDTO(task);
+        }
+
+        @Test
+        void restoreTask_WhenNotFound_ShouldReturn404() throws Exception {
+                Long taskId = 99L;
+                doThrow(new EntityNotFoundException("Task not found"))
+                                .when(taskService).restoreTask(taskId);
+
+                mockMvc.perform(post(TestConstants.PATH_HTTP_TASK_BAR + taskId + "/restore"))
+                                .andExpect(status().isNotFound())
+                                .andExpect(jsonPath("$.status").value(404))
+                                .andExpect(jsonPath("$.error").value("Resource not found"));
+
+                verify(taskService).restoreTask(taskId);
+                verifyNoInteractions(taskMapper);
+        }
+
         // ---------- REORDER ----------
         @Test
         void reorderTasks_WhenValid_ShouldReturn200() throws Exception {

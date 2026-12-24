@@ -47,12 +47,28 @@ public class TaskServiceImpl implements TaskUseCase {
 
     @Override
     public Task getTaskById(Long id) {
-        return taskRepository.findById(id).orElse(null);
+        Task task = taskRepository.findById(id).orElse(null);
+        if (task != null && task.isDeleted()) {
+            return null;
+        }
+        return task;
     }
 
     @Override
     public List<Task> getAllTasks() {
-        return taskRepository.findAll(Sort.by("position"));
+        return taskRepository.findAllByDeletedFalse(Sort.by("position"));
+    }
+
+    @Override
+    public Task restoreTask(Long id) {
+        Task existing = taskRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Task not found"));
+
+        if (existing.isDeleted()) {
+            existing.setDeleted(false);
+            return taskRepository.save(existing);
+        }
+        return existing;
     }
 
     @Override
@@ -99,7 +115,10 @@ public class TaskServiceImpl implements TaskUseCase {
                     "ETag does not match. Current version: " + existing.getVersion());
         }
 
-        taskRepository.delete(existing);
+        // Borrado suave: la tarea se conserva (id, versión e historial) para
+        // poder restaurarla desde el toast «Deshacer».
+        existing.setDeleted(true);
+        taskRepository.save(existing);
     }
 
     @Override

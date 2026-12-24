@@ -10,6 +10,13 @@
         </div>
         <hr class="my-2 opacity-50">
         <div class="mb-1">{{ toast.body }}</div>
+        @if (toast.action) {
+        <div class="d-flex justify-content-end">
+            <button type="button" class="btn btn-sm btn-light fw-bold" (click)="toast.action.run()">
+                {{ toast.action.label }}
+            </button>
+        </div>
+        }
     </ngb-toast>
     }
 </div>

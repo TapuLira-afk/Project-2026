@@ -3,6 +3,7 @@ package com.project2026.taskboard.infraestructure.repositories;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -28,6 +29,11 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     @Query("SELECT DISTINCT t FROM Task t LEFT JOIN FETCH t.tags")
     List<Task> findAllWithTags();
 
-    @Query(value = "SELECT * FROM task WHERE status::text = :status", nativeQuery = true)
+    // --- Borrado suave: solo tareas no borradas ---
+    List<Task> findAllByDeletedFalse(Sort sort);
+
+    List<Task> findAllByDeletedFalse();
+
+    @Query(value = "SELECT * FROM task WHERE status::text = :status AND deleted = false", nativeQuery = true)
     List<Task> findByStatusNative(@Param("status") String status);
 }

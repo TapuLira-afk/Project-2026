@@ -46,18 +46,18 @@ class TaskServiceImplTest {
         @Test
         void findAll_ShouldReturnList() {
                 List<Task> listTasks = TaskTestFactory.getTasks();
-                when(taskRepository.findAll(any(Sort.class))).thenReturn(listTasks);
+                when(taskRepository.findAllByDeletedFalse(any(Sort.class))).thenReturn(listTasks);
                 List<Task> result = taskService.getAllTasks();
                 assertNotNull(result);
                 assertEquals(3, result.size());
-                verify(taskRepository, times(1)).findAll(any(Sort.class));
+                verify(taskRepository, times(1)).findAllByDeletedFalse(any(Sort.class));
         }
 
         @Test
         void findAll_ShouldThrowException_WhenRepositoryFails() {
-                when(taskRepository.findAll(any(Sort.class))).thenThrow(RuntimeException.class);
+                when(taskRepository.findAllByDeletedFalse(any(Sort.class))).thenThrow(RuntimeException.class);
                 assertThrows(RuntimeException.class, () -> taskService.getAllTasks());
-                verify(taskRepository, times(1)).findAll(any(Sort.class));
+                verify(taskRepository, times(1)).findAllByDeletedFalse(any(Sort.class));
         }
 
         @Test
@@ -151,7 +151,7 @@ class TaskServiceImplTest {
         }
 
         @Test
-        void delete_WhenEtagMatches_ShouldDelete() {
+        void delete_WhenEtagMatches_ShouldMarkAsDeletedAndSave() {
                 Long id = 1L;
                 Task existing = new Task("Title", "Desc", TaskStatus.TODO);
                 existing.setId(id);
@@ -161,7 +161,9 @@ class TaskServiceImplTest {
                 when(taskRepository.findById(id)).thenReturn(Optional.of(existing));
 
                 assertDoesNotThrow(() -> taskService.deleteTask(id, ifMatch));
-                verify(taskRepository).delete(existing);
+                assertTrue(existing.isDeleted(), "El borrado debe marcar la tarea como borrada");
+                verify(taskRepository).save(existing);
+                verify(taskRepository, never()).delete(any());
         }
 
         @Test
@@ -180,6 +182,7 @@ class TaskServiceImplTest {
                 assertEquals(HttpStatus.PRECONDITION_FAILED, exception.getStatusCode());
                 assertTrue(exception.getReason().contains("Current version: 1"));
                 verify(taskRepository, never()).delete(any());
+                verify(taskRepository, never()).save(any());
         }
 
         @Test
@@ -189,10 +192,11 @@ class TaskServiceImplTest {
                 assertThrows(EntityNotFoundException.class,
                                 () -> taskService.deleteTask(id, "\"1\""));
                 verify(taskRepository, never()).delete(any());
+                verify(taskRepository, never()).save(any());
         }
 
         @Test
-        void delete_WhenIfMatchIsStar_ShouldDelete() {
+        void delete_WhenIfMatchIsStar_ShouldMarkAsDeletedAndSave() {
                 Long id = 1L;
                 Task existing = new Task("Title", "Desc", TaskStatus.TODO);
                 existing.setId(id);
@@ -201,7 +205,66 @@ class TaskServiceImplTest {
                 when(taskRepository.findById(id)).thenReturn(Optional.of(existing));
 
                 assertDoesNotThrow(() -> taskService.deleteTask(id, "*"));
-                verify(taskRepository).delete(existing);
+                assertTrue(existing.isDeleted());
+                verify(taskRepository).save(existing);
+                verify(taskRepository, never()).delete(any());
+        }
+
+        // ========== BORRADO SUAVE (F1: deshacer borrado) ==========
+
+        @Test
+        void restore_WhenDeleted_ShouldReactivateAndReturn() {
+                Long id = 1L;
+                Task deleted = new Task("Title", "Desc", TaskStatus.TODO);
+                deleted.setId(id);
+                deleted.setVersion(1);
+                deleted.setDeleted(true);
+
+                when(taskRepository.findById(id)).thenReturn(Optional.of(deleted));
+                when(taskRepository.save(any(Task.class))).thenAnswer(inv -> inv.getArgument(0));
+
+                Task result = taskService.restoreTask(id);
+
+                assertNotNull(result);
+                assertFalse(result.isDeleted(), "La tarea restaurada no debe seguir borrada");
+                verify(taskRepository).save(deleted);
+        }
+
+        @Test
+        void restore_WhenTaskNotFound_ShouldThrowEntityNotFoundException() {
+                Long id = 99L;
+                when(taskRepository.findById(id)).thenReturn(Optional.empty());
+
+                assertThrows(EntityNotFoundException.class, () -> taskService.restoreTask(id));
+                verify(taskRepository, never()).save(any());
+        }
+
+        @Test
+        void restore_WhenAlreadyActive_ShouldReturnWithoutSaving() {
+                Long id = 1L;
+                Task active = new Task("Title", "Desc", TaskStatus.TODO);
+                active.setId(id);
+                active.setVersion(1);
+
+                when(taskRepository.findById(id)).thenReturn(Optional.of(active));
+
+                Task result = taskService.restoreTask(id);
+
+                assertNotNull(result);
+                assertFalse(result.isDeleted());
+                verify(taskRepository, never()).save(any());
+        }
+
+        @Test
+        void getTaskById_WhenDeleted_ShouldReturnNull() {
+                Long id = 1L;
+                Task deleted = new Task("Title", "Desc", TaskStatus.TODO);
+                deleted.setId(id);
+                deleted.setDeleted(true);
+
+                when(taskRepository.findById(id)).thenReturn(Optional.of(deleted));
+
+                assertNull(taskService.getTaskById(id));
         }
 
         // ========== NUEVOS TESTS PARA CUBRIR 100% ==========
@@ -351,6 +414,7 @@ class TaskServiceImplTest {
                                 () -> taskService.deleteTask(id, "invalid"));
                 assertEquals(HttpStatus.PRECONDITION_FAILED, exception.getStatusCode());
                 verify(taskRepository, never()).delete(any());
+                verify(taskRepository, never()).save(any());
         }
 
         @Test
