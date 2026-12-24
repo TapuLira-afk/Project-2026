@@ -6,7 +6,11 @@ COPY package.json package-lock.json vite.config.mts ./
 RUN npm ci --ignore-scripts
 
 COPY . .
-RUN npm run build -- --configuration=production
+# Stack local: nginx sirve la app desde la raíz (baseHref /) y proxiea /api
+# al backend, así que se compila con la configuración development (apiUrl
+# relativa). La configuración production (URL absoluta de Render + baseHref
+# /Project-2026/) es solo para el despliegue en GitHub Pages.
+RUN npm run build -- --configuration=development
 
 FROM nginx:alpine
 
