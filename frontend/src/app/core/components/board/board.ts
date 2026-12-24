@@ -47,6 +47,14 @@ export class Board implements OnInit, AfterViewInit {
     this.taskMs.selectedTags().length > 0 || this.searchTerm().length > 0
   );
 
+  /** F14: resumen de resultados con singular/plural correcto («tarea» solo
+   *  cuando hay exactamente un resultado). */
+  protected readonly resultsSummary = computed(() => {
+    const shown = this.taskMs.filteredTasks().length;
+    const total = this.taskMs.istasks().length;
+    return `Mostrando ${shown} de ${total} ${shown === 1 ? 'tarea' : 'tareas'}`;
+  });
+
   @ViewChild('cardTasks', { static: true }) cardTasks!: ElementRef<HTMLDivElement>;
 
   bgColor!: string;
@@ -113,10 +121,7 @@ export class Board implements OnInit, AfterViewInit {
       MESSAGE_WARNING.icon
     ).subscribe((request: boolean) => {
       if (request) {
-        console.log('Eliminando...');
         this.taskMs.deleteTask(task);
-      } else {
-        console.log('Cancelado');
       }
     });
   }
@@ -191,6 +196,12 @@ export class Board implements OnInit, AfterViewInit {
 
   clearFilters() {
     this.taskMs.selectedTags.set([]);
+  }
+
+  /** F14: el botón «Limpiar» del contador borra búsqueda y etiquetas a la vez. */
+  clearAllFilters(): void {
+    this.clearSearch();
+    this.clearFilters();
   }
 
   removeTagFromTask(task: Task, tag: Tag): void {

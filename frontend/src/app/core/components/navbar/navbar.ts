@@ -1,4 +1,4 @@
-import { Component, computed, inject, Input, ViewChild } from '@angular/core';
+import { Component, computed, effect, inject, Input, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TaskManagementService } from '../../services/task-management-service';
 import { SIDEBAR_API, TAG_MANAGEMENT } from '../../../shared/tokens/tokens';
@@ -37,6 +37,24 @@ export class Navbar {
   filterOpen: boolean = false;
 
   search = new FormControl('');
+
+  private readonly cdr = inject(ChangeDetectorRef);
+  // F14: último término del servicio ya sincronizado con el input.
+  private lastSyncedTerm = '';
+
+  constructor() {
+    // F14: el input refleja el término del servicio (p. ej. cuando el tablero
+    // limpia la búsqueda con «Limpiar») sin pisar al usuario mientras escribe:
+    // solo se sincroniza cuando el término difiere del último sincronizado.
+    effect(() => {
+      const term = this.taskMs.searchTerm();
+      if (term !== this.lastSyncedTerm) {
+        this.lastSyncedTerm = term;
+        this.search.setValue(term);
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
   @ViewChild('filterButton', { read: NgbPopover }) filterPopover?: NgbPopover;
   // Getter público para el array de tags seleccionados

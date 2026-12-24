@@ -1,5 +1,6 @@
 // board.spec.ts
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { signal, CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import { of, throwError, Subject } from 'rxjs';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -794,6 +795,87 @@ describe('Board (Integration)', () => {
       subject.next({ ...mockTasks[0], id: 99 });
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('[data-testid="creating-indicator"]')).toBeNull();
+    });
+  });
+
+  // ─── F14: contador de resultados + botón «Limpiar» ───
+  describe('contador de resultados y limpiar (F14)', () => {
+    const bar = () => fixture.debugElement.query(By.css('[data-testid="filter-results-bar"]'));
+
+    it('no muestra el contador cuando no hay filtros activos', () => {
+      fixture.detectChanges();
+      expect(bar()).toBeNull();
+    });
+
+    it('muestra «Mostrando X de Y tareas» cuando hay búsqueda activa', () => {
+      // 'task' coincide con las 3 tareas (task1/task2/task3): plural.
+      component.taskMs.searchTasks('task');
+      fixture.detectChanges();
+
+      expect(bar()).toBeTruthy();
+      expect(bar()!.nativeElement.textContent).toContain('Mostrando 3 de 3 tareas');
+    });
+
+    it('usa el singular «tarea» cuando hay exactamente un resultado', () => {
+      component.taskMs.searchTasks('task2');
+      fixture.detectChanges();
+
+      const text = bar()!.nativeElement.textContent as string;
+      expect(text).toContain('Mostrando 1 de 3 tarea');
+      expect(text).not.toContain('tareas');
+    });
+
+    it('muestra el contador cuando hay etiquetas seleccionadas', () => {
+      component.taskMs.istasks.set([
+        { id: 1, description: 'd1', title: 't1', status: 'To Do', tag: [{ id: 1, name: 'frontend' } as any] },
+        { id: 2, description: 'd2', title: 't2', status: 'Done', tag: [{ id: 2, name: 'frontend' } as any] },
+      ]);
+      component.taskMs.selectedTags.set(['frontend']);
+      fixture.detectChanges();
+
+      expect(bar()).toBeTruthy();
+      expect(bar()!.nativeElement.textContent).toContain('Mostrando 2 de 2 tareas');
+    });
+
+    it('el contador es una región viva (role=status, aria-live=polite)', () => {
+      component.taskMs.searchTasks('task2');
+      fixture.detectChanges();
+
+      expect(bar()!.nativeElement.getAttribute('role')).toBe('status');
+      expect(bar()!.nativeElement.getAttribute('aria-live')).toBe('polite');
+    });
+
+    it('«Limpiar» borra búsqueda y etiquetas en un solo clic', () => {
+      component.taskMs.searchTasks('task2');
+      component.taskMs.selectedTags.set(['frontend']);
+      fixture.detectChanges();
+
+      const button = fixture.debugElement.query(By.css('[data-testid="clear-all-filters"]'));
+      expect(button).toBeTruthy();
+      button.triggerEventHandler('click', null);
+
+      expect(component.taskMs.searchTerm()).toBe('');
+      expect(component.taskMs.selectedTags()).toEqual([]);
+    });
+  });
+
+  // ─── F17: sin ruido de depuración en el flujo de borrado ───
+  describe('flujo de borrado sin console.log (F17)', () => {
+    it('no registra «Eliminando...» al confirmar el borrado', () => {
+      vi.mocked(console.log).mockClear();
+      component.onDeleteTask(mockTasks[0]);
+
+      const messages = vi.mocked(console.log).mock.calls.map(c => String(c[0]));
+      expect(messages).not.toContain('Eliminando...');
+    });
+
+    it('no registra «Cancelado» al cancelar el borrado', () => {
+      mockMessageModalApi.openMessageModal.mockReturnValue(of(false));
+      vi.mocked(console.log).mockClear();
+      component.onDeleteTask(mockTasks[0]);
+
+      const messages = vi.mocked(console.log).mock.calls.map(c => String(c[0]));
+      expect(messages).not.toContain('Cancelado');
     });
   });
 });

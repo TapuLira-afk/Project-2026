@@ -26,6 +26,7 @@ describe('PageCharts (Integration)', () => {
     loadTasks: ReturnType<typeof vi.fn>;
     searchTasks: ReturnType<typeof vi.fn>;
     selectedTags: ReturnType<typeof signal<string[]>>;
+    searchTerm: ReturnType<typeof signal<string>>;
     filteredTasks: ReturnType<typeof signal<Task[]>>;
     updateTask: ReturnType<typeof vi.fn>;
     deleteTask: ReturnType<typeof vi.fn>;
@@ -90,6 +91,7 @@ describe('PageCharts (Integration)', () => {
       loadTasks: vi.fn(),
       searchTasks: vi.fn(),
       selectedTags: signal<string[]>([]),
+      searchTerm: signal<string>(''),
       filteredTasks: signal<Task[]>([]),
       updateTask: vi.fn(),
       deleteTask: vi.fn(),

@@ -10,6 +10,21 @@
     </div>
     }
 
+    <!-- F14: contador de resultados + limpieza rápida con filtros activos.
+         Se muestra sobre cualquier rama (tablero o sin resultados): cuando el
+         filtro no deja ninguna tarea es cuando más hace falta «Limpiar». -->
+    @if (hasActiveFilters()) {
+    <div data-testid="filter-results-bar"
+        class="d-flex align-items-center justify-content-between gap-2 flex-wrap mt-2 px-1" role="status"
+        aria-live="polite">
+        <span class="text-muted small">{{ resultsSummary() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-testid="clear-all-filters"
+            (click)="clearAllFilters()">
+            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Limpiar
+        </button>
+    </div>
+    }
+
     <!-- ======================================================= -->
     <!-- 0. ESQUELETO MIENTRAS CARGA LA LISTA INICIAL (F9)      -->
     <!--    Evita el parpadeo del aviso «¡Bienvenido!» antes    -->

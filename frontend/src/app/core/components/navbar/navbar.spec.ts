@@ -22,6 +22,7 @@ describe('Navbar (Integration)', () => {
     istasks: ReturnType<typeof signal<Task[]>>;
     searchTasks: ReturnType<typeof vi.fn>;
     selectedTags: ReturnType<typeof signal<string[]>>;
+    searchTerm: ReturnType<typeof signal<string>>;
   };
   let mockHistoryMS: {
     searchTasks: ReturnType<typeof vi.fn>;
@@ -40,6 +41,7 @@ describe('Navbar (Integration)', () => {
       istasks: signal<Task[]>([]),
       searchTasks: vi.fn(),
       selectedTags: signal<string[]>([]),
+      searchTerm: signal<string>(''),
     };
 
     mockHistoryMS = {
@@ -268,6 +270,43 @@ describe('Navbar (Integration)', () => {
       fixture.detectChanges();
       const badge = fixture.debugElement.query(By.css('.bg-danger'));
       expect(badge).toBeTruthy();
+    });
+  });
+
+  // ─── F14: el input de búsqueda se sincroniza con el servicio ───
+  describe('sincronización del input de búsqueda (F14)', () => {
+    it('vacía el input cuando el servicio limpia el término (botón «Limpiar» del tablero)', async () => {
+      // El término del servicio pasa a tener valor (búsqueda enviada); el
+      // input debe reflejarlo. signal.set('') posterior sí notifica porque
+      // hay un delta real que sincronizar.
+      mockTaskMs.searchTerm.set('abc');
+      fixture.detectChanges();
+      expect(component.search.value).toBe('abc');
+
+      // El botón «Limpiar» del tablero vacía el término del servicio.
+      mockTaskMs.searchTerm.set('');
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component.search.value).toBe('');
+    });
+
+    it('no pisa el input mientras el usuario escribe (el término no ha cambiado)', async () => {
+      // Término sincronizado desde el servicio (búsqueda ya enviada).
+      mockTaskMs.searchTerm.set('react');
+      fixture.detectChanges();
+      expect(component.search.value).toBe('react');
+
+      // El usuario sigue escribiendo por evento DOM: el término del servicio
+      // no ha cambiado, la sincronización no debe pisar lo escrito.
+      const input = fixture.debugElement.query(By.css('#searchInput')).nativeElement as HTMLInputElement;
+      input.value = 'react + más';
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component.search.value).toBe('react + más');
+      expect(input.value).toBe('react + más');
     });
   });
 });
