@@ -552,6 +552,98 @@ describe('TaskManagementService (Integration)', () => {
     });
   });
 
+  // ─────────────── F11: errores específicos y «Reintentar» ───────────────
+  describe('F11 errores específicos y acción Reintentar', () => {
+    const lastToast = () =>
+      mockToastApi.show.mock.calls[mockToastApi.show.mock.calls.length - 1][0] as ToastInfo;
+
+    /** Simula el HttpErrorResponse que emite Angular (status + cuerpo ApiError). */
+    const httpError = (status: number, body?: unknown) => ({ status, error: body });
+
+    it('fallo de red: indica la falta de conexión y ofrece Reintentar con el mismo payload', () => {
+      const newTask: Task = { ...task1 };
+      mockTaskApi.createTask.mockReturnValue(throwError(() => new Error('Fail')));
+
+      service.createTask(newTask);
+
+      const toast = lastToast();
+      expect(toast.body).toContain('no hay conexión');
+      expect(toast.action?.label).toBe('Reintentar');
+      toast.action!.run();
+      expect(mockTaskApi.createTask).toHaveBeenCalledTimes(2);
+      expect(mockTaskApi.createTask).toHaveBeenLastCalledWith(newTask);
+    });
+
+    it('400 con fieldErrors: indica la causa concreta e incluye el detalle del backend', () => {
+      mockTaskApi.createTask.mockReturnValue(throwError(() =>
+        httpError(400, {
+          status: 400,
+          error: 'Validation failed',
+          fieldErrors: { title: 'El título no puede superar 20 caracteres.' },
+        })));
+
+      service.createTask({ ...task1 });
+
+      const toast = lastToast();
+      expect(toast.body).toContain('los datos enviados no son válidos');
+      expect(toast.body).toContain('no puede superar 20 caracteres');
+    });
+
+    it('412: indica que la tarea fue modificada por otro usuario', () => {
+      mockTaskApi.updateTask.mockReturnValue(throwError(() =>
+        httpError(412, { status: 412, error: 'The resource was modified by another user.' })));
+
+      service.updateTask({ ...task1, title: 'X' });
+
+      expect(lastToast().body).toContain('modificada por otro usuario');
+    });
+
+    it('500: indica el fallo del servidor y su código', () => {
+      mockTaskApi.getTasks.mockReturnValue(throwError(() =>
+        httpError(500, { status: 500, error: 'Internal Server Error' })));
+
+      service.loadTasks();
+
+      const toast = lastToast();
+      expect(toast.body).toContain('el servidor ha fallado');
+      expect(toast.body).toContain('(500)');
+    });
+
+    it('reintentar un movimiento reenvía el mismo plan', () => {
+      const items = [{ id: 1, position: 5, status: 'Done' }];
+      mockTaskApi.reorderTasks.mockReturnValue(throwError(() => new Error('x')));
+
+      service.reorderTasks(items);
+      lastToast().action!.run();
+
+      expect(mockTaskApi.reorderTasks).toHaveBeenCalledTimes(2);
+      expect(mockTaskApi.reorderTasks).toHaveBeenLastCalledWith(items);
+    });
+
+    it('reintentar la carga inicial vuelve a pedir la lista', () => {
+      mockTaskApi.getTasks.mockReturnValue(throwError(() => new Error('x')));
+
+      service.loadTasks();
+      lastToast().action!.run();
+
+      expect(mockTaskApi.getTasks).toHaveBeenCalledTimes(2);
+    });
+
+    it('actualizar, eliminar y restaurar también ofrecen Reintentar', () => {
+      mockTaskApi.updateTask.mockReturnValue(throwError(() => new Error('x')));
+      service.updateTask({ ...task1 });
+      expect(lastToast().action?.label).toBe('Reintentar');
+
+      mockTaskApi.deleteTask.mockReturnValue(throwError(() => new Error('x')));
+      service.deleteTask(task1);
+      expect(lastToast().action?.label).toBe('Reintentar');
+
+      mockTaskApi.restoreTask.mockReturnValue(throwError(() => new Error('x')));
+      service.restoreDeletedTask(task1);
+      expect(lastToast().action?.label).toBe('Reintentar');
+    });
+  });
+
   // ─────────────── normalizeTasks (público) ───────────────
   describe('normalizeTasks', () => {
     it('should convert undefined/null tag to empty array and remove null/undefined items', () => {

@@ -17,6 +17,57 @@ export const MESSAGE_WARNING = {
 
 export const COLUMN_HEADER_COLOR = ['--color-to-do', '--color-in-progress', '--color-done'];
 export const SEARCH_TYPE = ['task', 'history'];
+
+/**
+ * F11: construye el mensaje de error concreto según el fallo recibido
+ * (HttpErrorResponse de Angular o error de red), en vez del genérico
+ * «Inténtalo de nuevo». `operation` describe la acción en infinitivo
+ * (p. ej. «crear la tarea») y se conserva en el mensaje para mantener
+ * el contexto.
+ */
+export function buildErrorToastBody(err: unknown, operation: string): string {
+    const prefix = `No se ha podido ${operation}`;
+    const asRecord = (err ?? {}) as Record<string, unknown>;
+    const body = asRecord['error'] as Record<string, unknown> | undefined;
+    const status = typeof asRecord['status'] === 'number'
+        ? asRecord['status']
+        : typeof body?.['status'] === 'number' ? body['status'] : undefined;
+
+    // Sin status HTTP: fallo de red o de conexión (TypeError de fetch, etc.).
+    if (status === undefined || status === 0) {
+        return `${prefix}: no hay conexión con el servidor. Comprueba tu red e inténtalo de nuevo.`;
+    }
+
+    // 400/422 con errores de validación por campo: mostrar el detalle del backend.
+    const fieldErrors = body?.['fieldErrors'] as Record<string, string> | undefined;
+    if ((status === 400 || status === 422) && fieldErrors && Object.keys(fieldErrors).length > 0) {
+        const detalle = Object.entries(fieldErrors)
+            .map(([campo, mensaje]) => `${campo}: ${mensaje}`)
+            .join('; ');
+        return `${prefix}: los datos enviados no son válidos (${detalle}).`;
+    }
+
+    switch (status) {
+        case 400:
+        case 422:
+            return `${prefix}: los datos enviados no son válidos.`;
+        case 401:
+            return `${prefix}: no has iniciado sesión correctamente.`;
+        case 403:
+            return `${prefix}: no tienes permisos para hacer esto.`;
+        case 404:
+            return `${prefix}: el recurso ya no existe.`;
+        case 409:
+            return `${prefix}: hay un conflicto con otro elemento.`;
+        case 412:
+            return `${prefix}: la información fue modificada por otro usuario. Actualiza la vista e inténtalo de nuevo.`;
+        default:
+            if (status >= 500) {
+                return `${prefix}: el servidor ha fallado (${status}). Inténtalo más tarde.`;
+            }
+            return `${prefix}. Inténtalo de nuevo.`;
+    }
+}
 export const TOAST_MESSAGES = {
     DELETE_TASKS: {
         header: 'Tareas Eliminadas',
@@ -49,8 +100,7 @@ export const TOAST_MESSAGES = {
     },
     RESTORE_TASK_ERROR: {
         header: 'Error',
-        bodyTemplate: () => 'No se ha podido restaurar la tarea. Inténtalo de nuevo.',
-        delay: 3000,
+        delay: 8000, // F11: tiempo para leer la causa y usar «Reintentar»
         classname: 'bg-danger bg-gradient text-white',
         icon: 'bi bi-exclamation-triangle'
     },
@@ -88,36 +138,31 @@ export const TOAST_MESSAGES = {
     },
     CREATE_TASK_ERROR: {
         header: 'Error',
-        bodyTemplate: () => 'No se ha podido crear la tarea. Inténtalo de nuevo.',
-        delay: 3000,
+        delay: 8000, // F11: tiempo para leer la causa y usar «Reintentar»
         classname: 'bg-danger bg-gradient text-white',
         icon: 'bi bi-exclamation-triangle'
     },
     UPDATE_TASK_ERROR: {
         header: 'Error',
-        bodyTemplate: () => 'No se ha podido actualizar la tarea. Inténtalo de nuevo.',
-        delay: 3000,
+        delay: 8000, // F11: tiempo para leer la causa y usar «Reintentar»
         classname: 'bg-danger bg-gradient text-white',
         icon: 'bi bi-exclamation-triangle'
     },
     DELETE_TASK_ERROR: {
         header: 'Error',
-        bodyTemplate: () => 'No se ha podido eliminar la tarea. Inténtalo de nuevo.',
-        delay: 3000,
+        delay: 8000, // F11: tiempo para leer la causa y usar «Reintentar»
         classname: 'bg-danger bg-gradient text-white',
         icon: 'bi bi-exclamation-triangle'
     },
     LOAD_TASKS_ERROR: {
         header: 'Error',
-        bodyTemplate: () => 'No se han podido cargar las tareas. Inténtalo de nuevo.',
-        delay: 3000,
+        delay: 8000, // F11: tiempo para leer la causa y usar «Reintentar»
         classname: 'bg-danger bg-gradient text-white',
         icon: 'bi bi-exclamation-triangle'
     },
     REORDER_TASKS_ERROR: {
         header: 'Error',
-        bodyTemplate: () => 'No se han podido mover las tareas. Inténtalo de nuevo.',
-        delay: 3000,
+        delay: 8000, // F11: tiempo para leer la causa y usar «Reintentar»
         classname: 'bg-danger bg-gradient text-white',
         icon: 'bi bi-exclamation-triangle'
     }

@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Task, ReorderItem } from '../models/task';
 import { TASK_API, TOAST_API } from '../../shared/tokens/tokens';
-import { HISTORY_ACTIONS, TASK_STATUSES, TOAST_MESSAGES } from '../../shared/constants/constants';
+import { HISTORY_ACTIONS, TASK_STATUSES, TOAST_MESSAGES, buildErrorToastBody } from '../../shared/constants/constants';
 import { ToastInfo } from '../models/toast-info';
 import { HistoryManagementService } from './history-management-service';
 
@@ -122,18 +122,29 @@ export class TaskManagementService {
       error: (err) => {
         this.creatingTask.set(false);
         console.error('Error al crear tarea', err);
-        this.showErrorToast(TOAST_MESSAGES.CREATE_TASK_ERROR);
+        this.showErrorToast(TOAST_MESSAGES.CREATE_TASK_ERROR, 'crear la tarea', err, () => this.createTask(task));
       },
     });
   }
 
-  private showErrorToast(msg: { header: string; bodyTemplate: (...args: any[]) => string; delay: number; classname: string; icon: string }): void {
+  /**
+   * F11: muestra un toast de error con la causa concreta (buildErrorToastBody)
+   * y una acción «Reintentar» que repite la operación original con el mismo
+   * payload. El delay lo da la constante (8 s) para poder leer y reaccionar.
+   */
+  private showErrorToast(
+    msg: { header: string; delay: number; classname: string; icon: string },
+    operation: string,
+    err: unknown,
+    retry: () => void
+  ): void {
     const toast_msg: ToastInfo = {
       header: msg.header,
-      body: msg.bodyTemplate(),
+      body: buildErrorToastBody(err, operation),
       delay: msg.delay,
       classname: msg.classname,
-      icon: msg.icon
+      icon: msg.icon,
+      action: { label: 'Reintentar', run: retry },
     };
     this.toastService.show(toast_msg);
   }
@@ -188,7 +199,7 @@ export class TaskManagementService {
       error: err => {
         this.clearPending([task.id]);
         console.error('Error al actualizar tarea', err);
-        this.showErrorToast(TOAST_MESSAGES.UPDATE_TASK_ERROR);
+        this.showErrorToast(TOAST_MESSAGES.UPDATE_TASK_ERROR, 'actualizar la tarea', err, () => this.updateTask(task, options));
       }
     });
   }
@@ -242,7 +253,7 @@ export class TaskManagementService {
       error: err => {
         this.clearPending(pendingIds);
         console.error('Error al mover las tareas', err);
-        this.showErrorToast(TOAST_MESSAGES.REORDER_TASKS_ERROR);
+        this.showErrorToast(TOAST_MESSAGES.REORDER_TASKS_ERROR, 'mover las tareas', err, () => this.reorderTasks(items, movedTask));
       }
     });
   }
@@ -275,7 +286,7 @@ export class TaskManagementService {
       },
       error: err => {
         console.error('Error al eliminar tarea', err);
-        this.showErrorToast(TOAST_MESSAGES.DELETE_TASK_ERROR);
+        this.showErrorToast(TOAST_MESSAGES.DELETE_TASK_ERROR, 'eliminar la tarea', err, () => this.deleteTask(task));
       }
     });
   }
@@ -309,7 +320,7 @@ export class TaskManagementService {
       },
       error: err => {
         console.error('Error al restaurar tarea', err);
-        this.showErrorToast(TOAST_MESSAGES.RESTORE_TASK_ERROR);
+        this.showErrorToast(TOAST_MESSAGES.RESTORE_TASK_ERROR, 'restaurar la tarea', err, () => this.restoreDeletedTask(task));
       }
     });
   }
@@ -337,7 +348,7 @@ export class TaskManagementService {
       error: (err) => {
         this.loadingTasks.set(false);
         console.error('Error al cargar tareas', err);
-        this.showErrorToast(TOAST_MESSAGES.LOAD_TASKS_ERROR);
+        this.showErrorToast(TOAST_MESSAGES.LOAD_TASKS_ERROR, 'cargar las tareas', err, () => this.loadTasks());
       }
     });
   }
