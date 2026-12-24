@@ -8,9 +8,15 @@
     <form [formGroup]="formCreateTask" (ngSubmit)="onSubmit()" class="mb-3 needs-validation" novalidate>
 
         <div class="modal-header bg-primary text-white">
+            <!-- NOTA: los tooltips de este modal usan solo el trigger "hover" (sin "focus"):
+                 si hubiera un tooltip abierto al pulsar Escape, la utilidad ngbAutoClose de
+                 ng-bootstrap llamaría preventDefault() sobre el evento a nivel de documento
+                 y el manejador de Escape de NgbModal —que comprueba defaultPrevented vía
+                 requestAnimationFrame— nunca cerraría el modal. La accesibilidad de teclado
+                 se mantiene gracias al aria-label de cada botón. -->
             <h1 class="modal-title fs-5" id="createTaskModalLabel">Crear nueva tarea</h1>
             <button type="button" class="btn-close" aria-label="Cerrar modal" (click)="onDismiss()"
-                [ngbTooltip]="'Cerrar modal'" container="body" triggers="hover focus">
+                [ngbTooltip]="'Cerrar modal'" container="body" triggers="hover">
                 <span class="visually-hidden">Cerrar modal</span>
             </button>
         </div>
@@ -80,12 +86,12 @@
 
         <div class="modal-footer">
             <button type="button" class="btn btn-secondary" aria-label="Cerrar sin guardar" (click)="onDismiss()"
-                [ngbTooltip]="'Cerrar sin guardar'" container="body" triggers="hover focus">
+                [ngbTooltip]="'Cerrar sin guardar'" container="body" triggers="hover">
                 Cerrar
                 <span class="visually-hidden">Sin guardar</span>
             </button>
             <button type="submit" class="btn btn-primary" [disabled]="formCreateTask.invalid"
-                [ngbTooltip]="'Guardar cambios'" container="body" triggers="hover focus">
+                [ngbTooltip]="'Guardar cambios'" container="body" triggers="hover">
                 Guardar cambios
                 <span class="visually-hidden">Guardar cambios</span>
             </button>
