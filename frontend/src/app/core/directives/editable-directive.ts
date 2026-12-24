@@ -16,9 +16,15 @@ import {
 })
 export class EditableDirective implements OnInit {
   @Input() appEditable: string = '';
+  /**
+   * F5: límite de caracteres opcional (el título usa 20, igual que el modal
+   * de creación y el backend). Sin definir = sin límite (p. ej. descripción).
+   */
+  @Input() maxLength?: number;
   @Output() textChange = new EventEmitter<string>();
 
   private inputElement?: HTMLInputElement;
+  private errorElement?: HTMLElement;
   private isEditing: boolean = false;
   private originalText: string = '';
   private isSaving: boolean = false;
@@ -85,6 +91,10 @@ export class EditableDirective implements OnInit {
     this.renderer.setAttribute(this.inputElement, 'type', 'text');
     this.renderer.setProperty(this.inputElement, 'value', this.originalText);
     this.renderer.addClass(this.inputElement, 'editable-input');
+    // F5: bloquear valores largos desde el propio input (coherente con el modal)
+    if (this.hasMaxLength()) {
+      this.renderer.setAttribute(this.inputElement, 'maxlength', String(this.maxLength));
+    }
 
     // Limpiar el contenido host usando textContent (no innerHTML)
     this.el.nativeElement.textContent = '';
@@ -106,6 +116,7 @@ export class EditableDirective implements OnInit {
       this.renderer.removeChild(this.el.nativeElement, this.inputElement);
     }
 
+    this.hideMaxLengthError();
     this.el.nativeElement.textContent = this.originalText;
     this.inputElement = undefined;
     this.isEditing = false;
@@ -114,10 +125,18 @@ export class EditableDirective implements OnInit {
   private saveEdit() {
     if (!this.inputElement || !this.isEditing || this.isSaving) return;
 
-    this.isSaving = true;
-
     const newValue = this.inputElement.value.trim();
-    const finalValue = newValue || this.originalText;
+
+    // F5: rechazar valores que superen maxLength sin guardarlos (el modal
+    // también los rechaza); se muestra un error inline coherente con él.
+    if (this.hasMaxLength() && newValue.length > (this.maxLength as number)) {
+      this.showMaxLengthError();
+      this.inputElement.focus();
+      return;
+    }
+
+    this.isSaving = true;
+    this.hideMaxLengthError();
 
     // Eliminar el input del DOM (opcional, pero más limpio)
     if (this.inputElement.parentNode) {
@@ -125,14 +144,44 @@ export class EditableDirective implements OnInit {
     }
 
     // Restaurar texto usando textContent
-    this.el.nativeElement.textContent = finalValue;
+    this.el.nativeElement.textContent = newValue || this.originalText;
 
     this.inputElement = undefined;
     this.isEditing = false;
     this.isSaving = false;
 
+    const finalValue = newValue || this.originalText;
     if (finalValue !== this.originalText) {
       this.textChange.emit(finalValue);
     }
+  }
+
+  private hasMaxLength(): boolean {
+    return typeof this.maxLength === 'number' && this.maxLength > 0;
+  }
+
+  /**
+   * F5: error inline (role=alert) con el mismo texto que muestra el modal de
+   * creación cuando el título supera el máximo.
+   */
+  private showMaxLengthError() {
+    let error = this.errorElement;
+    if (!error) {
+      error = this.renderer.createElement('span') as HTMLElement;
+      this.renderer.addClass(error, 'editable-error');
+      this.renderer.setAttribute(error, 'role', 'alert');
+      this.errorElement = error;
+    }
+    error.textContent =
+      `El título no puede superar ${this.maxLength} caracteres.`;
+    this.renderer.appendChild(this.el.nativeElement, error);
+  }
+
+  private hideMaxLengthError() {
+    if (!this.errorElement) return;
+    if (this.errorElement.parentNode) {
+      this.renderer.removeChild(this.el.nativeElement, this.errorElement);
+    }
+    this.errorElement = undefined;
   }
 }

@@ -13,6 +13,7 @@ describe('EditableDirective (Integration)', () => {
     addClass: ReturnType<typeof vi.fn>;
     appendChild: ReturnType<typeof vi.fn>;
     removeChild: ReturnType<typeof vi.fn>;
+    listen: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
@@ -24,9 +25,17 @@ describe('EditableDirective (Integration)', () => {
         const input = document.createElement('input');
         return input;
       }),
-      setAttribute: vi.fn(),
-      setProperty: vi.fn(),
-      addClass: vi.fn(),
+      // El mock aplica los efectos reales sobre el DOM para poder verificar
+      // atributos, clases y propiedades (F5: error inline de maxlength).
+      setAttribute: vi.fn((target: Element, attr: string, value: string) => {
+        target.setAttribute(attr, value);
+      }),
+      setProperty: vi.fn((target: object, prop: string, value: unknown) => {
+        (target as Record<string, unknown>)[prop] = value;
+      }),
+      addClass: vi.fn((target: Element, ...classes: string[]) => {
+        classes.forEach((cls) => target.classList.add(cls));
+      }),
       appendChild: vi.fn((parent: HTMLElement, child: HTMLElement) => {
         // Simular inserción en el DOM para que parentNode esté disponible
         parent.appendChild(child);
@@ -34,6 +43,10 @@ describe('EditableDirective (Integration)', () => {
       removeChild: vi.fn((parent: HTMLElement, child: HTMLElement) => {
         // Simular eliminación
         parent.removeChild(child);
+      }),
+      listen: vi.fn((target: EventTarget, event: string, handler: EventListener) => {
+        target.addEventListener(event, handler);
+        return () => target.removeEventListener(event, handler);
       }),
     };
 
@@ -336,6 +349,104 @@ describe('EditableDirective (Integration)', () => {
       (directive as any).saveEdit();
       expect(spyEmit).not.toHaveBeenCalled();
       expect(hostElement.textContent).toBe('Same');
+    });
+  });
+
+  describe('maxLength (F5: límite coherente con el modal)', () => {
+    it('should set the maxlength attribute on the input when maxLength is defined', () => {
+      directive.appEditable = 'Original';
+      directive.maxLength = 20;
+      directive.ngOnInit();
+      directive.onClick();
+
+      const input = (directive as any).inputElement;
+      expect(input.getAttribute('maxlength')).toBe('20');
+    });
+
+    it('should not set maxlength when maxLength is not defined (descripción sin límite)', () => {
+      directive.appEditable = 'Original';
+      directive.ngOnInit();
+      directive.onClick();
+
+      const input = (directive as any).inputElement;
+      expect(input.hasAttribute('maxlength')).toBe(false);
+    });
+
+    it('should reject over-length values: no emit, keep editing and show inline error', () => {
+      directive.appEditable = 'Original';
+      directive.maxLength = 20;
+      directive.ngOnInit();
+      directive.onClick();
+      const input = (directive as any).inputElement;
+      // jsdom no trunca value al asignarlo; esto cubre entrada programática o
+      // autofill (el atributo maxlength bloquea el tecleo en el navegador).
+      input.value = 'a'.repeat(25);
+      const spyEmit = vi.spyOn(directive.textChange, 'emit');
+
+      (directive as any).saveEdit();
+
+      expect(spyEmit).not.toHaveBeenCalled();
+      expect((directive as any).isEditing).toBe(true);
+      expect((directive as any).originalText).toBe('Original');
+      const error = hostElement.querySelector('.editable-error');
+      expect(error).not.toBeNull();
+      expect(error!.getAttribute('role')).toBe('alert');
+      expect(error!.textContent).toContain('20');
+    });
+
+    it('should remove the inline error when cancelling', () => {
+      directive.appEditable = 'Original';
+      directive.maxLength = 20;
+      directive.ngOnInit();
+      directive.onClick();
+      const input = (directive as any).inputElement;
+      input.value = 'a'.repeat(25);
+      (directive as any).saveEdit(); // muestra el error
+      expect(hostElement.querySelector('.editable-error')).not.toBeNull();
+
+      directive.onKeydown(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+      expect(hostElement.querySelector('.editable-error')).toBeNull();
+      expect(hostElement.textContent).toBe('Original');
+    });
+
+    it('should save normally and clear the error when the value fits within maxLength', () => {
+      directive.appEditable = 'Original';
+      directive.maxLength = 20;
+      directive.ngOnInit();
+      directive.onClick();
+      const input = (directive as any).inputElement;
+      input.value = 'a'.repeat(25);
+      (directive as any).saveEdit(); // muestra el error
+      expect(hostElement.querySelector('.editable-error')).not.toBeNull();
+
+      input.value = 'Título válido';
+      const spyEmit = vi.spyOn(directive.textChange, 'emit');
+      (directive as any).saveEdit();
+
+      expect(spyEmit).toHaveBeenCalledWith('Título válido');
+      expect(hostElement.querySelector('.editable-error')).toBeNull();
+      expect((directive as any).isEditing).toBe(false);
+    });
+
+    it('should keep focus on the input when a blur-triggered save is rejected', () => {
+      vi.useFakeTimers();
+      directive.appEditable = 'Original';
+      directive.maxLength = 20;
+      directive.ngOnInit();
+      directive.onClick();
+      const input = (directive as any).inputElement;
+      input.value = 'a'.repeat(25);
+      input.blur(); // el foco sale del input
+
+      const event = new FocusEvent('blur');
+      Object.defineProperty(event, 'target', { value: input });
+      directive.onBlur(event);
+      vi.advanceTimersByTime(10);
+
+      expect(hostElement.querySelector('.editable-error')).not.toBeNull();
+      expect((directive as any).isEditing).toBe(true);
+      expect(document.activeElement).toBe(input); // el foco vuelve al input
     });
   });
 
