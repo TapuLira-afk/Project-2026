@@ -397,4 +397,17 @@
             transition: none;
         }
     }
+
+    /* F13: neutraliza TODO el movimiento decorativo (toasts, arrastre
+       CDK, cambio de tema, hovers) cuando el usuario lo pide desde el
+       sistema operativo. Las duraciones ~0 con !important ganan a
+       cualquier animación de componente (specificity). */
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
