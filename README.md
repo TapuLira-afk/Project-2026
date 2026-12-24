@@ -1646,6 +1646,7 @@ Toda la documentación está organizada en cuatro bloques: **PRINCE2** (gestión
 | **Caché con MinIO** | [Crear almacenamiento cache en runner local configuracion e instalacion.md](<docs/resources/guides/Crear almacenamiento cache en runner local configuracion e instalacion.md>) |
 | **Nginx como proxy** | [Proxy simple Nginx.md](<docs/resources/guides/Proxy simple Nginx.md>) |
 | **Pruebas de rendimiento con k6** | [K6 configuracion e instalacion.md](<docs/resources/guides/K6 configuracion e instalacion.md>) |
+| **Migraciones de BD (producción)** | [Migraciones de base de datos (producción).md](<docs/resources/guides/Migraciones de base de datos (producción).md>) |
 
 ---
 
