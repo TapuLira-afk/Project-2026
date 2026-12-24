@@ -37,7 +37,10 @@ await page.waitForTimeout(800);
 
 // 04 — Modal de creación de tarea
 await page.click('[aria-label="Crear nueva tarea en To Do"]');
-await page.waitForSelector('.modal.show, [role="dialog"]', { timeout: 8000 });
+// Selector específico del modal de creación: el genérico [role="dialog"]
+// coincidía primero con el offcanvas oculto del sidebar (siempre presente
+// en el DOM) y waitForSelector esperaba su visibilidad para siempre.
+await page.waitForSelector('#createTaskModalLabel', { timeout: 8000 });
 await page.waitForTimeout(600);
 await shot('04-modal-create');
 await page.keyboard.press('Escape');
