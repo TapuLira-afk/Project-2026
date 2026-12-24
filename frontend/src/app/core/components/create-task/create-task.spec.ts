@@ -246,6 +246,53 @@ describe('CreateTask (Integration)', () => {
     expect(error.nativeElement.textContent).toContain('La fecha no puede ser anterior a hoy');
   });
 
+  // ─────────────── F12: hints visibles ───────────────
+  describe('F12 hints visibles', () => {
+    beforeEach(() => {
+      component.statTask = 'To Do';
+      fixture.detectChanges();
+    });
+
+    it('muestra el límite del título como pista visible (no visually-hidden)', () => {
+      const help = fixture.debugElement.query(By.css('#titleHelp'));
+      expect(help).toBeTruthy();
+      expect(help.nativeElement.classList.contains('visually-hidden')).toBe(false);
+      expect(help.nativeElement.textContent).toContain('máximo 20');
+    });
+
+    it('mantiene la frase completa como refuerzo oculto para lectores de pantalla', () => {
+      const help = fixture.debugElement.query(By.css('#titleHelp'));
+      const sr = help.nativeElement.querySelector('.visually-hidden');
+      expect(sr).toBeTruthy();
+      expect(sr.textContent).toContain('al menos 1 carácter');
+    });
+
+    it('renderiza un contador de caracteres en vivo que se actualiza al escribir', () => {
+      const counter = fixture.debugElement.query(By.css('#titleCounter'));
+      expect(counter).toBeTruthy();
+      expect(counter.nativeElement.getAttribute('aria-live')).toBe('polite');
+      expect(counter.nativeElement.textContent.trim()).toBe('0/20');
+
+      component.formCreateTask.get('title')?.setValue('Comprar');
+      fixture.detectChanges();
+      expect(counter.nativeElement.textContent.trim()).toBe('7/20');
+    });
+
+    it('marca el contador en estado de peligro al acercarse al límite', () => {
+      component.formCreateTask.get('title')?.setValue('a'.repeat(19));
+      fixture.detectChanges();
+      const counter = fixture.debugElement.query(By.css('#titleCounter'));
+      expect(counter.nativeElement.className).toContain('title-counter--danger');
+    });
+
+    it('muestra la restricción de fecha como pista visible', () => {
+      const help = fixture.debugElement.query(By.css('#dateHelp'));
+      expect(help).toBeTruthy();
+      expect(help.nativeElement.classList.contains('visually-hidden')).toBe(false);
+      expect(help.nativeElement.textContent).toContain('anterior a hoy');
+    });
+  });
+
   // Prueba unitaria del validador minToday
   describe('minToday validator', () => {
     it('should return null if control has no value', () => {

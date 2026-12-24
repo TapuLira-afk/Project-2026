@@ -1,3 +1,19 @@
 :host {
   display: block;
 }
+
+/* F12: contador de caracteres del título (pista visible, no solo SR) */
+.title-counter {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--bs-secondary-color);
+  white-space: nowrap;
+}
+
+.title-counter--warn {
+  color: var(--bs-warning-text-emphasis, #997404);
+}
+
+.title-counter--danger {
+  color: var(--bs-danger-text-emphasis, #b02a37);
+}

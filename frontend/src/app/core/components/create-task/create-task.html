@@ -28,8 +28,15 @@
                     [attr.aria-invalid]="formCreateTask.get('title')?.invalid && (formCreateTask.get('title')?.dirty || formCreateTask.get('title')?.touched)"
                     aria-describedby="titleHelp titleError"
                     [class.is-invalid]="formCreateTask.get('title')?.invalid && (formCreateTask.get('title')?.dirty || formCreateTask.get('title')?.touched)">
-                <div id="titleHelp" class="form-text visually-hidden">
-                    El título es obligatorio y debe tener al menos 1 carácter y máximo 20.
+                <div id="titleHelp" class="form-text d-flex justify-content-between align-items-center gap-2">
+                    <span>
+                        Obligatorio · máximo 20 caracteres.
+                        <span class="visually-hidden">El título es obligatorio y debe tener al menos 1 carácter y máximo 20.</span>
+                    </span>
+                    <span id="titleCounter" class="title-counter"
+                        [class.title-counter--warn]="titleLength() >= 15"
+                        [class.title-counter--danger]="titleLength() >= 19"
+                        aria-live="polite">{{ titleLength() }}/20</span>
                 </div>
                 @if (formCreateTask.get('title')?.hasError('required') && (formCreateTask.get('title')?.dirty ||
                 formCreateTask.get('title')?.touched)) {
@@ -59,8 +66,8 @@
                     [attr.aria-invalid]="formCreateTask.get('dueDate')?.invalid && (formCreateTask.get('dueDate')?.dirty || formCreateTask.get('dueDate')?.touched)"
                     aria-describedby="dateHelp dateError"
                     [class.is-invalid]="formCreateTask.get('dueDate')?.invalid && (formCreateTask.get('dueDate')?.dirty || formCreateTask.get('dueDate')?.touched)" />
-                <div id="dateHelp" class="form-text visually-hidden">
-                    Indica la fecha límite de la tarea. No puede ser anterior a hoy.
+                <div id="dateHelp" class="form-text">
+                    No puede ser anterior a hoy.
                 </div>
                 @if (formCreateTask.get('dueDate')?.hasError('minDate') &&
                 (formCreateTask.get('dueDate')?.dirty || formCreateTask.get('dueDate')?.touched)) {

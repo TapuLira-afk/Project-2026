@@ -53,6 +53,15 @@
     padding: 0 !important;
 }
 
+/* F12: pista visible del buscador (solo escritorio; en móvil se oculta
+   pero el input conserva aria-describedby para lectores de pantalla) */
+.search-hint {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.72);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
 .custom-filter-popover .filter-popover {
     width: 100%;
     border: none;

@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, Input, OnInit, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -7,6 +7,7 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgbActiveModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
@@ -24,6 +25,11 @@ export class CreateTask implements OnInit {
 
   formCreateTask!: FormGroup;
 
+  /** F12: longitud actual del título para el contador en vivo. */
+  readonly titleLength = signal(0);
+
+  private readonly destroyRef = inject(DestroyRef);
+
   ngOnInit(): void {
     this.formCreateTask = this.fb.group(
       {
@@ -33,6 +39,10 @@ export class CreateTask implements OnInit {
         dueDate: ['', [this.minToday]],
       }
     );
+
+    this.formCreateTask.get('title')!.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(value => this.titleLength.set(typeof value === 'string' ? value.length : 0));
   }
 
   onSubmit() {

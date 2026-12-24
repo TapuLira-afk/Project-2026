@@ -253,6 +253,16 @@ describe('Navbar (Integration)', () => {
       expect(spy).toHaveBeenCalledTimes(1);
     });
 
+    // ─── F12: ayuda de búsqueda visible ───
+    it('should show the search help as visible hint text, not visually-hidden (F12)', () => {
+      fixture.detectChanges();
+      const help = fixture.debugElement.query(By.css('#searchHelp'));
+      expect(help).toBeTruthy();
+      expect(help.nativeElement.classList.contains('visually-hidden')).toBe(false);
+      expect(help.nativeElement.classList.contains('search-hint')).toBe(true);
+      expect(help.nativeElement.textContent).toContain('Enter para buscar');
+    });
+
     it('should show badge when filters are active', () => {
       mockTaskMs.selectedTags.set(['frontend']);
       fixture.detectChanges();
