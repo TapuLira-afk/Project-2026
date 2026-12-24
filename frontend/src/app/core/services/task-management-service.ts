@@ -39,7 +39,13 @@ export class TaskManagementService {
     let tasks = this.istasks();
 
     if (term) {
-      tasks = tasks.filter(t => t.title.toLowerCase().includes(term));
+      // F6: la búsqueda cubre título, descripción y nombres de etiquetas
+      // (antes solo el título, sin indicarlo en la interfaz).
+      tasks = tasks.filter(t =>
+        t.title.toLowerCase().includes(term) ||
+        (t.description ?? '').toLowerCase().includes(term) ||
+        (t.tag ?? []).some(tg => (tg.name ?? '').toLowerCase().includes(term))
+      );
     }
 
     if (tags.length > 0) {

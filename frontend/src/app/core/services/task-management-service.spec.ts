@@ -420,6 +420,61 @@ describe('TaskManagementService (Integration)', () => {
     });
   });
 
+  // ─────────────── búsqueda amplia (F6: título + descripción + etiquetas) ───────────────
+  describe('búsqueda amplia (F6)', () => {
+    const taskDesc: Task = {
+      id: 10,
+      title: 'Preparar informe',
+      description: 'Revisar métricas del sprint',
+      status: 'To Do'
+    };
+    const taskTagged: Task = {
+      id: 11,
+      title: 'Deploy',
+      description: '',
+      status: 'Done',
+      tag: [{ id: 3, name: 'urgente' }]
+    };
+
+    beforeEach(() => {
+      service.istasks.set([...initialTasks, taskDesc, taskTagged]);
+    });
+
+    it('should find a task by description when the title does not match', () => {
+      service.searchTasks('métricas');
+      const filtered = service.filteredTasks();
+      expect(filtered).toHaveLength(1);
+      expect(filtered[0].id).toBe(10);
+    });
+
+    it('should find a task by tag name, case-insensitive', () => {
+      service.searchTasks('URGENTE');
+      const filtered = service.filteredTasks();
+      expect(filtered).toHaveLength(1);
+      expect(filtered[0].id).toBe(11);
+    });
+
+    it('should still match by title (regression)', () => {
+      service.searchTasks('Another');
+      const filtered = service.filteredTasks();
+      expect(filtered).toHaveLength(1);
+      expect(filtered[0].id).toBe(3);
+    });
+
+    it('should not match a term that appears in no field', () => {
+      service.searchTasks('zzz-no-existe');
+      expect(service.filteredTasks()).toEqual([]);
+    });
+
+    it('should handle tasks without description or tags', () => {
+      service.istasks.set([{ id: 20, title: 'Solo título', status: 'To Do' } as Task]);
+      service.searchTasks('cualquier');
+      expect(service.filteredTasks()).toEqual([]);
+      service.searchTasks('solo');
+      expect(service.filteredTasks()).toHaveLength(1);
+    });
+  });
+
   // ─────────────── selectedTags and tag filtering ───────────────
   describe('selectedTags', () => {
     const taskWithTags: Task = { ...task1, tag: [{ id: 1, name: 'frontend' }] };
