@@ -1,4 +1,5 @@
 import { Task } from "../../core/models/task";
+import { Tag } from "../../core/models/tag";
 
 export const TASK_STATUSES = ['To Do', 'In Progress', 'Done'];
 // Etiquetas en español para mostrar al usuario; las claves EN se mantienen para el backend.
@@ -52,6 +53,22 @@ export const TOAST_MESSAGES = {
         delay: 3000,
         classname: 'bg-danger bg-gradient text-white',
         icon: 'bi bi-exclamation-triangle'
+    },
+    DELETE_TAG: {
+        header: 'Etiqueta Eliminada',
+        bodyTemplate: (task: Task, tag: Tag) =>
+            `La etiqueta «${tag?.name}» se ha quitado de «${task?.title}».`,
+        delay: 8000, // ventana para «Deshacer» (F2)
+        classname: 'bg-secondary bg-gradient text-white',
+        icon: 'bi bi-tag-slash'
+    },
+    RESTORE_TAG: {
+        header: 'Etiqueta Restaurada',
+        bodyTemplate: (task: Task, tag: Tag) =>
+            `La etiqueta «${tag?.name}» se ha restaurado en «${task?.title}».`,
+        delay: 3000,
+        classname: 'bg-success bg-gradient text-white',
+        icon: 'bi bi-tag-fill'
     },
     UPDATE_TASK: {
         header: 'Tarea Actualizada',

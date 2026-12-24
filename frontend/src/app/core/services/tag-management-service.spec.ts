@@ -3,10 +3,12 @@ import { TagManagementService } from './tag-management-service';
 import { Task } from '../models/task';
 import { Tag } from '../models/tag';
 import { of, throwError } from 'rxjs';
-import { HISTORY_API, TAG_API } from '../../shared/tokens/tokens';
+import { HISTORY_API, TAG_API, TOAST_API } from '../../shared/tokens/tokens';
 import { TaskManagementService } from './task-management-service';
 import { signal } from '@angular/core';
 import { HistoryManagementService } from './history-management-service';
+import { ToastInfo } from '../models/toast-info';
+import { HISTORY_ACTIONS } from '../../shared/constants/constants';
 
 describe('TagManagementService (Integration)', () => {
   let service: TagManagementService;
@@ -20,6 +22,9 @@ describe('TagManagementService (Integration)', () => {
   let mockHistoryMS: {
     historyBuilder: ReturnType<typeof vi.fn>;
     addHistory: ReturnType<typeof vi.fn>;
+  };
+  let mockToastApi: {
+    show: ReturnType<typeof vi.fn>;
   };
 
   const task1: Task = { id: 1, title: 'Task 1', description: '', status: 'To Do', tag: [{ id: 1, name: 'frontend' }] };
@@ -41,6 +46,10 @@ describe('TagManagementService (Integration)', () => {
       addHistory: vi.fn(),
     };
 
+    mockToastApi = {
+      show: vi.fn(),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         TagManagementService,
@@ -48,6 +57,7 @@ describe('TagManagementService (Integration)', () => {
         { provide: TAG_API, useValue: mockTagApi },
         { provide: HistoryManagementService, useValue: mockHistoryMS },
         { provide: HISTORY_API, useValue: {} },
+        { provide: TOAST_API, useValue: mockToastApi },
       ],
     });
 
@@ -277,6 +287,7 @@ describe('TagManagementService (Integration)', () => {
       mockTaskMs.updateTask.mockClear();
       mockHistoryMS.historyBuilder.mockClear();
       mockHistoryMS.addHistory.mockClear();
+      mockToastApi.show.mockClear();
     });
 
     it('should remove the tag and call updateTask with updated task', () => {
@@ -284,7 +295,7 @@ describe('TagManagementService (Integration)', () => {
       service.removeTagFromTask(taskConTags, tagToRemove);
 
       const expectedTask = { ...taskConTags, tag: [{ id: 2, name: 'backend' }] };
-      expect(mockTaskMs.updateTask).toHaveBeenCalledWith(expectedTask);
+      expect(mockTaskMs.updateTask).toHaveBeenCalledWith(expectedTask, { suppressToast: true });
       expect(mockHistoryMS.historyBuilder).toHaveBeenCalledWith(expectedTask, expect.any(String));
       expect(mockHistoryMS.addHistory).toHaveBeenCalled();
     });
@@ -302,6 +313,88 @@ describe('TagManagementService (Integration)', () => {
       service.removeTagFromTask(taskConTags, tagSinId);
       expect(mockTaskMs.updateTask).not.toHaveBeenCalled();
       expect(mockHistoryMS.historyBuilder).not.toHaveBeenCalled();
+      expect(mockHistoryMS.addHistory).not.toHaveBeenCalled();
+    });
+
+    // ─── F2: deshacer el borrado de etiqueta ───
+    it('should show an "Etiqueta Eliminada" toast with an undo action (F2)', () => {
+      mockTaskMs.istasks.set([{ ...taskConTags, version: 1 }]);
+      service.removeTagFromTask(taskConTags, { id: 1, name: 'frontend' });
+
+      expect(mockToastApi.show).toHaveBeenCalledTimes(1);
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+      expect(toastArg.header).toBe('Etiqueta Eliminada');
+      expect(toastArg.delay).toBe(8000);
+      expect(toastArg.body).toContain('frontend');
+      expect(toastArg.body).toContain('Task');
+      expect(toastArg.action?.label).toBe('Deshacer');
+    });
+
+    it('should re-add the tag using the current version when the undo action runs (F2)', () => {
+      const removed: Task = { ...taskConTags, tag: [{ id: 2, name: 'backend' }], version: 1 };
+      mockTaskMs.istasks.set([removed]);
+      service.removeTagFromTask(taskConTags, { id: 1, name: 'frontend' });
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+
+      mockTaskMs.updateTask.mockClear();
+      mockHistoryMS.historyBuilder.mockClear();
+      mockHistoryMS.addHistory.mockClear();
+
+      toastArg.action?.run();
+
+      // Usa la tarea actual de la señal (versión fresca tras el borrado).
+      const expectedRestored: Task = {
+        ...removed,
+        tag: [{ id: 2, name: 'backend' }, { id: 1, name: 'frontend' }],
+        version: 1,
+      };
+      expect(mockTaskMs.updateTask).toHaveBeenCalledWith(expectedRestored, { suppressToast: true });
+      expect(mockHistoryMS.historyBuilder).toHaveBeenCalledWith(
+        expectedRestored,
+        HISTORY_ACTIONS.ADD_TAG('frontend')
+      );
+      expect(mockHistoryMS.addHistory).toHaveBeenCalledTimes(1);
+
+      const restoreToast = mockToastApi.show.mock.calls[1][0] as ToastInfo;
+      expect(restoreToast.header).toBe('Etiqueta Restaurada');
+      expect(restoreToast.body).toContain('frontend');
+    });
+
+    it('should not duplicate the tag if it was re-added manually before the undo (F2)', () => {
+      const removed: Task = { ...taskConTags, tag: [{ id: 2, name: 'backend' }], version: 1 };
+      mockTaskMs.istasks.set([removed]);
+      service.removeTagFromTask(taskConTags, { id: 1, name: 'frontend' });
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+
+      mockTaskMs.updateTask.mockClear();
+      mockHistoryMS.addHistory.mockClear();
+
+      // El usuario volvió a añadir la etiqueta a mano antes de pulsar «Deshacer».
+      mockTaskMs.istasks.set([
+        { ...removed, tag: [{ id: 2, name: 'backend' }, { id: 1, name: 'frontend' }], version: 2 },
+      ]);
+
+      toastArg.action?.run();
+
+      expect(mockTaskMs.updateTask).not.toHaveBeenCalled();
+      expect(mockHistoryMS.addHistory).not.toHaveBeenCalled();
+      expect(mockToastApi.show).toHaveBeenCalledTimes(1); // solo el toast de borrado
+    });
+
+    it('should do nothing if the task no longer exists when the undo runs (F2)', () => {
+      mockTaskMs.istasks.set([taskConTags]);
+      service.removeTagFromTask(taskConTags, { id: 1, name: 'frontend' });
+      const toastArg = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+
+      // Limpiamos los mocks tras el borrado (que ya registró su historial
+      // DELETE_TAG) para aislar el comportamiento de la acción «Deshacer».
+      mockTaskMs.updateTask.mockClear();
+      mockHistoryMS.historyBuilder.mockClear();
+      mockHistoryMS.addHistory.mockClear();
+      mockTaskMs.istasks.set([]); // la tarea se eliminó entretanto
+
+      expect(() => toastArg.action?.run()).not.toThrow();
+      expect(mockTaskMs.updateTask).not.toHaveBeenCalled();
       expect(mockHistoryMS.addHistory).not.toHaveBeenCalled();
     });
   });

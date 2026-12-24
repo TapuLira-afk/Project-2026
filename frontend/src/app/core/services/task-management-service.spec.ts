@@ -156,6 +156,18 @@ describe('TaskManagementService (Integration)', () => {
       expect(found?.tag).toEqual([]);
     });
 
+    it('should not show the success toast when suppressToast is set (F2)', () => {
+      const updatedTask: Task = { ...task1, tag: [] };
+      mockTaskApi.updateTask.mockReturnValue(of(updatedTask));
+
+      service.updateTask(updatedTask, { suppressToast: true });
+
+      // El toast genérico se silencia; la tarea se actualiza igual en la señal.
+      expect(mockToastApi.show).not.toHaveBeenCalled();
+      const found = service.istasks().find(t => t.id === task1.id);
+      expect(found).toBeDefined();
+    });
+
     it('should not modify the signal if the task ID is not found', () => {
       const unknownTask: Task = { id: 999, title: 'Ghost', description: '', status: 'To Do' };
       mockTaskApi.updateTask.mockReturnValue(of(unknownTask));

@@ -102,7 +102,13 @@ export class TaskManagementService {
     this.toastService.show(toast_msg);
   }
 
-  updateTask(task: Task) {
+  /**
+   * Actualiza una tarea en el backend y en la señal local.
+   * @param options.suppressToast Silencia el toast genérico «Tarea
+   * Actualizada» (p. ej. al añadir/quitar etiquetas, que muestran su
+   * propio toast específico).
+   */
+  updateTask(task: Task, options?: { suppressToast?: boolean }) {
     this.taskService.updateTask(task).subscribe({
       next: (response) => {
         // Normalizar la tarea recibida
@@ -129,7 +135,7 @@ export class TaskManagementService {
           this.historyMS.addHistory(history);
         }
 
-        if (exists) {
+        if (exists && !options?.suppressToast) {
           const msg = TOAST_MESSAGES.UPDATE_TASK;
           const toast_msg: ToastInfo = {
             header: msg.header,

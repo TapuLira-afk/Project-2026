@@ -1,11 +1,12 @@
 import { computed, inject, Injectable, signal } from "@angular/core";
 import { Task } from "../models/task";
 import { TaskManagementService } from "./task-management-service";
-import { TAG_API } from "../../shared/tokens/tokens";
+import { TAG_API, TOAST_API } from "../../shared/tokens/tokens";
 import { TagManagementApi } from "../models/tag-management-api";
 import { HistoryManagementService } from "./history-management-service";
-import { HISTORY_ACTIONS } from "../../shared/constants/constants";
+import { HISTORY_ACTIONS, TOAST_MESSAGES } from "../../shared/constants/constants";
 import { Tag } from "../models/tag";
+import { ToastInfo } from "../models/toast-info";
 
 @Injectable({
     providedIn: 'root',
@@ -14,6 +15,7 @@ export class TagManagementService implements TagManagementApi {
     private readonly taskMs = inject(TaskManagementService);
     private readonly tagService = inject(TAG_API);
     private readonly historyMS = inject(HistoryManagementService);
+    private readonly toastApi = inject(TOAST_API);
 
 
     isAddingTag = signal(false);
@@ -80,10 +82,54 @@ export class TagManagementService implements TagManagementApi {
         const updatedTags = task.tag.filter(t => t.id !== tag.id);
         const taskUpdated = { ...task, tag: updatedTags };
 
-        this.taskMs.updateTask(taskUpdated);
+        // suppressToast: el toast específico «Etiqueta Eliminada» con
+        // «Deshacer» sustituye al genérico «Tarea Actualizada».
+        this.taskMs.updateTask(taskUpdated, { suppressToast: true });
 
         const history = this.historyMS.historyBuilder(taskUpdated, HISTORY_ACTIONS.DELETE_TAG(tag.name));
 
         this.historyMS.addHistory(history);
+
+        const msg = TOAST_MESSAGES.DELETE_TAG;
+        this.toastApi.show({
+            header: msg.header,
+            body: msg.bodyTemplate(taskUpdated, tag),
+            delay: msg.delay,
+            classname: msg.classname,
+            icon: msg.icon,
+            action: {
+                label: 'Deshacer',
+                run: () => this.undoRemoveTag(task.id!, tag),
+            },
+        });
+    }
+
+    /**
+     * Re-añade la etiqueta eliminada usando la versión MÁS RECIENTE de la
+     * tarea que hay en la señal (el borrado puede haber aumentado el
+     * @Version). No duplica la etiqueta si el usuario ya la volvió a añadir
+     * a mano y no hace nada si la tarea ya no existe.
+     */
+    private undoRemoveTag(taskId: number, tag: Tag) {
+        const currentTask = this.taskMs.istasks().find(t => t.id === taskId);
+        if (!currentTask) return;
+
+        const currentTags = (currentTask.tag ?? []).filter(t => t != null);
+        if (currentTags.some(t => t.id === tag.id || t.name === tag.name)) return;
+
+        const restoredTask = { ...currentTask, tag: [...currentTags, tag] };
+        this.taskMs.updateTask(restoredTask, { suppressToast: true });
+
+        const history = this.historyMS.historyBuilder(restoredTask, HISTORY_ACTIONS.ADD_TAG(tag.name));
+        this.historyMS.addHistory(history);
+
+        const msg = TOAST_MESSAGES.RESTORE_TAG;
+        this.toastApi.show({
+            header: msg.header,
+            body: msg.bodyTemplate(restoredTask, tag),
+            delay: msg.delay,
+            classname: msg.classname,
+            icon: msg.icon,
+        });
     }
 }
