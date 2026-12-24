@@ -28,6 +28,11 @@ export class EditableDirective implements OnInit {
   private isEditing: boolean = false;
   private originalText: string = '';
   private isSaving: boolean = false;
+  /**
+   * F15: desuscripción del listener de blur registrado directamente sobre
+   * el input (blur no burbuja, así que el host nunca lo recibe).
+   */
+  private unlistenBlur?: () => void;
 
   private readonly el = inject(ElementRef);
   private readonly renderer = inject(Renderer2);
@@ -71,7 +76,11 @@ export class EditableDirective implements OnInit {
     }
   }
 
-  @HostListener('blur', ['$event'])
+  /**
+   * F15: se invoca desde el listener registrado directamente sobre el input
+   * en startEdit() (Renderer2.listen). blur no burbuja, así que un
+   * @HostListener en el host nunca recibiría el evento del input.
+   */
   onBlur(event: FocusEvent) {
     if (this.isEditing && event.target === this.inputElement) {
       setTimeout(() => {
@@ -83,6 +92,11 @@ export class EditableDirective implements OnInit {
   }
 
   private startEdit() {
+    // F15: limpiar cualquier aviso previo ANTES de capturar el texto
+    // original; si no, el mensaje del error quedaría dentro de
+    // originalText al reconstruir el textContent.
+    this.hideInlineError();
+
     this.isEditing = true;
     this.originalText = this.el.nativeElement.textContent.trim();
 
@@ -101,6 +115,15 @@ export class EditableDirective implements OnInit {
     // Añadir el input
     this.renderer.appendChild(this.el.nativeElement, this.inputElement);
 
+    // F15: el commit por blur debe funcionar en un navegador real. blur no
+    // burbuja, así que el listener se registra directamente sobre el input
+    // con Renderer2.listen (un listener directo siempre recibe el evento).
+    this.unlistenBlur = this.renderer.listen(
+      this.inputElement,
+      'blur',
+      (event: Event) => this.onBlur(event as FocusEvent)
+    );
+
     this.inputElement?.focus();
     this.inputElement?.select();
   }
@@ -112,11 +135,13 @@ export class EditableDirective implements OnInit {
   private cancelEdit() {
     if (!this.inputElement || !this.isEditing) return;
 
+    this.unlistenBlur?.();
+    this.unlistenBlur = undefined;
     if (this.inputElement.parentNode) {
       this.renderer.removeChild(this.el.nativeElement, this.inputElement);
     }
 
-    this.hideMaxLengthError();
+    this.hideInlineError();
     this.el.nativeElement.textContent = this.originalText;
     this.inputElement = undefined;
     this.isEditing = false;
@@ -127,6 +152,14 @@ export class EditableDirective implements OnInit {
 
     const newValue = this.inputElement.value.trim();
 
+    // F15: un valor vacío o solo espacios se rechaza con un aviso inline
+    // visible y recupera el texto original; antes la reversión era
+    // silenciosa y el usuario no sabía qué había pasado.
+    if (!newValue) {
+      this.rejectEmptyEdit();
+      return;
+    }
+
     // F5: rechazar valores que superen maxLength sin guardarlos (el modal
     // también los rechaza); se muestra un error inline coherente con él.
     if (this.hasMaxLength() && newValue.length > (this.maxLength as number)) {
@@ -136,24 +169,45 @@ export class EditableDirective implements OnInit {
     }
 
     this.isSaving = true;
-    this.hideMaxLengthError();
+    this.hideInlineError();
 
+    this.unlistenBlur?.();
+    this.unlistenBlur = undefined;
     // Eliminar el input del DOM (opcional, pero más limpio)
     if (this.inputElement.parentNode) {
       this.renderer.removeChild(this.el.nativeElement, this.inputElement);
     }
 
     // Restaurar texto usando textContent
-    this.el.nativeElement.textContent = newValue || this.originalText;
+    this.el.nativeElement.textContent = newValue;
 
     this.inputElement = undefined;
     this.isEditing = false;
     this.isSaving = false;
 
-    const finalValue = newValue || this.originalText;
-    if (finalValue !== this.originalText) {
-      this.textChange.emit(finalValue);
+    if (newValue !== this.originalText) {
+      this.textChange.emit(newValue);
     }
+  }
+
+  /**
+   * F15: revierte la edición sin emitir textChange y muestra un aviso
+   * inline visible (role=alert). El textContent del host se restaura ANTES
+   * de añadir el aviso: el setter de textContent elimina los hijos.
+   */
+  private rejectEmptyEdit() {
+    this.unlistenBlur?.();
+    this.unlistenBlur = undefined;
+    if (this.inputElement?.parentNode) {
+      this.renderer.removeChild(this.el.nativeElement, this.inputElement);
+    }
+
+    this.hideInlineError();
+    this.el.nativeElement.textContent = this.originalText;
+    this.inputElement = undefined;
+    this.isEditing = false;
+
+    this.showInlineError('El texto no puede quedar vacío.');
   }
 
   private hasMaxLength(): boolean {
@@ -161,10 +215,11 @@ export class EditableDirective implements OnInit {
   }
 
   /**
-   * F5: error inline (role=alert) con el mismo texto que muestra el modal de
-   * creación cuando el título supera el máximo.
+   * F5/F15: error inline (role=alert) reutilizable, con el mismo estilo que
+   * muestra el modal de creación. El mensaje se pasa por parámetro para
+   * cubrir los dos casos (título demasiado largo / texto vacío).
    */
-  private showMaxLengthError() {
+  private showInlineError(message: string) {
     let error = this.errorElement;
     if (!error) {
       error = this.renderer.createElement('span') as HTMLElement;
@@ -172,12 +227,17 @@ export class EditableDirective implements OnInit {
       this.renderer.setAttribute(error, 'role', 'alert');
       this.errorElement = error;
     }
-    error.textContent =
-      `El título no puede superar ${this.maxLength} caracteres.`;
+    error.textContent = message;
     this.renderer.appendChild(this.el.nativeElement, error);
   }
 
-  private hideMaxLengthError() {
+  private showMaxLengthError() {
+    this.showInlineError(
+      `El título no puede superar ${this.maxLength} caracteres.`
+    );
+  }
+
+  private hideInlineError() {
     if (!this.errorElement) return;
     if (this.errorElement.parentNode) {
       this.renderer.removeChild(this.el.nativeElement, this.errorElement);

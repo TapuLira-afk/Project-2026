@@ -186,7 +186,7 @@ describe('EditableDirective (Integration)', () => {
       expect((directive as any).isEditing).toBe(false);
     });
 
-    it('should save with original text if input is empty', () => {
+    it('should revert to the original text and warn inline if input is empty', () => {
       directive.appEditable = 'Fallback';
       directive.ngOnInit();
       directive.onClick();
@@ -195,7 +195,71 @@ describe('EditableDirective (Integration)', () => {
 
       directive.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
 
-      expect(hostElement.textContent).toBe('Fallback');
+      // F15: la reversión deja de ser silenciosa — el texto original se
+      // restaura y queda un aviso inline visible (role=alert).
+      expect((hostElement.firstChild as Text)?.textContent).toBe('Fallback');
+      expect(hostElement.querySelector('.editable-error[role="alert"]')).not.toBeNull();
+      expect((directive as any).isEditing).toBe(false);
+    });
+  });
+
+  describe('F15: feedback de la edición inline (aviso visible + commit por blur real)', () => {
+    it('should save and emit when a real blur event reaches the input', () => {
+      vi.useFakeTimers();
+      directive.appEditable = 'Original';
+      directive.ngOnInit();
+      directive.onClick();
+      const input = (directive as any).inputElement;
+      input.value = 'Valor guardado';
+      const spyEmit = vi.spyOn(directive.textChange, 'emit');
+
+      // blur no burbuja: el listener debe estar registrado directamente
+      // sobre el input (renderer.listen), no en el host.
+      input.dispatchEvent(new FocusEvent('blur'));
+      vi.advanceTimersByTime(20);
+
+      expect(spyEmit).toHaveBeenCalledWith('Valor guardado');
+      expect(hostElement.textContent).toBe('Valor guardado');
+      expect((directive as any).isEditing).toBe(false);
+    });
+
+    it('should revert and warn inline when a real blur arrives with an empty value', () => {
+      vi.useFakeTimers();
+      directive.appEditable = 'Original';
+      directive.ngOnInit();
+      directive.onClick();
+      const input = (directive as any).inputElement;
+      input.value = '';
+
+      input.dispatchEvent(new FocusEvent('blur'));
+      vi.advanceTimersByTime(20);
+
+      // El textContent del host incluye el texto del aviso; se comprueba
+      // la primera hoja de texto (el texto restaurado) por separado.
+      expect((hostElement.firstChild as Text)?.textContent).toBe('Original');
+      expect(hostElement.querySelector('.editable-error[role="alert"]')).not.toBeNull();
+      expect((directive as any).isEditing).toBe(false);
+      expect((directive as any).inputElement).toBeUndefined();
+    });
+
+    it('should clear the empty warning when starting a new edit', () => {
+      directive.appEditable = 'Original';
+      directive.ngOnInit();
+      directive.onClick();
+      const input = (directive as any).inputElement;
+      input.value = '   ';
+      directive.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
+
+      // El aviso está visible tras rechazar el valor vacío.
+      expect(hostElement.querySelector('.editable-error')).not.toBeNull();
+
+      // Al volver a editar, el aviso desaparece y el texto capturado no
+      // incluye el mensaje de error (no se contamina originalText).
+      directive.onClick();
+      expect(hostElement.querySelector('.editable-error')).toBeNull();
+      expect((directive as any).originalText).toBe('Original');
+      const input2 = (directive as any).inputElement;
+      expect(input2.value).toBe('Original');
     });
   });
 
