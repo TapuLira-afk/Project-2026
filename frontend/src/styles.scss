@@ -173,6 +173,23 @@
 }
 
 // ============================================================
+// 4.2 BOTONES OUTLINE (F10)
+//     El texto terracota 600 ($secondary) sobre el fondo
+//     amarillo de página fallaba AA (2,92:1). El paso 800
+//     pasa sobre página, tarjeta y popover blanco conservando
+//     el matiz. El modo oscuro redefine esta regla en su bloque.
+// ============================================================
+.btn-outline-secondary {
+    color: $btn-outline-text-light !important;
+    border-color: $btn-outline-text-light !important;
+
+    &:hover {
+        background-color: $btn-outline-text-light !important;
+        color: $task-card-bg-light !important;
+    }
+}
+
+// ============================================================
 // 5. MODO OSCURO
 // ============================================================
 [data-bs-theme="dark"] {
