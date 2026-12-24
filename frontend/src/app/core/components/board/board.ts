@@ -55,6 +55,13 @@ export class Board implements OnInit, AfterViewInit {
 
   isAddingTag = computed(() => this.tagMs.isAddingTag());
 
+  /** F3: aviso inline de etiqueta duplicada para la plantilla del popover. */
+  protected readonly duplicateTagWarning = computed(() => this.tagMs.duplicateTagWarning());
+
+  clearDuplicateTagWarning(): void {
+    this.tagMs.clearDuplicateTagWarning();
+  }
+
   columns = computed(() => {
     const tasks = this.taskMs.filteredTasks() ?? [];
     return [

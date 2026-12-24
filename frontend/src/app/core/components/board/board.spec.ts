@@ -44,9 +44,11 @@ describe('Board (Integration)', () => {
   let mockMessageModalApi: { openMessageModal: ReturnType<typeof vi.fn> };
   let mockTagManagement: {
     isAddingTag: ReturnType<typeof signal<boolean>>;
+    duplicateTagWarning: ReturnType<typeof signal<{ taskId: number; tagName: string } | null>>;
     TagPopoverShown: ReturnType<typeof vi.fn>;
     addTagToTask: ReturnType<typeof vi.fn>;
     removeTagFromTask: ReturnType<typeof vi.fn>;
+    clearDuplicateTagWarning: ReturnType<typeof vi.fn>;
   };
   let mockCssVariableApi: { getColorBackground: ReturnType<typeof vi.fn> };
   let mockExportApi: {
@@ -99,9 +101,11 @@ describe('Board (Integration)', () => {
 
     mockTagManagement = {
       isAddingTag: signal<boolean>(false),
+      duplicateTagWarning: signal<{ taskId: number; tagName: string } | null>(null),
       TagPopoverShown: vi.fn(),
       addTagToTask: vi.fn(),
       removeTagFromTask: vi.fn(),
+      clearDuplicateTagWarning: vi.fn(),
     };
 
     mockCssVariableApi = {

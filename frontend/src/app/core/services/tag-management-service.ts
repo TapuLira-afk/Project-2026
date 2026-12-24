@@ -19,6 +19,12 @@ export class TagManagementService implements TagManagementApi {
 
 
     isAddingTag = signal(false);
+    /**
+     * F3: aviso inline cuando se intenta añadir una etiqueta duplicada.
+     * Conserva el valor del input y lo comunica con exactitud en vez de
+     * limpiarlo en silencio (falsa confirmación de éxito).
+     */
+    duplicateTagWarning = signal<{ taskId: number; tagName: string } | null>(null);
     isActiveTags = computed(() => {
         return this.taskMs.istasks()
             .flatMap(t => t.tag ?? [])
@@ -33,6 +39,11 @@ export class TagManagementService implements TagManagementApi {
         });
     }
 
+    /** F3: limpia el aviso de etiqueta duplicada (p. ej. al volver a teclear). */
+    clearDuplicateTagWarning(): void {
+        this.duplicateTagWarning.set(null);
+    }
+
     addTagToTask(task: Task, input: HTMLInputElement): void {
         if (this.isAddingTag()) return;
         this.isAddingTag.set(true);
@@ -42,6 +53,9 @@ export class TagManagementService implements TagManagementApi {
             this.isAddingTag.set(false);
             return;
         }
+
+        // Nuevo intento de envío: se descarta el aviso anterior.
+        this.duplicateTagWarning.set(null);
 
         const currentTask = this.taskMs.istasks().find(t => t.id === task.id);
         if (!currentTask) {
@@ -55,7 +69,9 @@ export class TagManagementService implements TagManagementApi {
         this.tagService.getOrCreateTag({ name }).subscribe({
             next: (tag) => {
                 if (currentTags.some(t => t.name === tag.name)) {
-                    input.value = '';
+                    // F3: no se traga el input en silencio: se conserva el
+                    // valor y se informa con un mensaje inline (role=status).
+                    this.duplicateTagWarning.set({ taskId: currentTask.id!, tagName: tag.name });
                     this.isAddingTag.set(false);
                     return;
                 }

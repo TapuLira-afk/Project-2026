@@ -89,11 +89,21 @@
             <div class="input-group input-group-sm">
                 <input #tagInput type="text" class="form-control" [id]="'tag-input-' + (task?.id || 'unknown')"
                     placeholder="Nueva etiqueta" [disabled]="isAddingTag()"
-                    (keyup.enter)="addTagToTask(task, tagInput)" />
+                    (input)="clearDuplicateTagWarning()" (keyup.enter)="addTagToTask(task, tagInput)" />
                 <button class="btn btn-outline-secondary" type="button" [disabled]="isAddingTag()"
                     (click)="addTagToTask(task, tagInput)" aria-label="Añadir etiqueta">
                     <i class="bi bi-plus" aria-hidden="true"></i>
                 </button>
+            </div>
+            <!-- F3: el live region existe siempre y el texto se inserta al
+                 detectar una duplicada (role=status, lectura pausada). -->
+            <div role="status" aria-live="polite">
+                @if (duplicateTagWarning()?.taskId === task?.id) {
+                <div class="text-warning-emphasis small mt-1">
+                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                    La tarea ya tiene la etiqueta «{{ duplicateTagWarning()?.tagName }}».
+                </div>
+                }
             </div>
         </ng-template>
 

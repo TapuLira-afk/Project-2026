@@ -214,18 +214,41 @@ describe('TagManagementService (Integration)', () => {
       expect(service.isAddingTag()).toBe(false);
     });
 
-    it('should not call updateTask if tag already exists, but clear input and reset flag', () => {
-      const existingTag = task1.tag![0];
+    it('should not call updateTask if tag already exists, but keep the input value and warn (F3)', () => {
+      const existingTag = task1.tag![0]; // { id: 1, name: 'frontend' }
       mockTagApi.getOrCreateTag.mockReturnValue(of(existingTag));
+      inputElement.value = 'frontend';
 
       service.addTagToTask(task1, inputElement);
 
-      expect(mockTagApi.getOrCreateTag).toHaveBeenCalledWith({ name: 'newTag' });
+      expect(mockTagApi.getOrCreateTag).toHaveBeenCalledWith({ name: 'frontend' });
       expect(mockTaskMs.updateTask).not.toHaveBeenCalled();
       expect(mockHistoryMS.historyBuilder).not.toHaveBeenCalled();
       expect(mockHistoryMS.addHistory).not.toHaveBeenCalled();
-      expect(inputElement.value).toBe('');
+      // F3: se conserva el valor para que el usuario pueda editarlo y se
+      // informa con exactitud en vez de tragarse el input en silencio.
+      expect(inputElement.value).toBe('frontend');
+      expect(service.duplicateTagWarning()).toEqual({ taskId: 1, tagName: 'frontend' });
       expect(service.isAddingTag()).toBe(false);
+    });
+
+    it('should clear a previous duplicate warning when a new tag is added successfully (F3)', () => {
+      service.duplicateTagWarning.set({ taskId: 1, tagName: 'frontend' });
+      const newTag: Tag = { id: 2, name: 'backend' };
+      mockTagApi.getOrCreateTag.mockReturnValue(of(newTag));
+
+      service.addTagToTask(task1, inputElement);
+
+      expect(mockTaskMs.updateTask).toHaveBeenCalledTimes(1);
+      expect(service.duplicateTagWarning()).toBeNull();
+    });
+
+    it('clearDuplicateTagWarning should reset the warning signal (F3)', () => {
+      service.duplicateTagWarning.set({ taskId: 2, tagName: 'backend' });
+
+      service.clearDuplicateTagWarning();
+
+      expect(service.duplicateTagWarning()).toBeNull();
     });
 
     it('should handle error from getOrCreateTag and reset flag', () => {
