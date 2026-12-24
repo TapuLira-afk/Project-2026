@@ -174,9 +174,9 @@
     --body-bg: #{$dark-color5};
     --body-color: #{$dark-color1};
     --border-color: #{$dark-color3};
-    --header-to-do-bg: #{$dark-color4}; // o colores que contrasten
-    --header-in-progress-bg: #{$dark-color4};
-    --header-done-bg: #{$dark-color4};
+    --header-to-do-bg: #{$dark-header-to-do}; // F4: matiz por estado, no gris
+    --header-in-progress-bg: #{$dark-header-in-progress};
+    --header-done-bg: #{$dark-header-done};
     --task-card-bg: #{$dark-color4};
     --task-card-border: #{$dark-color3};
     --task-card-shadow: 0 .125rem .25rem rgba(0, 0, 0, .3);
@@ -257,18 +257,18 @@
     }
 
     .header-to-do {
-        background-color: $dark-color2 !important;
-        color: color-contrast($dark-color2) !important;
+        background-color: $dark-header-to-do !important;
+        color: color-contrast($dark-header-to-do) !important;
     }
 
     .header-in-progress {
-        background-color: $dark-color3 !important;
-        color: color-contrast($dark-color3) !important;
+        background-color: $dark-header-in-progress !important;
+        color: color-contrast($dark-header-in-progress) !important;
     }
 
     .header-done {
-        background-color: $dark-color4 !important;
-        color: color-contrast($dark-color4) !important;
+        background-color: $dark-header-done !important;
+        color: color-contrast($dark-header-done) !important;
     }
 
     .total-tasks-counter {

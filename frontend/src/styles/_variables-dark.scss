@@ -9,6 +9,12 @@ $dark-color3: #4B5563; // Bordes y fondos terciarios
 $dark-color4: #1F2937; // Fondos de elementos
 $dark-color5: #111827; // Fondo principal
 
+// F4: paleta semántica oscura — matiz por estado (espeja la paleta clara:
+// azul → ámbar → verde). El color-contrast() de CSS garantiza el texto AA.
+$dark-header-to-do: #3E5C66; // Azul frío (To Do)
+$dark-header-in-progress: #8A5A24; // Ámbar cálido (In Progress)
+$dark-header-done: #1E4A3F; // Verde profundo (Done)
+
 // Roles de color oscuros (opcional, pero útil para tenerlos como variables)
 $primary-dark: #0a1a1f; // Un tono más oscuro para el navbar y botones primarios
 $secondary-dark: $dark-color3;
