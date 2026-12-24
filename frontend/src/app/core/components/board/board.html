@@ -135,14 +135,17 @@
         <!-- Popover de etiquetas -->
         <ng-template #tagPopoverContent let-task="task">
             <div class="input-group input-group-sm">
+                <!-- F21: mismo límite que el título del modal (20 caracteres),
+                     aplicado en el input y anunciado de forma visible. -->
                 <input #tagInput type="text" class="form-control" [id]="'tag-input-' + (task?.id || 'unknown')"
-                    placeholder="Nueva etiqueta" [disabled]="isAddingTag()"
+                    placeholder="Nueva etiqueta" maxlength="20" [disabled]="isAddingTag()"
                     (input)="clearDuplicateTagWarning()" (keyup.enter)="addTagToTask(task, tagInput)" />
                 <button class="btn btn-outline-secondary" type="button" [disabled]="isAddingTag()"
                     (click)="addTagToTask(task, tagInput)" aria-label="Añadir etiqueta">
                     <i class="bi bi-plus" aria-hidden="true"></i>
                 </button>
             </div>
+            <div class="form-text small mb-0">Máximo 20 caracteres</div>
             <!-- F3: el live region existe siempre y el texto se inserta al
                  detectar una duplicada (role=status, lectura pausada). -->
             <div role="status" aria-live="polite">

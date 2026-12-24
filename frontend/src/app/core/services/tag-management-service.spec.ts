@@ -265,6 +265,45 @@ describe('TagManagementService (Integration)', () => {
       consoleSpy.mockRestore();
     });
 
+    // ─── F21: el fallo debe ser visible para el usuario, no solo la consola ───
+    it('F21: cuando falla getOrCreateTag muestra un toast con la causa y «Reintentar»', () => {
+      const httpError = { status: 500, message: 'Server Error' };
+      mockTagApi.getOrCreateTag.mockReturnValue(throwError(() => httpError));
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => { });
+
+      service.addTagToTask(task1, inputElement);
+
+      expect(mockToastApi.show).toHaveBeenCalledTimes(1);
+      const toast = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+      expect(toast.header).toBe('Error');
+      expect(toast.body).toContain('No se ha podido añadir la etiqueta');
+      expect(toast.body).toContain('500');
+      expect(toast.classname).toContain('bg-danger');
+      expect(toast.icon).toContain('exclamation-triangle');
+      expect(toast.action?.label).toBe('Reintentar');
+      expect(typeof toast.action?.run).toBe('function');
+
+      consoleSpy.mockRestore();
+    });
+
+    it('F21: «Reintentar» repite la operación original con el mismo payload', () => {
+      mockTagApi.getOrCreateTag.mockReturnValueOnce(throwError(() => ({ status: 500 })));
+      const newTag: Tag = { id: 30, name: 'newTag' };
+      mockTagApi.getOrCreateTag.mockReturnValueOnce(of(newTag));
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => { });
+
+      service.addTagToTask(task1, inputElement);
+
+      const toast = mockToastApi.show.mock.calls[0][0] as ToastInfo;
+      toast.action!.run();
+
+      expect(mockTagApi.getOrCreateTag).toHaveBeenCalledTimes(2);
+      expect(mockTagApi.getOrCreateTag).toHaveBeenLastCalledWith({ name: 'newTag' });
+      expect(mockTaskMs.updateTask).toHaveBeenCalledTimes(1);
+
+      consoleSpy.mockRestore();
+    });
+
     it('should filter out null/undefined from current tags before checking and adding', () => {
       const taskWithBadTags: Task = {
         ...task1,

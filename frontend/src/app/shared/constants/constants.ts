@@ -165,6 +165,13 @@ export const TOAST_MESSAGES = {
         delay: 8000, // F11: tiempo para leer la causa y usar «Reintentar»
         classname: 'bg-danger bg-gradient text-white',
         icon: 'bi bi-exclamation-triangle'
+    },
+    // F21: el fallo al crear una etiqueta deja de ser solo console.error.
+    ADD_TAG_ERROR: {
+        header: 'Error',
+        delay: 8000, // F11: tiempo para leer la causa y usar «Reintentar»
+        classname: 'bg-danger bg-gradient text-white',
+        icon: 'bi bi-exclamation-triangle'
     }
 };
 export const HISTORY_ACTIONS = {

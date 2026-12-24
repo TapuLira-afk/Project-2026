@@ -4,7 +4,7 @@ import { TaskManagementService } from "./task-management-service";
 import { TAG_API, TOAST_API } from "../../shared/tokens/tokens";
 import { TagManagementApi } from "../models/tag-management-api";
 import { HistoryManagementService } from "./history-management-service";
-import { HISTORY_ACTIONS, TOAST_MESSAGES } from "../../shared/constants/constants";
+import { HISTORY_ACTIONS, TOAST_MESSAGES, buildErrorToastBody } from "../../shared/constants/constants";
 import { Tag } from "../models/tag";
 import { ToastInfo } from "../models/toast-info";
 
@@ -88,6 +88,18 @@ export class TagManagementService implements TagManagementApi {
             error: (err) => {
                 console.error('Error al crear etiqueta', err);
                 this.isAddingTag.set(false);
+                // F21: el fallo deja de ser solo console.error — toast con la
+                // causa concreta (buildErrorToastBody) y «Reintentar» que
+                // repite la operación con el mismo payload (patrón F11).
+                const msg = TOAST_MESSAGES.ADD_TAG_ERROR;
+                this.toastApi.show({
+                    header: msg.header,
+                    body: buildErrorToastBody(err, 'añadir la etiqueta'),
+                    delay: msg.delay,
+                    classname: msg.classname,
+                    icon: msg.icon,
+                    action: { label: 'Reintentar', run: () => this.addTagToTask(task, input) },
+                });
             }
         });
     }

@@ -909,4 +909,27 @@ describe('Board (Integration)', () => {
       expect(desc!.classList.contains('fw-normal')).toBe(true);
     });
   });
+
+  // ─── F21: validación de longitud en el input de etiquetas ───
+  describe('validación de etiquetas (F21)', () => {
+    it('el input del popover limita a 20 caracteres y lo anuncia de forma visible', () => {
+      fixture.detectChanges();
+      const button = fixture.nativeElement.querySelector('button[aria-label="Añadir etiqueta a task1"]');
+      expect(button).toBeTruthy();
+      button.click();
+      fixture.detectChanges();
+
+      const input = document.body.querySelector('input[id^="tag-input-"]') as HTMLInputElement | null;
+      expect(input).toBeTruthy();
+      expect(input!.getAttribute('maxlength')).toBe('20');
+
+      // El límite debe ser descubrible sin fallar: el popover lo muestra.
+      const popover = input!.closest('.popover') as HTMLElement | null;
+      expect(popover?.textContent).toContain('Máximo 20 caracteres');
+
+      // Cerrar el popover para no contaminar otros tests (container="body")
+      button.click();
+      fixture.detectChanges();
+    });
+  });
 });
