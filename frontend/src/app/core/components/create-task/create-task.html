@@ -14,7 +14,10 @@
                  y el manejador de Escape de NgbModal —que comprueba defaultPrevented vía
                  requestAnimationFrame— nunca cerraría el modal. La accesibilidad de teclado
                  se mantiene gracias al aria-label de cada botón. -->
-            <h1 class="modal-title fs-5" id="createTaskModalLabel">Crear nueva tarea</h1>
+            <!-- F19: no es un h1 — el documento ya tiene su h1 (el oculto del
+                 tablero) y el dialog se rotula vía aria-labelledby, no por
+                 jerarquía de encabezados. h5 sigue el patrón de message-modal. -->
+            <h5 class="modal-title fs-5" id="createTaskModalLabel">Crear nueva tarea</h5>
             <button type="button" class="btn-close" aria-label="Cerrar modal" (click)="onDismiss()"
                 [ngbTooltip]="'Cerrar modal'" container="body" triggers="hover">
                 <span class="visually-hidden">Cerrar modal</span>

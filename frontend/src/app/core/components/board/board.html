@@ -70,7 +70,7 @@
     @else if (!hasFilteredTasks()) {
     <div class="text-center py-5 my-5">
         <i class="bi bi-search display-1 text-muted" aria-hidden="true"></i>
-        <h3 class="mt-4">No hay tareas que coincidan</h3>
+        <h2 class="mt-4">No hay tareas que coincidan</h2>
         <p class="text-muted">
             @if (taskMs.selectedTags().length > 0) {
             con las etiquetas seleccionadas
@@ -217,9 +217,11 @@
                             {{ task.title }}
                         </h3>
 
-                        <!-- Descripción editable -->
+                        <!-- Descripción editable (F20: peso 400 en lugar de 300 —
+                             el cuerpo pequeño con fw-light era lo más difícil de
+                             parsear de la tarjeta y dejaba la jerarquía invertida) -->
                         <p [appEditable]="task.description!" (textChange)="onTaskChange($event, task, 'description')"
-                            class="fw-light mb-0 small me-4">
+                            class="fw-normal mb-0 small me-4">
                             {{ task.description }}
                         </p>
 

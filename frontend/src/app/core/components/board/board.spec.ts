@@ -878,4 +878,35 @@ describe('Board (Integration)', () => {
       expect(messages).not.toContain('Cancelado');
     });
   });
+
+  // ─── F19: jerarquía de encabezados ───
+  describe('jerarquía de encabezados (F19)', () => {
+    it('«No hay tareas que coincidan» es un h2 (sin saltar del h1 al h3)', () => {
+      component.taskMs.searchTasks('zzz-sin-coincidencias');
+      fixture.detectChanges();
+
+      const headings = Array.from(
+        fixture.nativeElement.querySelectorAll('h1, h2, h3, h4, h5, h6'),
+      ) as HTMLElement[];
+      const noResults = headings.find(h => h.textContent?.includes('No hay tareas que coincidan'));
+
+      expect(noResults?.tagName).toBe('H2');
+    });
+  });
+
+  // ─── F20: legibilidad de la descripción de la tarjeta ───
+  describe('legibilidad de la descripción (F20)', () => {
+    it('la descripción usa peso 400 (fw-normal), no 300 (fw-light)', () => {
+      fixture.detectChanges();
+
+      const paragraphs = Array.from(
+        fixture.nativeElement.querySelectorAll('p'),
+      ) as HTMLElement[];
+      const desc = paragraphs.find(p => p.textContent?.trim() === 'example1');
+
+      expect(desc).toBeTruthy();
+      expect(desc!.classList.contains('fw-light')).toBe(false);
+      expect(desc!.classList.contains('fw-normal')).toBe(true);
+    });
+  });
 });

@@ -320,4 +320,28 @@ describe('CreateTask (Integration)', () => {
       expect(result).toEqual({ minDate: true });
     });
   });
+
+  // ─── F19: único h1 por documento; el modal se rotula con aria-labelledby ───
+  describe('rotulado accesible del modal (F19)', () => {
+    beforeEach(() => {
+      component.statTask = 'To Do';
+      fixture.detectChanges();
+    });
+
+    it('el título del modal no es un h1 que compita con el h1 del tablero', () => {
+      const title = fixture.nativeElement.querySelector('.modal-title');
+      expect(title).not.toBeNull();
+      expect(title.tagName).not.toBe('H1');
+    });
+
+    it('el dialog referencia su título vía aria-labelledby', () => {
+      const dialog = fixture.nativeElement.querySelector('[role="dialog"]');
+      const labelledBy = dialog.getAttribute('aria-labelledby');
+      expect(labelledBy).toBeTruthy();
+
+      const title = fixture.nativeElement.querySelector('#' + labelledBy);
+      expect(title).not.toBeNull();
+      expect(title.textContent).toContain('Crear nueva tarea');
+    });
+  });
 });
