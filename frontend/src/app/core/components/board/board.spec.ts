@@ -186,6 +186,12 @@ describe('Board (Integration)', () => {
     expect(columns[2].tasks).toEqual([mockTasks[0]]); // Done
   });
 
+  it('should not render the per-card tag counter pill (F7)', () => {
+    // La pill por tarjeta usaba el mismo estilo que los conteos de columna
+    // pero con significado distinto y colisionaba con el botón eliminar.
+    expect(fixture.nativeElement.querySelector('app-tagged-task-counter')).toBeNull();
+  });
+
   describe('computed properties', () => {
     it('searchTerm should return empty string when searchTerm is undefined', () => {
       const original = component.taskMs.searchTerm;

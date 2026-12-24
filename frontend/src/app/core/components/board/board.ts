@@ -7,7 +7,6 @@ import { Task } from '../../models/task';
 import { EditableDirective } from '../../directives/editable-directive';
 import { NgbPopoverModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { TaskStatusBreakdown } from "../task-status-breakdown/task-status-breakdown";
-import { TaggedTaskCounter } from "../tagged-task-counter/tagged-task-counter";
 import { TaskPrintButton } from "../task-print-button/task-print-button";
 import { Tag } from '../../models/tag';
 import { DatePipe } from '@angular/common';
@@ -23,7 +22,6 @@ import { DateUtilsService } from '../../services/date-utils-service';
     NgbTooltipModule,
     NgbPopoverModule,
     TaskStatusBreakdown,
-    TaggedTaskCounter,
     TaskPrintButton,
     DatePipe
   ],
