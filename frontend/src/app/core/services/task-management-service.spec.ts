@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { TaskManagementService } from './task-management-service';
 import { Task } from '../models/task';
-import { of, throwError } from 'rxjs';
+import { of, throwError, Subject } from 'rxjs';
 import { HISTORY_API, TASK_API, TOAST_API } from '../../shared/tokens/tokens';
 import { ToastInfo } from '../models/toast-info';
 import { HistoryManagementService } from './history-management-service';
@@ -619,6 +619,101 @@ describe('TaskManagementService (Integration)', () => {
       const unknown: Task = { id: 999, title: 'X', description: '', status: 'To Do' };
       service.istasks.set([task1]);
       expect(service.getTagsOfTaskCount(unknown)).toBe(0);
+    });
+  });
+
+  // ─────────────── F9: estados de carga ───────────────
+  describe('estados de carga (F9)', () => {
+    it('empieza sin cargas activas', () => {
+      expect(service.loadingTasks()).toBe(false);
+      expect(service.creatingTask()).toBe(false);
+      expect(service.isTaskPending(1)).toBe(false);
+    });
+
+    it('loadTasks activa loadingTasks hasta que responde', () => {
+      const subject = new Subject<Task[]>();
+      mockTaskApi.getTasks.mockReturnValue(subject.asObservable());
+
+      service.loadTasks();
+      expect(service.loadingTasks()).toBe(true);
+
+      subject.next(initialTasks);
+      expect(service.loadingTasks()).toBe(false);
+      expect(service.istasks()).toHaveLength(3);
+    });
+
+    it('loadTasks apaga loadingTasks si la carga falla', () => {
+      const subject = new Subject<Task[]>();
+      mockTaskApi.getTasks.mockReturnValue(subject.asObservable());
+
+      service.loadTasks();
+      subject.error(new Error('boom'));
+      expect(service.loadingTasks()).toBe(false);
+    });
+
+    it('createTask activa creatingTask durante la llamada', () => {
+      const subject = new Subject<Task>();
+      mockTaskApi.createTask.mockReturnValue(subject.asObservable());
+
+      service.createTask(task1);
+      expect(service.creatingTask()).toBe(true);
+
+      subject.next({ ...task1, id: 10 });
+      expect(service.creatingTask()).toBe(false);
+    });
+
+    it('createTask apaga creatingTask si la creación falla', () => {
+      const subject = new Subject<Task>();
+      mockTaskApi.createTask.mockReturnValue(subject.asObservable());
+
+      service.createTask(task1);
+      subject.error(new Error('boom'));
+      expect(service.creatingTask()).toBe(false);
+    });
+
+    it('updateTask marca la tarea como pendiente hasta la respuesta', () => {
+      const subject = new Subject<Task>();
+      mockTaskApi.updateTask.mockReturnValue(subject.asObservable());
+      service.istasks.set([...initialTasks]);
+
+      service.updateTask({ ...task1, title: 'Cambiado' });
+      expect(service.isTaskPending(1)).toBe(true);
+
+      subject.next({ ...task1, title: 'Cambiado' });
+      expect(service.isTaskPending(1)).toBe(false);
+    });
+
+    it('updateTask limpia el pendiente si la actualización falla', () => {
+      const subject = new Subject<Task>();
+      mockTaskApi.updateTask.mockReturnValue(subject.asObservable());
+      service.istasks.set([...initialTasks]);
+
+      service.updateTask({ ...task1, title: 'Cambiado' });
+      subject.error(new Error('boom'));
+      expect(service.isTaskPending(1)).toBe(false);
+    });
+
+    it('reorderTasks marca todas las tareas del plan como pendientes', () => {
+      const subject = new Subject<Task[]>();
+      mockTaskApi.reorderTasks.mockReturnValue(subject.asObservable());
+      service.istasks.set([...initialTasks]);
+
+      service.reorderTasks([
+        { id: 1, position: 0, status: 'To Do' },
+        { id: 2, position: 1, status: 'In Progress' },
+      ]);
+      expect(service.isTaskPending(1)).toBe(true);
+      expect(service.isTaskPending(2)).toBe(true);
+
+      subject.next([]);
+      expect(service.isTaskPending(1)).toBe(false);
+      expect(service.isTaskPending(2)).toBe(false);
+    });
+
+    it('reorderTasks con plan vacío no llama a la API ni deja pendientes', () => {
+      service.reorderTasks([]);
+      expect(mockTaskApi.reorderTasks).not.toHaveBeenCalled();
+      expect(service.isTaskPending(1)).toBe(false);
     });
   });
 });

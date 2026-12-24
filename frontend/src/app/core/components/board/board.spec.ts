@@ -1,7 +1,7 @@
 // board.spec.ts
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal, CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
-import { of, throwError } from 'rxjs';
+import { of, throwError, Subject } from 'rxjs';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 
@@ -730,6 +730,70 @@ describe('Board (Integration)', () => {
       // Cerrar el popover para no contaminar otros tests (container="body")
       button.click();
       fixture.detectChanges();
+    });
+  });
+
+  // ─────────────── F9: estados de carga ───────────────
+  describe('estados de carga (F9)', () => {
+    it('muestra un skeleton mientras carga la lista inicial (F9)', () => {
+      // getTasks no emite hasta que lo decida el test: el board debe
+      // mostrar esqueletos en vez del aviso «¡Bienvenido!» (que parpadea
+      // hoy durante la carga inicial).
+      const subject = new Subject<Task[]>();
+      mockTaskApi.getTasks.mockReturnValue(subject.asObservable());
+
+      const fresh = TestBed.createComponent(Board);
+      fresh.detectChanges();
+
+      const skeleton = fresh.nativeElement.querySelector('[data-testid="board-skeleton"]');
+      expect(skeleton).toBeTruthy();
+      expect(skeleton.getAttribute('aria-busy')).toBe('true');
+      expect(fresh.nativeElement.textContent).not.toContain('¡Bienvenido!');
+
+      subject.next([...mockTasks]);
+      fresh.detectChanges();
+      expect(fresh.nativeElement.querySelector('[data-testid="board-skeleton"]')).toBeNull();
+    });
+
+    it('muestra un indicador de guardado en la tarjeta mientras se persiste (F9)', () => {
+      const subject = new Subject<Task>();
+      mockTaskApi.updateTask.mockReturnValue(subject.asObservable());
+
+      component.taskMs.updateTask({ ...mockTasks[2], title: 'task3 edit' });
+      fixture.detectChanges();
+
+      const card = fixture.nativeElement.querySelector('[id="3"]');
+      expect(card).toBeTruthy();
+      expect(card.querySelector('[data-testid="task-pending"]')).toBeTruthy();
+
+      subject.next({ ...mockTasks[2], title: 'task3 edit' });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[id="3"] [data-testid="task-pending"]')).toBeNull();
+    });
+
+    it('limpia el indicador pendiente si el guardado falla (F9)', () => {
+      const subject = new Subject<Task>();
+      mockTaskApi.updateTask.mockReturnValue(subject.asObservable());
+
+      component.taskMs.updateTask({ ...mockTasks[2] });
+      fixture.detectChanges();
+      subject.error(new Error('boom'));
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('[id="3"] [data-testid="task-pending"]')).toBeNull();
+    });
+
+    it('anuncia la creación de la tarea mientras se envía (F9)', () => {
+      const subject = new Subject<Task>();
+      mockTaskApi.createTask.mockReturnValue(subject.asObservable());
+
+      component.taskMs.createTask({ ...mockTasks[0], id: 99 });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[data-testid="creating-indicator"]')).toBeTruthy();
+
+      subject.next({ ...mockTasks[0], id: 99 });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[data-testid="creating-indicator"]')).toBeNull();
     });
   });
 });

@@ -32,6 +32,33 @@ export class TaskManagementService {
 
   selectedTags = signal<string[]>([]);
 
+  // F9: estados de carga — feedback inmediato mientras hay peticiones
+  // en vuelo (carga inicial, creación y guardado por tarjeta).
+  readonly loadingTasks = signal(false);
+  readonly creatingTask = signal(false);
+  private readonly pendingTaskIdSet = signal<ReadonlySet<number>>(new Set());
+
+  /** F9: si una tarea espera a que se persista un cambio (editar/mover). */
+  isTaskPending(taskId: number | undefined): boolean {
+    return taskId != null && this.pendingTaskIdSet().has(taskId);
+  }
+
+  private markPending(ids: Iterable<number | undefined>): void {
+    const valid = [...ids].filter((id): id is number => id != null);
+    if (valid.length === 0) return;
+    this.pendingTaskIdSet.update(set => new Set([...set, ...valid]));
+  }
+
+  private clearPending(ids: Iterable<number | undefined>): void {
+    const valid = [...ids].filter((id): id is number => id != null);
+    if (valid.length === 0) return;
+    this.pendingTaskIdSet.update(set => {
+      const next = new Set(set);
+      for (const id of valid) next.delete(id);
+      return next;
+    });
+  }
+
   filteredTasks = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
     const tags = this.selectedTags(); // array de nombres
@@ -69,8 +96,10 @@ export class TaskManagementService {
   }
 
   createTask(task: Task) {
+    this.creatingTask.set(true);
     this.taskService.createTask(task).subscribe({
       next: (response) => {
+        this.creatingTask.set(false);
         // Normalizar la tarea recibida
         const normalized = this.normalizeTasks([response])[0];
         console.log('Tarea creada', normalized);
@@ -91,6 +120,7 @@ export class TaskManagementService {
         this.historyMS.addHistory(history);
       },
       error: (err) => {
+        this.creatingTask.set(false);
         console.error('Error al crear tarea', err);
         this.showErrorToast(TOAST_MESSAGES.CREATE_TASK_ERROR);
       },
@@ -115,8 +145,10 @@ export class TaskManagementService {
    * propio toast específico).
    */
   updateTask(task: Task, options?: { suppressToast?: boolean }) {
+    this.markPending([task.id]);
     this.taskService.updateTask(task).subscribe({
       next: (response) => {
+        this.clearPending([task.id]);
         // Normalizar la tarea recibida
         const normalized = this.normalizeTasks([response])[0];
         console.log('Tarea actualizada en backend', normalized);
@@ -154,6 +186,7 @@ export class TaskManagementService {
         }
       },
       error: err => {
+        this.clearPending([task.id]);
         console.error('Error al actualizar tarea', err);
         this.showErrorToast(TOAST_MESSAGES.UPDATE_TASK_ERROR);
       }
@@ -179,8 +212,11 @@ export class TaskManagementService {
   reorderTasks(items: ReorderItem[], movedTask?: Task): void {
     if (!items || items.length === 0) return;
 
+    const pendingIds = items.map(i => i.id);
+    this.markPending(pendingIds);
     this.taskService.reorderTasks(items).subscribe({
       next: (savedTasks) => {
+        this.clearPending(pendingIds);
         // El backend devuelve las tareas guardadas con su @Version
         // actualizada; se fusiona para que el siguiente PUT no mande un ETag
         // obsoleto (evita un 412, p. ej. al quitar una etiqueta tras
@@ -204,6 +240,7 @@ export class TaskManagementService {
         this.toastService.show(toast_msg);
       },
       error: err => {
+        this.clearPending(pendingIds);
         console.error('Error al mover las tareas', err);
         this.showErrorToast(TOAST_MESSAGES.REORDER_TASKS_ERROR);
       }
@@ -291,11 +328,14 @@ export class TaskManagementService {
   }
 
   loadTasks(): void {
+    this.loadingTasks.set(true);
     this.taskService.getTasks().subscribe({
       next: (tasks) => {
+        this.loadingTasks.set(false);
         this.istasks.set(this.normalizeTasks(tasks));
       },
       error: (err) => {
+        this.loadingTasks.set(false);
         console.error('Error al cargar tareas', err);
         this.showErrorToast(TOAST_MESSAGES.LOAD_TASKS_ERROR);
       }
