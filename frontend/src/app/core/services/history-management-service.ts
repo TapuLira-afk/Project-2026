@@ -102,7 +102,7 @@ export class HistoryManagementService {
         if (history.id?.toString().includes(termLower)) return true;
         if (history.taskId.toString().includes(termLower)) return true;
         if (history.action.toLowerCase().includes(termLower)) return true;
-        if (history.actionDate.toLowerCase().includes(termLower)) return true;
+        if (history.actionDate?.toLowerCase().includes(termLower)) return true;
 
         // Campos de TaskSnapshot (history.values)
         const snapshot = history.values;

@@ -105,10 +105,10 @@ public class TaskController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Reordenar tareas", description = "Actualiza la posición y el estado de varias tareas en una sola petición", operationId = "reorderTasks", tags = {
+    @Operation(summary = "Reordenar tareas", description = "Actualiza la posición y el estado de varias tareas en una sola petición; devuelve las tareas guardadas con su versión actualizada", operationId = "reorderTasks", tags = {
             "Tareas" })
     @PostMapping("/reorder")
-    public ResponseEntity<Void> reorderTasks(@RequestBody List<ReorderItemDTO> items) {
+    public ResponseEntity<List<TaskResponseDTO>> reorderTasks(@RequestBody List<ReorderItemDTO> items) {
         for (ReorderItemDTO item : items) {
             if (item.status() != null && TaskStatus.fromValue(item.status()) == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Estado inválido: " + item.status());
@@ -117,8 +117,8 @@ public class TaskController {
         List<Task> tasks = items.stream()
                 .map(mapper::toDomain)
                 .toList();
-        taskService.reorder(tasks);
-        return ResponseEntity.ok().build();
+        List<Task> saved = taskService.reorder(tasks);
+        return ResponseEntity.ok(mapper.toDTOList(saved));
     }
 
 }

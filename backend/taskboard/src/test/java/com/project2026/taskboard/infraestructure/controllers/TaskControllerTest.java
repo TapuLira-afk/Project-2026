@@ -360,6 +360,38 @@ class TaskControllerTest {
         }
 
         @Test
+        void reorderTasks_WhenValid_ShouldReturnUpdatedTasksInBody() throws Exception {
+                // /reorder devuelve las tareas guardadas (con su versión actualizada)
+                // para que el cliente sincronice el ETag y el siguiente PUT no reciba 412.
+                String requestJson = """
+                                [
+                                        { "id": 1, "position": 0, "status": "In Progress" }
+                                ]
+                                """;
+
+                TaskResponseDTO responseDto = new TaskResponseDTO(
+                                1L,
+                                "Title",
+                                "Desc",
+                                TaskStatus.IN_PROGRESS,
+                                7,
+                                0,
+                                null,
+                                List.of());
+
+                when(taskMapper.toDTOList(anyList())).thenReturn(List.of(responseDto));
+
+                mockMvc.perform(post(TestConstants.PATH_HTTP_TASK_REORDER)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(requestJson))
+                                .andExpect(status().isOk())
+                                .andExpect(content().json(objectMapper.writeValueAsString(List.of(responseDto))));
+
+                verify(taskService).reorder(anyList());
+                verify(taskMapper).toDTOList(anyList());
+        }
+
+        @Test
         void reorderTasks_WhenInvalidStatus_ShouldReturn400() throws Exception {
                 String requestJson = """
                                 [

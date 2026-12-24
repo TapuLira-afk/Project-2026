@@ -361,6 +361,15 @@ describe('HistoryManagementService', () => {
       expect(search(history, '1999-12-31')).toBe(true);
     });
 
+    it('should not crash when actionDate is null', () => {
+      // addHistory antepone la respuesta del POST, que puede venir con
+      // actionDate null (la columna la rellena la BD); la búsqueda no debe
+      // reventar la página entera.
+      const history = { ...mockHistories[0], actionDate: null as unknown as string };
+      const search = (service as any).searchInTaskHistory;
+      expect(() => search(history, 'task 1')).not.toThrow();
+    });
+
     it('should return false when snapshot is null', () => {
       const history = { ...mockHistories[0], values: null };
       const search = (service as any).searchInTaskHistory;

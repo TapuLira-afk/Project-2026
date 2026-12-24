@@ -152,14 +152,16 @@ public class ContractVerificationTest {
                 }
 
                 @Override
-                public void reorder(List<Task> tasks) {
+                public List<Task> reorder(List<Task> tasks) {
+                    List<Task> saved = new java.util.ArrayList<>();
                     tasks.forEach(item -> repository.findById(item.getId()).ifPresent(existing -> {
                         existing.setPosition(item.getPosition());
                         if (item.getStatus() != null) {
                             existing.setStatus(item.getStatus());
                         }
-                        repository.save(existing);
+                        saved.add(repository.save(existing));
                     }));
+                    return saved;
                 }
             };
         }

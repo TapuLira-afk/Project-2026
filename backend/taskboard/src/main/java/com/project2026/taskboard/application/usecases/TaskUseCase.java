@@ -16,6 +16,11 @@ public interface TaskUseCase {
 
     public void deleteTask(Long id, String ifMatchEtag);
 
-    public void reorder(List<Task> tasks);
+    /**
+     * Reordena y reubica varias tareas en una sola operación. Devuelve las
+     * entidades guardadas (con su @Version actualizada) para que el cliente
+     * pueda sincronizar su ETag y evitar un 412 en el siguiente PUT.
+     */
+    List<Task> reorder(List<Task> tasks);
 
 }

@@ -533,4 +533,27 @@ class TaskServiceImplTest {
 
                 verifyNoInteractions(taskRepository);
         }
+
+        @Test
+        void reorder_ShouldReturnSavedTasks_WhenPersistingEachItem() {
+                // El endpoint /reorder incrementa @Version en servidor; para que el
+                // cliente pueda sincronizar su versión (y evitar 412 en el siguiente
+                // PUT), reorder debe devolver las entidades guardadas.
+                Task item = new Task("Título", "Descripción", TaskStatus.TODO);
+                item.setId(1L);
+                item.setPosition(0);
+
+                Task existing = new Task("Old", "Old", TaskStatus.TODO);
+                existing.setId(1L);
+
+                when(taskRepository.findById(1L)).thenReturn(Optional.of(existing));
+                when(taskRepository.save(any(Task.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+                List<Task> result = taskService.reorder(List.of(item));
+
+                assertNotNull(result);
+                assertEquals(1, result.size());
+                assertSame(existing, result.get(0));
+                verify(taskRepository, times(1)).save(existing);
+        }
 }

@@ -65,6 +65,22 @@ class HistoryServiceTest {
     }
 
     @Test
+    void createHistory_ShouldReturnHistoryWithActionDateWhenMissing() {
+        // Con open-in-view=true la respuesta del POST no puede fiarse de un
+        // re-read (mismo contexto de persistencia); el servicio fija la fecha
+        // antes de guardar para que la entidad devuelta la incluya y el
+        // frontend no antepone una entrada con actionDate null.
+        History toSave = new History(1L, "Updated");
+        toSave.setId(10L);
+        when(historyRepository.save(toSave)).thenReturn(toSave);
+
+        History result = historyService.createHistory(toSave);
+
+        assertThat(result.getActionDate()).isNotNull();
+        verify(historyRepository).save(toSave);
+    }
+
+    @Test
     void deleteAllHistory_ShouldCallRepositoryDeleteAll() {
         // Act
         historyService.deleteAllHistory();

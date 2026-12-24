@@ -104,16 +104,18 @@ public class TaskServiceImpl implements TaskUseCase {
 
     @Override
     @Transactional
-    public void reorder(List<Task> tasks) {
+    public List<Task> reorder(List<Task> tasks) {
+        List<Task> saved = new java.util.ArrayList<>();
         for (Task item : tasks) {
             taskRepository.findById(item.getId()).ifPresent(existing -> {
                 existing.setPosition(item.getPosition());
                 if (item.getStatus() != null) {
                     existing.setStatus(item.getStatus());
                 }
-                taskRepository.save(existing);
+                saved.add(taskRepository.save(existing));
             });
         }
+        return saved;
     }
 
 }

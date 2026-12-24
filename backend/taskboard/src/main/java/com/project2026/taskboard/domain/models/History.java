@@ -29,7 +29,7 @@ public class History {
     @Column(name = "action", nullable = false)
     private String action;
 
-    @Column(name = "action_date", columnDefinition = "TIMESTAMPTZ DEFAULT NOW()", insertable = false, updatable = false)
+    @Column(name = "action_date", columnDefinition = "TIMESTAMPTZ DEFAULT NOW()")
     private Instant actionDate;
 
     @JdbcTypeCode(SqlTypes.JSON)

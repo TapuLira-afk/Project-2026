@@ -5,6 +5,9 @@ import { Task } from '../models/task';
 import { of, throwError } from 'rxjs';
 import { HISTORY_API, TASK_API, TOAST_API } from '../../shared/tokens/tokens';
 import { ToastInfo } from '../models/toast-info';
+import { HistoryManagementService } from './history-management-service';
+import { HISTORY_ACTIONS } from '../../shared/constants/constants';
+import { TaskHistory } from '../models/task-history';
 
 describe('TaskManagementService (Integration)', () => {
   let service: TaskManagementService;
@@ -165,6 +168,39 @@ describe('TaskManagementService (Integration)', () => {
       expect(toastArg.classname).toContain('bg-danger');
       expect(toastArg.body).toContain('actualizar la tarea');
     });
+
+    it('should record UPDATED history when updating a task without changing its tags', () => {
+      // La comparación debe ser por nombre de etiqueta, no por identidad de
+      // referencia (normalized.tag === task.tag siempre era falsa y la entrada
+      // "Actualizada" nunca se registraba).
+      const localTask: Task = { id: 1, title: 'Old', description: 'D', status: 'To Do', tag: [{ id: 1, name: 'frontend' }] };
+      service.istasks.set([localTask]);
+      const response: Task = { ...localTask, title: 'New' };
+      const addHistorySpy = vi.spyOn(HistoryManagementService.prototype, 'addHistory');
+      mockTaskApi.updateTask.mockReturnValue(of(response));
+
+      service.updateTask(response);
+
+      expect(addHistorySpy).toHaveBeenCalledTimes(1);
+      const entry = addHistorySpy.mock.calls[0][0] as TaskHistory;
+      expect(entry.action).toBe(HISTORY_ACTIONS.UPDATED);
+      addHistorySpy.mockRestore();
+    });
+
+    it('should not record UPDATED history when the tag set changed', () => {
+      // Añadir/quitar etiquetas genera su propia entrada (Add/Delete Tag) desde
+      // TagManagementService; updateTask no debe duplicar con "Actualizada".
+      const localTask: Task = { id: 1, title: 'Old', description: 'D', status: 'To Do', tag: [{ id: 1, name: 'frontend' }] };
+      service.istasks.set([localTask]);
+      const response: Task = { ...localTask, title: 'New', tag: [] };
+      const addHistorySpy = vi.spyOn(HistoryManagementService.prototype, 'addHistory');
+      mockTaskApi.updateTask.mockReturnValue(of(response));
+
+      service.updateTask(response);
+
+      expect(addHistorySpy).not.toHaveBeenCalled();
+      addHistorySpy.mockRestore();
+    });
   });
 
   // ─────────────── reorderTasks ───────────────
@@ -204,6 +240,24 @@ describe('TaskManagementService (Integration)', () => {
       service.reorderTasks([]);
 
       expect(mockTaskApi.reorderTasks).not.toHaveBeenCalled();
+    });
+
+    it('should merge the version returned by the API into the local signal', () => {
+      // /reorder devuelve las tareas guardadas con su versión actualizada;
+      // sin fusionarla, el siguiente PUT mandaría un ETag obsoleto y recibiría
+      // un 412 (p. ej. al quitar una etiqueta tras reordenar).
+      const items = [{ id: 2, position: 0, status: 'Done' }];
+      const savedTasks: Task[] = [
+        { id: 2, title: 'Task 2', description: 'Desc 2', status: 'Done', version: 8, position: 0, tag: [] },
+      ];
+      mockTaskApi.reorderTasks.mockReturnValue(of(savedTasks));
+
+      service.reorderTasks(items);
+
+      const found = service.istasks().find(t => t.id === 2);
+      expect(found?.version).toBe(8);
+      expect(found?.position).toBe(0);
+      expect(found?.status).toBe('Done');
     });
 
     it('should not modify the signal and should show an error toast if reordering fails', () => {

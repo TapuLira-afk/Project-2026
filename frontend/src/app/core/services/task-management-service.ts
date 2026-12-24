@@ -109,20 +109,25 @@ export class TaskManagementService {
         const normalized = this.normalizeTasks([response])[0];
         console.log('Tarea actualizada en backend', normalized);
         const exists = this.istasks().some(t => t.id === normalized.id);
+        const previous = this.istasks().find(t => t.id === normalized.id);
         this.istasks.update(tasks => {
           const index = tasks.findIndex(t => t.id === normalized.id);
           if (index === -1) return tasks;
-
-          if (normalized.tag === task.tag) {
-            const history = this.historyMS.historyBuilder(response, HISTORY_ACTIONS.UPDATED);
-
-            this.historyMS.addHistory(history);
-          }
 
           const updatedTasks = [...tasks];
           updatedTasks[index] = normalized;
           return updatedTasks;
         });
+
+        // Registrar "Actualizada" solo si el conjunto de etiquetas no cambió:
+        // añadir/quitar etiquetas genera su propia entrada desde
+        // TagManagementService y no debe duplicarse. La comparación es por
+        // nombre (tras normalizar, las referencias nunca coinciden).
+        if (previous && this.sameTags(previous.tag, normalized.tag)) {
+          const history = this.historyMS.historyBuilder(response, HISTORY_ACTIONS.UPDATED);
+
+          this.historyMS.addHistory(history);
+        }
 
         if (exists) {
           const msg = TOAST_MESSAGES.UPDATE_TASK;
@@ -144,6 +149,17 @@ export class TaskManagementService {
   }
 
   /**
+   * Compara dos conjuntos de etiquetas por nombre (ignorando orden), de modo
+   * que la comparación no dependa de la identidad de referencia de los
+   * objetos tras normalizar.
+   */
+  private sameTags(a: Task['tag'], b: Task['tag']): boolean {
+    const namesA = (a ?? []).map(t => t.name).sort();
+    const namesB = (b ?? []).map(t => t.name).sort();
+    return namesA.length === namesB.length && namesA.every((name, i) => name === namesB[i]);
+  }
+
+  /**
    * Persiste un plan de reordenación (posiciones y estados) en el backend y
    * aplica el resultado a la señal local. Si el plan está vacío no se llama
    * a la API. movedTask es opcional y solo se usa para personalizar el toast.
@@ -152,10 +168,17 @@ export class TaskManagementService {
     if (!items || items.length === 0) return;
 
     this.taskService.reorderTasks(items).subscribe({
-      next: () => {
+      next: (savedTasks) => {
+        // El backend devuelve las tareas guardadas con su @Version
+        // actualizada; se fusiona para que el siguiente PUT no mande un ETag
+        // obsoleto (evita un 412, p. ej. al quitar una etiqueta tras
+        // reordenar).
+        const savedById = new Map((savedTasks ?? []).map(t => [t.id, t]));
         this.istasks.update(tasks => tasks.map(t => {
           const item = items.find(i => i.id === t.id);
-          return item ? { ...t, position: item.position, status: item.status } : t;
+          if (!item) return t;
+          const saved = savedById.get(t.id);
+          return { ...t, position: item.position, status: item.status, version: saved?.version ?? t.version };
         }));
 
         const msg = TOAST_MESSAGES.MOVE_TASK;

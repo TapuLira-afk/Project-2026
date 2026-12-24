@@ -26,6 +26,14 @@ public class HistoryService implements HistoryUseCase {
 
     @Override
     public History createHistory(History history) {
+        // action_date tiene DEFAULT NOW() en la BD como red de seguridad, pero
+        // con open-in-view la entidad devuelta por save() no lleva la fecha
+        // (y el frontend la antepone al historial con fecha null, rompiendo la
+        // búsqueda). El servicio fija la fecha antes de guardar; la columna es
+        // insertable, así que la respuesta incluye la fecha real.
+        if (history.getActionDate() == null) {
+            history.setActionDate(java.time.Instant.now());
+        }
         return this.historyRepository.save(history);
     }
 
