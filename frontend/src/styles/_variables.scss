@@ -134,6 +134,10 @@ $grays: (
 // 2. COLORES DE TEXTO Y FONDO (AJUSTADOS PARA VITALIDAD)
 // =====================================================
 $body-bg: $color1-600; // Un amarillo cálido suave 
+// F8: superficie de tarjeta — más clara que la página para que
+// página y tarjeta dejen de fundirse (antes ambas eran $body-bg).
+$task-card-bg-light: $color1-300; // Crema claro, se separa de $body-bg
+$task-card-shadow-light: 0 .25rem .5rem rgba($color5, .16); // Sombra propia y consistente
 $body-color: $color5-800; // Azul oscuro para buen contraste
 $text-muted: $color5-500; // Azul medio, más vivo que gris
 $col-to-do: $color5-500; // Azul intenso 

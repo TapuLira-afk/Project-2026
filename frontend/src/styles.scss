@@ -66,6 +66,10 @@
     --col-color-in-progress: #{$col-in-progress};
     --col-color-done: #{$col-done};
     --color-primary: #{$primary};
+    // F8: separación de superficies en modo claro; el modo oscuro
+    // redefine estas mismas variables en su bloque.
+    --task-card-bg: #{$task-card-bg-light};
+    --task-card-shadow: #{$task-card-shadow-light};
 }
 
 .bg-wg-to-do {
@@ -156,6 +160,16 @@
 .placeholder-primary::placeholder {
     color: #0d6efd !important;
     opacity: 1;
+}
+
+// ============================================================
+// 4.1 SUPERFICIE DE TARJETA (F8)
+//     Fondo y sombra vía variables: el bloque oscuro las redefine
+//     sin duplicar reglas.
+// ============================================================
+.task-card {
+    background-color: var(--task-card-bg);
+    box-shadow: var(--task-card-shadow);
 }
 
 // ============================================================
