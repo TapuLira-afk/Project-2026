@@ -61,12 +61,11 @@ Documentación interactiva en `/scalar` y especificación OpenAPI en `/api-docs`
 
 ## Stack
 
-- **Frontend:** Angular 21, Bootstrap 5 + SASS (tema personalizado y modo oscuro), Chart.js + ng2-charts, Angular CDK (drag & drop y gestión de foco).
+- **Frontend:** Angular 21, Bootstrap 5 + SASS (tema personalizado y modo oscuro), Chart.js + ng2-charts, Angular CDK (drag & drop y gestión de foco), HTML, CSS y TypeScript.
 - **Backend:** Java 21, Spring Boot 4.2.1, Spring Data JPA, MapStruct, Lombok, arquitectura hexagonal.
 - **Base de datos:** PostgreSQL 16.
-- **Infraestructura:** Docker + Docker Compose; laboratorio k3s (VM local) con Flux + Helm + Kustomize (GitOps), Traefik, MinIO, GitLab Runner y Sealed Secrets; CI/CD con GitHub Actions (frontend → GitHub Pages) y GitLab CI (build + test para el laboratorio).
-- **Testing:** JUnit 5 + Testcontainers, Mockito, Vitest, Playwright (E2E), Pact (contrato), k6 (rendimiento), JaCoCo (cobertura).
-- **Otros:** CSS, Express, HTML, JavaScript, TypeScript y Vite.
+- **Infraestructura:** Docker + Docker Compose; laboratorio Kubernetes k3s (VM local) con Flux + Helm + Kustomize (GitOps), Traefik, MinIO, GitLab Runner y Sealed Secrets; CI/CD con GitHub Actions (frontend → GitHub Pages) y GitLab CI/CD (build + test para el laboratorio).
+- **Testing:** JUnit 5 + Testcontainers, Mockito, Vitest (Vite), Playwright (E2E), Pact (contrato), k6 (rendimiento, scripts en JavaScript), JaCoCo (cobertura).
 
 ## Resultados
 
